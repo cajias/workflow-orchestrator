@@ -36,7 +36,7 @@ The platform consists of three core layers:
 
 All design documentation, architecture decisions, and component diagrams are maintained in Notion:
 
-**📋 [Design Documentation (Notion)](<NOTION_LINK_HERE>)**
+**📋 [Agent Orchestration Platform - Design Documentation](https://www.notion.so/Agent-Orchestration-Platform-de01d330bc2645dfbe0cbd56cd171019)**
 
 This repository contains:
 - SDK implementation
