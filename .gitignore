@@ -1,0 +1,46 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+*.local
+
+# Dependencies
+node_modules/
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.virtualenv/
+
+# Build outputs
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# Test outputs
+.coverage
+.pytest_cache/
+htmlcov/
+coverage/
+
+# Logs
+*.log
+logs/
+.cache/
+
+# Temporary files
+*.tmp
+*.temp
+.scratch/
