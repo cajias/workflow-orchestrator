@@ -1,0 +1,35 @@
+%% System Context Diagram (C4 Level 1)
+%% Workflow Orchestrator - System Context
+
+graph TB
+    subgraph External["External Actors & Systems"]
+        User["👤 Developer<br/>Creates tasks and<br/>approves changes"]
+        Admin["👤 Admin<br/>Configures and monitors<br/>the system"]
+        GitHub["📦 GitHub<br/>Task management<br/>(Issues, PRs)"]
+        ClaudeAPI["🤖 Claude API<br/>Anthropic's Claude<br/>LLM service"]
+        MCPServers["🔧 MCP Servers<br/>Tool servers providing<br/>code operations"]
+        Notification["📧 Notification Services<br/>Email, Slack, etc."]
+    end
+
+    subgraph System["Workflow Orchestrator Platform"]
+        Orchestrator["⚙️ Workflow Orchestrator<br/>Orchestrates autonomous AI agents<br/>to execute coding tasks"]
+    end
+
+    User -->|Creates issues,<br/>reviews changes| GitHub
+    User -->|Approves/rejects<br/>proposed changes| Orchestrator
+    Admin -->|Monitors workflows,<br/>configures agents| Orchestrator
+
+    GitHub -->|Sends webhooks<br/>when issues labeled| Orchestrator
+
+    Orchestrator -->|Executes agent<br/>reasoning| ClaudeAPI
+    Orchestrator -->|Invokes tools<br/>(git, file ops)| MCPServers
+    Orchestrator -->|Updates issues,<br/>creates PRs| GitHub
+    Orchestrator -->|Sends approval<br/>requests| Notification
+
+    classDef external fill:#e1f5ff,stroke:#0066cc,stroke-width:2px
+    classDef system fill:#fff4e6,stroke:#ff9800,stroke-width:3px
+    classDef user fill:#e8f5e9,stroke:#4caf50,stroke-width:2px
+
+    class GitHub,ClaudeAPI,MCPServers,Notification external
+    class Orchestrator system
+    class User,Admin user

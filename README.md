@@ -46,22 +46,71 @@ This repository contains:
 
 ## Status
 
-🚧 **In Design Phase** - Currently iterating on architecture and component design in Notion.
+🚧 **In Design Phase** - Architecture research complete. Ready for technical spike.
+
+### Recent Updates
+
+**November 2025**: Completed comprehensive research on orchestration platforms. **Recommendation: Adopt Temporal.io** for the Runtime/Agent Layer.
+
+📄 **Read the Research**:
+- [Executive Summary](docs/EXECUTIVE_SUMMARY.md) - 5-minute overview
+- [Temporal Architecture](docs/architecture/temporal-orchestration-architecture.md) - Full technical specification
+- [ADR 0002](docs/adr/0002-adopt-temporal-for-orchestration.md) - Architecture Decision Record
+- [Quick Start Guide](docs/QUICKSTART.md) - Get running in 30 minutes
+- [Research Report](docs/temporal-ai-orchestration-research.md) - Comprehensive state-of-the-art review
 
 ## Getting Started
 
-_(Coming soon - after design phase)_
+### Prerequisites
+- Python 3.9+
+- Temporal CLI (`brew install temporal`)
+- Anthropic API key
+
+### Quick Start (30 minutes)
+
+```bash
+# 1. Install Temporal dev server
+brew install temporal
+
+# 2. Start Temporal (in one terminal)
+temporal server start-dev
+
+# 3. Install dependencies
+pip install -e ".[dev]"
+
+# 4. Start worker (in another terminal)
+python worker.py
+
+# 5. Trigger first workflow
+curl -X POST http://localhost:8000/start-task \
+  -H "Content-Type: application/json" \
+  -d '{"task_id": "test-1", "task_spec": {"description": "Add type hints"}}'
+```
+
+See [Quick Start Guide](docs/QUICKSTART.md) for detailed instructions.
 
 ## Project Structure
 
 ```
 workflow-orchestrator/
-├── README.md                    # This file
-├── docs/                        # Documentation
-│   └── adr/                    # Architecture Decision Records
-├── src/                         # Source code (coming soon)
-├── examples/                    # Example workflows (coming soon)
-└── tests/                       # Test suite (coming soon)
+├── README.md                           # This file
+├── docs/
+│   ├── EXECUTIVE_SUMMARY.md           # 5-min overview of Temporal decision
+│   ├── QUICKSTART.md                  # Get running in 30 minutes
+│   ├── architecture/
+│   │   └── temporal-orchestration-architecture.md  # Full technical spec
+│   ├── temporal-ai-orchestration-research.md       # Comprehensive research
+│   └── adr/                           # Architecture Decision Records
+│       ├── 0001-use-notion-for-design-docs.md
+│       └── 0002-adopt-temporal-for-orchestration.md
+├── src/                                # Source code (coming soon)
+│   ├── workflows/                      # Temporal workflows
+│   ├── activities/                     # Temporal activities
+│   ├── api/                            # GitHub webhook handlers
+│   └── mcp/                            # MCP tool integration
+├── worker.py                           # Temporal worker (coming soon)
+├── examples/                           # Example workflows (coming soon)
+└── tests/                              # Test suite (coming soon)
 ```
 
 ## Key Capabilities (Planned)

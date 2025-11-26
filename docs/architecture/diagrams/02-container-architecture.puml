@@ -1,0 +1,67 @@
+@startuml Container Architecture
+!theme plain
+skinparam componentStyle rectangle
+
+title Workflow Orchestrator - Container Architecture (C4 Level 2)
+
+Person(user, "Developer", "Creates tasks and\napproves changes")
+
+System_Boundary(workflow_orchestrator, "Workflow Orchestrator Platform") {
+
+    Container_Boundary(task_layer, "Task Management Layer") {
+        Container(webhook_api, "Webhook API", "FastAPI", "Receives GitHub\nwebhook events")
+        ContainerDb(task_repo, "Task Repository", "PostgreSQL", "Stores task metadata,\ndependencies")
+    }
+
+    Container_Boundary(runtime_layer, "Runtime/Agent Layer") {
+        Container(temporal_server, "Temporal Server", "Go", "Workflow orchestration\nengine")
+        Container(temporal_workers, "Temporal Workers", "Python", "Execute workflows\nand activities")
+        Container(agent_executor, "Agent Executor", "Python", "Executes Claude agents\nwith MCP tools")
+        ContainerDb(workflow_db, "Workflow Database", "PostgreSQL", "Event history and\nworkflow state")
+    }
+
+    Container_Boundary(mcp_layer, "MCP Tools Layer") {
+        Container(mcp_registry, "MCP Tool Registry", "Python", "Discovers and manages\navailable tools")
+        Container(tool_executor, "Tool Executor", "Python", "Executes MCP tool\ninvocations")
+    }
+
+    Container(web_ui, "Web UI", "React", "View workflows,\napprove changes")
+    Container(temporal_ui, "Temporal Web UI", "Go/React", "Monitor workflow\nexecution")
+}
+
+System_Ext(github, "GitHub", "Task management")
+System_Ext(claude_api, "Claude API", "LLM service")
+System_Ext(mcp_servers, "MCP Servers", "Tool providers")
+
+' User interactions
+Rel(user, github, "Creates issues", "HTTPS")
+Rel(user, web_ui, "Approves changes", "HTTPS")
+Rel(user, temporal_ui, "Monitors workflows", "HTTPS")
+
+' GitHub to Platform
+Rel(github, webhook_api, "Webhook events", "HTTPS")
+
+' Task Layer interactions
+Rel(webhook_api, task_repo, "Store task data", "SQL")
+Rel(webhook_api, temporal_server, "Start workflow", "gRPC")
+
+' Runtime Layer interactions
+Rel(temporal_server, workflow_db, "Persist events", "SQL")
+Rel(temporal_server, temporal_workers, "Schedule activities", "gRPC")
+Rel(temporal_workers, agent_executor, "Execute agent", "Local call")
+Rel(temporal_workers, task_repo, "Fetch context", "SQL")
+
+' Agent execution
+Rel(agent_executor, claude_api, "LLM requests", "HTTPS")
+Rel(agent_executor, mcp_registry, "Discover tools", "Local call")
+Rel(agent_executor, tool_executor, "Execute tools", "Local call")
+
+' MCP Layer interactions
+Rel(tool_executor, mcp_servers, "Invoke tools", "MCP/HTTPS")
+Rel(mcp_registry, mcp_servers, "Query capabilities", "MCP/HTTPS")
+
+' Feedback loops
+Rel(temporal_workers, github, "Update issues", "REST API")
+Rel(web_ui, temporal_server, "Send signals", "gRPC")
+
+@enduml

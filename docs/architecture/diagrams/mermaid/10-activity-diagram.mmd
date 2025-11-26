@@ -1,0 +1,94 @@
+%% Activity Diagram
+%% Agent Execution with Human Approval - Activity Flow
+
+flowchart TD
+    Start([Start]) --> IssueLabeled[GitHub Issue Labeled<br/>'agent-task']
+    IssueLabeled --> WebhookReceived[Webhook Received]
+    WebhookReceived --> ValidateEvent{Valid Event?}
+
+    ValidateEvent -->|No| LogInvalid[Log invalid event]
+    LogInvalid --> End1([End])
+
+    ValidateEvent -->|Yes| StartWorkflow[Start TaskExecutionWorkflow]
+
+    StartWorkflow --> Phase1[Phase 1: Preparation]
+    Phase1 --> FetchContext[Fetch Task Context from GitHub]
+    FetchContext --> ExtractDetails[Extract issue details,<br/>comments, dependencies]
+    ExtractDetails --> QueryMetadata[Query task metadata<br/>from database]
+
+    QueryMetadata --> Phase2[Phase 2: Tool Discovery]
+    Phase2 --> QueryRegistry[Query MCP Tool Registry]
+    QueryRegistry --> DiscoverTools[Discover available tools<br/>for domain]
+    DiscoverTools --> ConvertTools[Convert tools to<br/>Claude format]
+
+    ConvertTools --> Phase3[Phase 3: Agent Execution]
+    Phase3 --> InitAgent[Initialize Claude Agent]
+    InitAgent --> AgentLoop{Agent Complete?}
+
+    AgentLoop -->|No| GenerateStep[Agent generates next step]
+    GenerateStep --> NeedTool{Tool call<br/>required?}
+
+    NeedTool -->|Yes| ParseTool[Parse tool call parameters]
+    ParseTool --> ExecTool[Execute MCP tool]
+    ExecTool --> CaptureTool[Capture tool result]
+    CaptureTool --> FeedResult[Feed result back to agent]
+    FeedResult --> AgentLoop
+
+    NeedTool -->|No| ContinueReason[Continue reasoning]
+    ContinueReason --> AgentLoop
+
+    AgentLoop -->|Yes| ExtractChanges[Extract proposed changes]
+    ExtractChanges --> HasChanges{Changes<br/>proposed?}
+
+    HasChanges -->|No| NoChanges[No changes to apply]
+    NoChanges --> Phase6[Phase 6: Update Task]
+
+    HasChanges -->|Yes| Phase4[Phase 4: Human Approval]
+    Phase4 --> StoreChanges[Store proposed changes<br/>in workflow state]
+    StoreChanges --> SendNotif[Send notification to user]
+
+    SendNotif --> WaitApproval[Wait for approval signal<br/>max 48 hours]
+    WaitApproval --> ApprovalReceived{Approval<br/>received?}
+
+    ApprovalReceived -->|Timeout| LogTimeout[Log timeout]
+    LogTimeout --> UpdateTimeout[Update task status = timeout]
+    UpdateTimeout --> End2([End])
+
+    ApprovalReceived -->|Yes| IsApproved{Approved?}
+
+    IsApproved -->|No| LogReject[Log rejection reason]
+    LogReject --> UpdateReject[Update task status = rejected]
+    UpdateReject --> PostComment1[Post comment to GitHub]
+    PostComment1 --> End3([End])
+
+    IsApproved -->|Yes| Phase5[Phase 5: Apply Changes]
+    Phase5 --> CreateBranch[Create git branch]
+    CreateBranch --> ApplyLoop{More changes?}
+
+    ApplyLoop -->|Yes| ApplyChange[Apply file change]
+    ApplyChange --> ApplyLoop
+
+    ApplyLoop -->|No| CommitChanges[Commit changes]
+    CommitChanges --> CreatePR[Create pull request]
+    CreatePR --> LinkPR[Link PR to original issue]
+    LinkPR --> Phase6
+
+    Phase6 --> PostResults[Post results as<br/>GitHub comment]
+    PostResults --> UpdateLabels[Update issue labels]
+    UpdateLabels --> WereChangesApplied{Changes<br/>applied?}
+
+    WereChangesApplied -->|Yes| AddLabelComplete[Add label 'agent-completed']
+    WereChangesApplied -->|No| AddLabelNoChange[Add label 'agent-no-changes']
+
+    AddLabelComplete --> MarkComplete[Mark workflow as completed]
+    AddLabelNoChange --> MarkComplete
+    MarkComplete --> End4([End])
+
+    classDef phaseStyle fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    classDef decisionStyle fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef actionStyle fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+    classDef errorStyle fill:#ffebee,stroke:#c62828,stroke-width:2px
+
+    class Phase1,Phase2,Phase3,Phase4,Phase5,Phase6 phaseStyle
+    class ValidateEvent,NeedTool,AgentLoop,HasChanges,ApprovalReceived,IsApproved,ApplyLoop,WereChangesApplied decisionStyle
+    class LogInvalid,LogTimeout,LogReject,UpdateTimeout,UpdateReject errorStyle

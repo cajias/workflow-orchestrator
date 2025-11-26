@@ -1,0 +1,81 @@
+@startuml Task Execution Sequence
+!theme plain
+
+title Task Execution Workflow - Sequence Diagram
+
+actor User
+participant "GitHub" as github
+participant "Webhook API" as webhook
+participant "Temporal Server" as temporal
+participant "Workflow" as workflow
+participant "Agent Activity" as agent
+participant "Claude API" as claude
+participant "MCP Tools" as mcp
+participant "Notification" as notify
+
+== Task Creation ==
+User -> github: Create issue with\n"agent-task" label
+github -> webhook: POST /webhooks/github\n(issue labeled event)
+webhook -> webhook: Validate event
+webhook -> temporal: Start TaskExecutionWorkflow
+temporal -> workflow: Create workflow instance
+
+== Context Preparation ==
+workflow -> agent: execute_activity(\nfetch_task_context)
+agent -> github: GET /issues/:id
+github --> agent: Issue details
+agent --> workflow: Context data
+
+== Tool Discovery ==
+workflow -> agent: execute_activity(\ndiscover_mcp_tools)
+agent -> mcp: Query available tools
+mcp --> agent: Tool definitions
+agent --> workflow: Available tools
+
+== Agent Execution ==
+workflow -> agent: execute_activity(\nexecute_claude_agent)
+agent -> claude: Create message with tools
+claude --> agent: Thinking + tool calls
+
+loop Agent Reasoning Loop (max 10 iterations)
+    agent -> mcp: Execute tool
+    mcp --> agent: Tool result
+    agent -> claude: Continue with tool results
+    claude --> agent: Next step or completion
+end
+
+agent --> workflow: Agent result with\nproposed changes
+
+== Human Approval ==
+workflow -> workflow: Store proposed changes
+workflow -> agent: execute_activity(\nnotify_approval_needed)
+agent -> notify: Send notification
+notify --> User: Email/Slack notification
+
+workflow -> workflow: wait_condition(\napproval_received,\ntimeout=48h)
+
+User -> webhook: POST /approve\n{workflow_id, decision: true}
+webhook -> temporal: Send signal(\napprove_changes)
+temporal -> workflow: Signal received
+workflow -> workflow: approval_received = true
+
+== Apply Changes ==
+alt Approved
+    workflow -> agent: execute_activity(\napply_changes)
+    agent -> github: Create PR or commit
+    github --> agent: PR created
+    agent --> workflow: Changes applied
+else Rejected
+    workflow -> workflow: Log rejection
+end
+
+== Update Task ==
+workflow -> agent: execute_activity(\nupdate_task_status)
+agent -> github: POST /issues/:id/comments
+agent -> github: Update labels
+agent --> workflow: Task updated
+
+workflow --> temporal: Workflow complete
+temporal --> User: View results in\nTemporal UI
+
+@enduml

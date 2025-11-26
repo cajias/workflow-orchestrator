@@ -1,0 +1,220 @@
+%% Class Diagram
+%% Workflow Orchestrator - Domain Models and Components
+
+classDiagram
+    %% Workflows
+    class TaskExecutionWorkflow {
+        -string task_id
+        -string agent_status
+        -List~Dict~ proposed_changes
+        -bool approval_received
+        -bool approved
+        -bool paused
+        +run(task_id, task_spec) Dict
+        +approve_changes(decision, reason)
+        +pause_execution()
+        +resume_execution()
+        +get_status() Dict
+        +get_proposed_changes() List
+    }
+
+    class ProjectOrchestrationWorkflow {
+        -string project_id
+        -Dict task_results
+        +run(project_id) Dict
+        -build_dependency_graph(tasks) Graph
+        -execute_wave(tasks) List~Result~
+    }
+
+    %% Activities
+    class Activity {
+        <<abstract>>
+        +execute(*args, **kwargs) Any
+        +heartbeat(details)
+        +get_info() ActivityInfo
+    }
+
+    class FetchTaskContext {
+        +execute(task_id) TaskContext
+        -fetch_from_github(task_id) Dict
+        -fetch_metadata(task_id) Dict
+    }
+
+    class ExecuteClaudeAgent {
+        +execute(task_spec, context, tools) AgentResult
+        -initialize_agent(spec) Agent
+        -reasoning_loop(agent) AgentResult
+        -execute_tool(tool_call) ToolResult
+    }
+
+    class DiscoverMCPTools {
+        +execute(domain) List~ToolDefinition~
+        -query_registry() List~Tool~
+        -convert_to_claude_format(tools) List~Dict~
+    }
+
+    class ApplyChanges {
+        +execute(task_id, changes) ApplyResult
+        -create_branch(repo) string
+        -apply_file_changes(changes) List~string~
+        -create_pull_request(branch) string
+    }
+
+    class UpdateTaskStatus {
+        +execute(task_id, status, result)
+        -update_github_issue(task_id, result)
+        -update_labels(task_id, status)
+    }
+
+    %% Domain Models
+    class TaskContext {
+        +string task_id
+        +string title
+        +string description
+        +List~string~ labels
+        +List~string~ assignees
+        +List~Comment~ comments
+        +Repository repository
+        +List~string~ dependencies
+    }
+
+    class AgentResult {
+        +string status
+        +List~Change~ proposed_changes
+        +List~Step~ reasoning_trace
+        +int iterations
+        +List~ToolCall~ tool_calls
+    }
+
+    class Change {
+        +string file_path
+        +string original_code
+        +string modified_code
+        +string explanation
+        +string change_type
+    }
+
+    class ToolDefinition {
+        +string name
+        +string description
+        +Dict input_schema
+        +Dict output_schema
+    }
+
+    class ToolCall {
+        +string id
+        +string name
+        +Dict parameters
+        +ToolResult result
+    }
+
+    class ToolResult {
+        +bool success
+        +Any data
+        +string error
+    }
+
+    %% Agent Components
+    class ClaudeAgent {
+        -Anthropic client
+        -string model
+        -string system_prompt
+        -List~ToolDefinition~ tools
+        -List~Message~ conversation_history
+        +step() AgentStep
+        +is_complete() bool
+        +get_final_result() AgentResult
+        +add_tool_result(call_id, result)
+    }
+
+    class AgentExecutor {
+        -ClaudeAgent agent
+        -int max_iterations
+        +execute(task, context, tools) AgentResult
+        -reasoning_loop() AgentResult
+        -handle_tool_calls(calls) List~ToolResult~
+    }
+
+    %% MCP Components
+    class MCPToolRegistry {
+        -Dict~string,Tool~ tools
+        -List~MCPServer~ servers
+        +discover_tools(filters) List~Tool~
+        +get_tool(name) Tool
+        +register_server(server)
+    }
+
+    class ToolExecutor {
+        -MCPToolRegistry registry
+        +execute_tool(name, params) ToolResult
+        -validate_parameters(tool, params) Dict
+        -invoke_mcp_server(server, tool, params) Any
+    }
+
+    class Tool {
+        <<interface>>
+        +string name
+        +string description
+        +Dict schema
+        +execute(params) ToolResult
+        +validate(params) bool
+    }
+
+    %% GitHub Integration
+    class GitHubClient {
+        -string token
+        -string base_url
+        +get_issue(repo, number) Issue
+        +create_comment(repo, issue, body)
+        +create_pull_request(repo, head, base, title) PullRequest
+        +update_labels(repo, issue, labels)
+    }
+
+    class WebhookHandler {
+        -Client temporal_client
+        +handle_issue_event(payload) WorkflowHandle
+        +handle_comment_event(payload) WorkflowHandle
+        -validate_signature(payload, signature) bool
+    }
+
+    %% Relationships
+    TaskExecutionWorkflow ..> FetchTaskContext: uses
+    TaskExecutionWorkflow ..> ExecuteClaudeAgent: uses
+    TaskExecutionWorkflow ..> DiscoverMCPTools: uses
+    TaskExecutionWorkflow ..> ApplyChanges: uses
+    TaskExecutionWorkflow ..> UpdateTaskStatus: uses
+
+    ProjectOrchestrationWorkflow ..> TaskExecutionWorkflow: spawns
+
+    Activity <|-- FetchTaskContext
+    Activity <|-- ExecuteClaudeAgent
+    Activity <|-- DiscoverMCPTools
+    Activity <|-- ApplyChanges
+    Activity <|-- UpdateTaskStatus
+
+    FetchTaskContext ..> TaskContext: returns
+    FetchTaskContext ..> GitHubClient: uses
+
+    ExecuteClaudeAgent ..> AgentExecutor: uses
+    ExecuteClaudeAgent ..> AgentResult: returns
+
+    AgentExecutor *-- ClaudeAgent
+    AgentExecutor ..> ToolExecutor: uses
+
+    DiscoverMCPTools ..> MCPToolRegistry: uses
+    DiscoverMCPTools ..> ToolDefinition: returns
+
+    ApplyChanges ..> GitHubClient: uses
+    UpdateTaskStatus ..> GitHubClient: uses
+
+    ClaudeAgent ..> ToolCall: creates
+    AgentResult *-- Change
+    AgentResult *-- ToolCall
+
+    MCPToolRegistry o-- Tool
+    ToolExecutor ..> MCPToolRegistry: uses
+    ToolExecutor ..> ToolResult: returns
+
+    ToolCall *-- ToolResult
+
+    WebhookHandler ..> TaskExecutionWorkflow: starts

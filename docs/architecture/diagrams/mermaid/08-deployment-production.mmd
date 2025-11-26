@@ -1,0 +1,112 @@
+%% Production Deployment Architecture
+%% Kubernetes with Temporal Cloud
+
+graph TB
+    Users["👥 Users"]
+    LB["⚖️ Load Balancer"]
+
+    subgraph K8s["☸️ Kubernetes Cluster"]
+        subgraph TemporalNS["Temporal Namespace"]
+            subgraph TemporalCloud["☁️ Temporal Cloud (Managed)"]
+                TempServer["Temporal Server<br/>(Managed)"]
+                TempUI["Temporal Web UI"]
+                EventStore[("Event Store<br/>(Managed)")]
+            end
+        end
+
+        subgraph AppNS["Application Namespace"]
+            subgraph APIDeploy["API Deployment"]
+                API1["API Pod 1"]
+                API2["API Pod 2"]
+                API3["API Pod 3"]
+            end
+
+            subgraph WorkerDeploy["Worker Deployment"]
+                W1["Worker Pod 1<br/>Queue: general"]
+                W2["Worker Pod 2<br/>Queue: general"]
+                W3["Worker Pod 3<br/>Queue: general"]
+                W4["Worker Pod 4<br/>Queue: compute"]
+                W5["Worker Pod 5<br/>Queue: compute"]
+            end
+
+            subgraph WebDeploy["Web UI Deployment"]
+                Web1["Web Pod 1"]
+                Web2["Web Pod 2"]
+            end
+
+            Ingress["🌐 Ingress Controller"]
+            KEDA["📊 KEDA Autoscaler"]
+        end
+
+        subgraph DataLayer["Data Layer"]
+            Postgres[("PostgreSQL<br/>(RDS)<br/>task_db")]
+            Redis[("Redis<br/>(ElastiCache)<br/>Cache & Sessions")]
+        end
+
+        subgraph Monitoring["Monitoring"]
+            Prom["Prometheus"]
+            Graf["Grafana"]
+            DD["Datadog Agent"]
+        end
+    end
+
+    subgraph ExtServices["☁️ External Services"]
+        GitHub["GitHub API"]
+        ClaudeAPI["Claude API"]
+        MCPServers["MCP Servers"]
+        Slack["Slack API"]
+        Email["Email Service"]
+    end
+
+    %% External traffic
+    Users -->|HTTPS| LB
+    LB --> Ingress
+    Ingress -->|/api/*| APIDeploy
+    Ingress -->|/*| WebDeploy
+
+    %% GitHub webhook
+    GitHub -->|Webhook| LB
+    LB --> Ingress
+    Ingress -->|/webhooks/github| APIDeploy
+
+    %% API to Temporal
+    APIDeploy -->|Start workflows<br/>gRPC| TempServer
+
+    %% Workers to Temporal
+    WorkerDeploy -->|Poll activities<br/>gRPC| TempServer
+
+    %% Workers to data
+    WorkerDeploy --> Postgres
+    WorkerDeploy --> Redis
+
+    %% Workers to external services
+    WorkerDeploy --> ClaudeAPI
+    WorkerDeploy --> MCPServers
+    WorkerDeploy --> GitHub
+    WorkerDeploy --> Slack
+    WorkerDeploy --> Email
+
+    %% Autoscaling
+    KEDA -->|Scale based on<br/>queue depth| WorkerDeploy
+
+    %% Monitoring
+    APIDeploy --> DD
+    WorkerDeploy --> DD
+    Prom --> APIDeploy
+    Prom --> WorkerDeploy
+    Graf --> Prom
+    Graf --> TempServer
+
+    classDef k8s fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
+    classDef temporal fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef app fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef data fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+    classDef monitoring fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+    classDef external fill:#ffebee,stroke:#c62828,stroke-width:2px
+
+    class K8s k8s
+    class TemporalCloud,TempServer,TempUI,EventStore temporal
+    class APIDeploy,WorkerDeploy,WebDeploy,Ingress,KEDA app
+    class Postgres,Redis data
+    class Prom,Graf,DD monitoring
+    class GitHub,ClaudeAPI,MCPServers,Slack,Email external

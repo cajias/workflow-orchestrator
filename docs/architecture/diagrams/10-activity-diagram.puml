@@ -1,0 +1,108 @@
+@startuml Activity Diagram
+!theme plain
+
+title Agent Execution with Human Approval - Activity Diagram
+
+start
+
+:GitHub Issue Labeled "agent-task";
+
+:Webhook Received;
+
+:Validate Event;
+
+if (Valid Event?) then (yes)
+    :Start TaskExecutionWorkflow;
+
+    partition "Phase 1: Preparation" {
+        :Fetch Task Context from GitHub;
+        :Extract issue details, comments, dependencies;
+        :Query task metadata from database;
+    }
+
+    partition "Phase 2: Tool Discovery" {
+        :Query MCP Tool Registry;
+        :Discover available tools for domain;
+        :Convert tools to Claude format;
+    }
+
+    partition "Phase 3: Agent Execution" {
+        :Initialize Claude Agent;
+        repeat
+            :Agent generates next step;
+
+            if (Tool call required?) then (yes)
+                :Parse tool call parameters;
+                :Execute MCP tool;
+                :Capture tool result;
+                :Feed result back to agent;
+            else (no)
+                :Continue reasoning;
+            endif
+
+        repeat while (Agent complete?) is (no) not (yes)
+
+        :Extract proposed changes;
+    }
+
+    if (Changes proposed?) then (yes)
+        partition "Phase 4: Human Approval" {
+            :Store proposed changes in workflow state;
+            :Send notification to user;
+            note right: Email, Slack, etc.
+
+            fork
+                :Wait for approval signal\n(max 48 hours);
+            fork again
+                :User reviews changes;
+                :User sends approval/rejection;
+            end fork
+
+            if (Approval received?) then (timeout)
+                :Log timeout;
+                :Update task status = timeout;
+                stop
+            elseif (Approved?) then (yes)
+                :Proceed to apply changes;
+            else (rejected)
+                :Log rejection reason;
+                :Update task status = rejected;
+                :Post comment to GitHub;
+                stop
+            endif
+        }
+
+        partition "Phase 5: Apply Changes" {
+            :Create git branch;
+
+            repeat :Apply file change;
+            repeat while (More changes?) is (yes) not (no)
+
+            :Commit changes;
+            :Create pull request;
+            :Link PR to original issue;
+        }
+    else (no)
+        :No changes to apply;
+    endif
+
+    partition "Phase 6: Update Task" {
+        :Post results as GitHub comment;
+        :Update issue labels;
+        if (Changes applied?) then (yes)
+            :Add label "agent-completed";
+        else (no)
+            :Add label "agent-no-changes";
+        endif
+    }
+
+    :Mark workflow as completed;
+
+else (invalid)
+    :Log invalid event;
+    stop
+endif
+
+stop
+
+@enduml
