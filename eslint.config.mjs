@@ -8,6 +8,9 @@ import sonarjsPlugin from 'eslint-plugin-sonarjs';
 import noOnlyTestsPlugin from 'eslint-plugin-no-only-tests';
 
 export default [
+  {
+    ignores: ['node_modules/**', '.nx/**', 'dist/**'],
+  },
   js.configs.recommended,
   {
     files: ['**/*.ts', '**/*.tsx'],
