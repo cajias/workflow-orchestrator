@@ -4,17 +4,17 @@ This directory contains **Mermaid versions** of all architecture diagrams, optim
 
 ## 📋 Available Diagrams
 
-| # | Diagram | Type | Notion-Ready | Complexity |
-|---|---------|------|--------------|------------|
-| 01 | [System Context](01-system-context.mmd) | Flowchart | ✅ | Low |
-| 02 | [Container Architecture](02-container-architecture.mmd) | Flowchart | ✅ | Medium |
-| 04 | [Task Execution Sequence](04-sequence-task-execution.mmd) | Sequence | ✅ | High |
-| 05 | [Multi-Agent Coordination](05-sequence-multi-agent.mmd) | Sequence | ✅ | Medium |
-| 06 | [Workflow State Machine](06-state-workflow.mmd) | State | ✅ | High |
-| 07 | [Development Deployment](07-deployment-development.mmd) | Flowchart | ✅ | Medium |
-| 08 | [Production Deployment](08-deployment-production.mmd) | Flowchart | ✅ | High |
-| 09 | [Class Diagram](09-class-diagram.mmd) | Class | ✅ | Very High |
-| 10 | [Activity Diagram](10-activity-diagram.mmd) | Flowchart | ✅ | High |
+| #   | Diagram                                                   | Type      | Notion-Ready | Complexity |
+| --- | --------------------------------------------------------- | --------- | ------------ | ---------- |
+| 01  | [System Context](01-system-context.mmd)                   | Flowchart | ✅           | Low        |
+| 02  | [Container Architecture](02-container-architecture.mmd)   | Flowchart | ✅           | Medium     |
+| 04  | [Task Execution Sequence](04-sequence-task-execution.mmd) | Sequence  | ✅           | High       |
+| 05  | [Multi-Agent Coordination](05-sequence-multi-agent.mmd)   | Sequence  | ✅           | Medium     |
+| 06  | [Workflow State Machine](06-state-workflow.mmd)           | State     | ✅           | High       |
+| 07  | [Development Deployment](07-deployment-development.mmd)   | Flowchart | ✅           | Medium     |
+| 08  | [Production Deployment](08-deployment-production.mmd)     | Flowchart | ✅           | High       |
+| 09  | [Class Diagram](09-class-diagram.mmd)                     | Class     | ✅           | Very High  |
+| 10  | [Activity Diagram](10-activity-diagram.mmd)               | Flowchart | ✅           | High       |
 
 **Note**: Component Diagram (03) is not included - Mermaid doesn't have native component diagram support. Use Container Architecture (02) instead, which shows similar information.
 
@@ -57,17 +57,17 @@ graph LR
 
 ## 📊 Diagram Comparison: PlantUML vs Mermaid
 
-| Feature | PlantUML | Mermaid | Notes |
-|---------|----------|---------|-------|
-| **Sequence Diagrams** | ✅ | ✅ | Fully supported |
-| **State Diagrams** | ✅ | ✅ | Fully supported |
-| **Class Diagrams** | ✅ | ✅ | Fully supported |
-| **Flowcharts** | ⚠️ | ✅ | Mermaid better for flowcharts |
-| **Component Diagrams** | ✅ | ❌ | Use flowcharts instead |
-| **Deployment Diagrams** | ✅ | ⚠️ | Use flowcharts with subgraphs |
-| **C4 Model** | ✅ | ⚠️ | Use flowcharts with styling |
-| **Notion Support** | ❌ | ✅ | Mermaid native in Notion |
-| **GitHub Support** | ⚠️ | ✅ | Mermaid native in GitHub |
+| Feature                 | PlantUML | Mermaid | Notes                         |
+| ----------------------- | -------- | ------- | ----------------------------- |
+| **Sequence Diagrams**   | ✅       | ✅      | Fully supported               |
+| **State Diagrams**      | ✅       | ✅      | Fully supported               |
+| **Class Diagrams**      | ✅       | ✅      | Fully supported               |
+| **Flowcharts**          | ⚠️       | ✅      | Mermaid better for flowcharts |
+| **Component Diagrams**  | ✅       | ❌      | Use flowcharts instead        |
+| **Deployment Diagrams** | ✅       | ⚠️      | Use flowcharts with subgraphs |
+| **C4 Model**            | ✅       | ⚠️      | Use flowcharts with styling   |
+| **Notion Support**      | ❌       | ✅      | Mermaid native in Notion      |
+| **GitHub Support**      | ⚠️       | ✅      | Mermaid native in GitHub      |
 
 ---
 
@@ -129,12 +129,15 @@ graph LR
 ## 💡 Tips for Best Results in Notion
 
 ### 1. Use Preview Mode
+
 For presentations and reviews, use **Preview** mode to show only the diagram.
 
 ### 2. Use Split Mode
+
 For editing and understanding, use **Split** mode to see code and diagram side-by-side.
 
 ### 3. Add Descriptions
+
 Add a text block above each diagram explaining what it shows:
 
 ```
@@ -145,6 +148,7 @@ This shows the external view of the Workflow Orchestrator...
 ```
 
 ### 4. Link Between Diagrams
+
 Use Notion's linking to connect related diagrams:
 
 ```
@@ -152,6 +156,7 @@ See also: [[Container Architecture]] for internal details
 ```
 
 ### 5. Use Toggles for Complexity
+
 Put complex diagrams in toggle blocks to avoid overwhelming the page:
 
 ```
@@ -180,19 +185,23 @@ Put complex diagrams in toggle blocks to avoid overwhelming the page:
 ### For Different Audiences
 
 **Executive Summary Page**:
+
 - 01-system-context.mmd only
 
 **Architecture Overview Page**:
+
 - 01-system-context.mmd
 - 02-container-architecture.mmd
 - 08-deployment-production.mmd
 
 **Developer Documentation Page**:
+
 - 02-container-architecture.mmd
 - 04-sequence-task-execution.mmd
 - 09-class-diagram.mmd
 
 **Operations Runbook**:
+
 - 07-deployment-development.mmd (for local setup)
 - 08-deployment-production.mmd (for production)
 - 06-state-workflow.mmd (for troubleshooting)
@@ -234,17 +243,20 @@ Put complex diagrams in toggle blocks to avoid overwhelming the page:
 ## 🔗 Resources
 
 ### Mermaid Documentation
-- **Official Docs**: https://mermaid.js.org/
-- **Live Editor**: https://mermaid.live
-- **Syntax Guide**: https://mermaid.js.org/intro/syntax-reference.html
+
+- **Official Docs**: <https://mermaid.js.org/>
+- **Live Editor**: <https://mermaid.live>
+- **Syntax Guide**: <https://mermaid.js.org/intro/syntax-reference.html>
 
 ### Notion Specific
-- **Mermaid in Notion Guide**: https://www.notion.so/help/mermaid-diagrams
-- **Red Gregory Tutorial**: https://www.redgregory.com/notion/2022/1/17/how-to-get-started-with-mermaid-in-notion
+
+- **Mermaid in Notion Guide**: <https://www.notion.so/help/mermaid-diagrams>
+- **Red Gregory Tutorial**: <https://www.redgregory.com/notion/2022/1/17/how-to-get-started-with-mermaid-in-notion>
 
 ### Examples
-- **GitHub Mermaid**: https://github.blog/2022-02-14-include-diagrams-markdown-files-mermaid/
-- **Mermaid Gallery**: https://mermaid.js.org/ecosystem/tutorials.html
+
+- **GitHub Mermaid**: <https://github.blog/2022-02-14-include-diagrams-markdown-files-mermaid/>
+- **Mermaid Gallery**: <https://mermaid.js.org/ecosystem/tutorials.html>
 
 ---
 

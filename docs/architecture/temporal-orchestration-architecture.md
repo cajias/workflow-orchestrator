@@ -1,4 +1,5 @@
 # Temporal Orchestration Architecture for Workflow Orchestrator
+
 ## State-of-the-Art Review & Implementation Guide
 
 **Date:** November 21, 2025
@@ -22,6 +23,7 @@ This document provides a comprehensive state-of-the-art review of using **Tempor
 ### Recommendation
 
 **Adopt Temporal** as the orchestration layer for the Workflow Orchestrator platform using:
+
 - **Language**: Python (best LLM ecosystem, familiar to AI developers)
 - **Architecture**: Event-driven workflows with human approval gates
 - **Deployment**: Start with dev server, scale to Temporal Cloud or self-hosted Kubernetes
@@ -44,17 +46,20 @@ This document provides a comprehensive state-of-the-art review of using **Tempor
 ### Recent Developments (2024-2025)
 
 #### OpenAI Agents SDK Integration (Sept 2025)
+
 - **Public Preview**: Native Temporal support for OpenAI agents
 - **Key Features**: Durable execution, automatic LLM retry, conversation state persistence
 - **Pattern**: Every agent invocation wrapped in Temporal Activity
 - **Validation**: OpenAI uses Temporal internally for async workflows and image generation
 
 #### Pydantic AI + Temporal
+
 - **Type-Safe Agents**: Structured agent definitions with full type safety
 - **Multi-LLM Support**: Works with Claude (Anthropic), GPT-4 (OpenAI), via LiteLLM
 - **Durability**: Native Temporal integration for reliable agent execution
 
 #### Model Context Protocol (MCP) Integration
+
 - **Durable MCP Tools**: Long-running MCP tool execution with state persistence
 - **Resource Management**: MCP resources as Temporal activities
 - **Tool Discovery**: Dynamic tool registry integration
@@ -62,42 +67,45 @@ This document provides a comprehensive state-of-the-art review of using **Tempor
 #### Production Adoption Examples
 
 **1. OpenAI Internal Use**
+
 - Asynchronous workflows and operations at scale
 - Image generation features powered by Temporal
 - Multi-step workflows with automatic recovery
 
 **2. Ambient Trading Agents** (Temporal Case Study)
+
 - Three coordinated agents (Broker, Execution, Judge)
 - Temporal Schedules for proactive execution
 - Signals for inter-agent communication
 - Long-running workflows as "agent actors"
 
 **3. Anthropic Ecosystem**
+
 - `mcp-agent` framework implements "Building Effective Agents" patterns
 - Pause/resume/recovery for sophisticated workflows
 - Multi-agent research systems
 
 ### Why Temporal Excels for AI Orchestration
 
-| Capability | Traditional Systems | Temporal |
-|------------|-------------------|----------|
-| **State Persistence** | Manual checkpointing, databases | Automatic event sourcing |
-| **Failure Recovery** | Custom retry logic, lost work | Replay from exact failure point |
-| **Human-in-Loop** | Polling, webhooks, timeouts | Native signals with wait conditions |
-| **Long-Running** | Complex job queues | Workflows can run indefinitely |
-| **Observability** | Custom logging, monitoring | Built-in event history, UI |
-| **Multi-Agent** | Manual coordination | Child workflows, signals, queries |
+| Capability            | Traditional Systems             | Temporal                            |
+| --------------------- | ------------------------------- | ----------------------------------- |
+| **State Persistence** | Manual checkpointing, databases | Automatic event sourcing            |
+| **Failure Recovery**  | Custom retry logic, lost work   | Replay from exact failure point     |
+| **Human-in-Loop**     | Polling, webhooks, timeouts     | Native signals with wait conditions |
+| **Long-Running**      | Complex job queues              | Workflows can run indefinitely      |
+| **Observability**     | Custom logging, monitoring      | Built-in event history, UI          |
+| **Multi-Agent**       | Manual coordination             | Child workflows, signals, queries   |
 
 ### Comparison with Alternatives
 
-| Framework | Durability | Human-in-Loop | State Management | Agent-Specific | Setup Complexity | CI/CD Integration | Caching |
-|-----------|------------|---------------|------------------|----------------|------------------|-------------------|---------|
-| **Temporal** | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐ |
-| **Dagger** | ⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
-| **LangGraph** | ⭐⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐⭐ |
-| **Dagster** | ⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ |
-| **Airflow** | ⭐⭐⭐ | ⭐⭐ | ⭐⭐ | ⭐ | ⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ |
-| **Plain Code** | ⭐ | ⭐⭐ | ⭐ | ⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐ |
+| Framework      | Durability | Human-in-Loop | State Management | Agent-Specific | Setup Complexity | CI/CD Integration | Caching    |
+| -------------- | ---------- | ------------- | ---------------- | -------------- | ---------------- | ----------------- | ---------- |
+| **Temporal**   | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐    | ⭐⭐⭐⭐⭐       | ⭐⭐⭐         | ⭐⭐⭐           | ⭐⭐⭐            | ⭐⭐⭐     |
+| **Dagger**     | ⭐⭐       | ⭐⭐          | ⭐⭐             | ⭐⭐⭐         | ⭐⭐⭐           | ⭐⭐⭐⭐⭐        | ⭐⭐⭐⭐⭐ |
+| **LangGraph**  | ⭐⭐⭐     | ⭐⭐          | ⭐⭐⭐⭐         | ⭐⭐⭐⭐⭐     | ⭐⭐⭐⭐         | ⭐⭐              | ⭐⭐⭐     |
+| **Dagster**    | ⭐⭐⭐⭐   | ⭐⭐⭐        | ⭐⭐⭐           | ⭐⭐           | ⭐⭐             | ⭐⭐⭐⭐          | ⭐⭐⭐⭐   |
+| **Airflow**    | ⭐⭐⭐     | ⭐⭐          | ⭐⭐             | ⭐             | ⭐⭐             | ⭐⭐⭐⭐          | ⭐⭐       |
+| **Plain Code** | ⭐         | ⭐⭐          | ⭐               | ⭐             | ⭐⭐⭐⭐⭐       | ⭐⭐              | ⭐         |
 
 #### Framework Descriptions
 
@@ -115,16 +123,16 @@ This document provides a comprehensive state-of-the-art review of using **Tempor
 
 #### Key Tradeoffs
 
-| Need | Best Option | Why |
-|------|-------------|-----|
-| **Never lose agent progress** | Temporal | Automatic state persistence, replay from failure point |
-| **Wait for human approval** | Temporal | Native signals and wait conditions |
-| **Multi-agent coordination** | Temporal | Child workflows, signals, queries |
-| **Reproducible environments** | Dagger | Built-in containerization guarantees exact dependencies |
-| **CI/CD integration** | Dagger | Purpose-built for software delivery pipelines |
-| **Intelligent caching** | Dagger | Automatic caching of operations and LLM calls |
-| **Agent-specific patterns** | LangGraph | Purpose-built for LLM agent reasoning graphs |
-| **Data pipeline orchestration** | Dagster/Airflow | Mature platforms for batch data processing |
+| Need                            | Best Option     | Why                                                     |
+| ------------------------------- | --------------- | ------------------------------------------------------- |
+| **Never lose agent progress**   | Temporal        | Automatic state persistence, replay from failure point  |
+| **Wait for human approval**     | Temporal        | Native signals and wait conditions                      |
+| **Multi-agent coordination**    | Temporal        | Child workflows, signals, queries                       |
+| **Reproducible environments**   | Dagger          | Built-in containerization guarantees exact dependencies |
+| **CI/CD integration**           | Dagger          | Purpose-built for software delivery pipelines           |
+| **Intelligent caching**         | Dagger          | Automatic caching of operations and LLM calls           |
+| **Agent-specific patterns**     | LangGraph       | Purpose-built for LLM agent reasoning graphs            |
+| **Data pipeline orchestration** | Dagster/Airflow | Mature platforms for batch data processing              |
 
 **Verdict**: Temporal provides the best balance of durability, human interaction, and production readiness for coding agents. **Dagger is strong alternative if CI/CD integration and containerization are primary requirements**, but lacks durability and human-in-the-loop support essential for long-running agent workflows.
 
@@ -145,29 +153,34 @@ Dagger is an open-source runtime for composable workflows, created by the founde
 #### Strengths for AI Agents
 
 **1. Reproducibility** ⭐⭐⭐⭐⭐
+
 - Every agent execution runs in defined container with exact dependencies
 - Eliminates "works on my machine" problems
 - Test agent workflows locally before deploying
 - Example: Agent requiring Python 3.11, Node.js 20, git - Dagger guarantees exact environment
 
 **2. CI/CD Integration** ⭐⭐⭐⭐⭐
+
 - Purpose-built for software delivery pipelines
 - Native integration with GitHub Actions, GitLab CI, Jenkins, Argo
 - Agents can generate code → run tests → deploy seamlessly
 - Unified workflow from code generation to production
 
 **3. Intelligent Caching** ⭐⭐⭐⭐⭐
+
 - Automatic caching of LLM responses and API calls
 - Content-addressable storage - only rebuilds what changed
 - Can significantly reduce costs on repeated agent runs
 - Example: Agent analyzing codebase only processes changed files on subsequent runs
 
 **4. Local Development** ⭐⭐⭐⭐⭐
+
 - Run entire agent workflow on laptop identically to production
 - Fast feedback loops with intelligent caching
 - No cloud resources needed during development
 
 **5. Multi-Language Ecosystem** ⭐⭐⭐⭐
+
 - Mix Python AI libraries with Go services with TypeScript tools
 - Universal type system connects across languages
 - Agents can invoke best tool for each subtask regardless of language
@@ -175,24 +188,28 @@ Dagger is an open-source runtime for composable workflows, created by the founde
 #### Critical Limitations
 
 **1. Limited Durability** ⭐⭐
+
 - Workflows are ephemeral - no built-in state persistence across runs
 - If workflow crashes, restart from beginning (not mid-point)
 - Not suitable for workflows running hours/days
 - **Impact**: Agent taking hours for large refactoring loses all progress on crash
 
 **2. Weak Human-in-the-Loop** ⭐⭐
+
 - No native patterns for approval gates or human interaction
 - Must implement polling or webhooks manually
 - Workflows can't naturally "pause and wait" for input
 - **Impact**: Approval before applying changes requires custom state management
 
 **3. No Multi-Agent Coordination** ⭐⭐
+
 - No parent/child workflow relationships
 - No built-in agent-to-agent communication
 - Must use external message queues or shared state
 - **Impact**: Orchestrating 3+ agents requires significant custom code
 
 **4. Experimental AI Features** ⭐⭐
+
 - LLM integration very new (v0.18, marked experimental)
 - Limited production examples
 - May have breaking changes
@@ -201,6 +218,7 @@ Dagger is an open-source runtime for composable workflows, created by the founde
 #### When to Choose Dagger
 
 Choose Dagger if:
+
 - CI/CD is core to your workflow (agents generate, test, deploy code)
 - Containerization is essential (need reproducible environments)
 - Workflows are bounded (minutes to 2 hours)
@@ -208,6 +226,7 @@ Choose Dagger if:
 - Local-first development is priority
 
 Choose Temporal if:
+
 - Durability is non-negotiable (expensive operations, can't lose progress)
 - Human-in-the-loop is essential (approval workflows)
 - Long-running workflows (hours to days)
@@ -228,6 +247,7 @@ Temporal Workflow (Orchestration Layer)
 ```
 
 **Benefits**:
+
 - Temporal provides durability, human-in-loop, multi-agent coordination
 - Dagger provides reproducible, containerized execution of each step
 - Best of both worlds
@@ -241,7 +261,6 @@ Temporal Workflow (Orchestration Layer)
 ### Architecture Diagrams
 
 Complete architecture diagrams are embedded below. Each diagram is rendered natively in Notion using Mermaid.
-
 
 #### System Context Diagram
 
@@ -284,7 +303,6 @@ graph TB
 ```
 
 ---
-
 
 #### Container Architecture
 
@@ -359,7 +377,6 @@ graph TB
 ```
 
 ---
-
 
 #### Task Execution Sequence
 
@@ -446,7 +463,6 @@ sequenceDiagram
 
 ---
 
-
 #### Multi-Agent Coordination
 
 ```mermaid
@@ -498,7 +514,6 @@ sequenceDiagram
 ```
 
 ---
-
 
 #### Workflow State Machine
 
@@ -578,7 +593,6 @@ stateDiagram-v2
 
 ---
 
-
 #### Development Deployment
 
 ```mermaid
@@ -657,7 +671,6 @@ graph TB
 ```
 
 ---
-
 
 #### Production Deployment
 
@@ -777,7 +790,6 @@ graph TB
 ```
 
 ---
-
 
 #### Class Diagram
 
@@ -1006,7 +1018,6 @@ classDiagram
 
 ---
 
-
 #### Activity Diagram
 
 ```mermaid
@@ -1107,6 +1118,7 @@ flowchart TD
 ```
 
 ---
+
 ## 3. Minimal Implementation Roadmap
 
 ### Phase 1: Local Development Setup (Week 1)
@@ -1114,18 +1126,21 @@ flowchart TD
 **Goal**: Get basic workflow running locally
 
 **Steps**:
+
 1. Install Temporal dev server
 2. Create minimal Python project structure
 3. Implement single workflow + 3 activities
 4. Test with mock GitHub webhook
 
 **Deliverables**:
+
 - `temporal server start-dev` running
 - Worker executing workflows
 - FastAPI webhook endpoint
 - Single task execution end-to-end
 
 **Code Structure**:
+
 ```
 workflow-orchestrator/
 ├── pyproject.toml
@@ -1157,12 +1172,14 @@ workflow-orchestrator/
 **Goal**: Implement approval workflow with UI
 
 **Steps**:
+
 1. Add signal handlers for approvals
 2. Create simple web UI for viewing/approving changes
 3. Test approval timeout scenarios
 4. Add notification system (email/Slack)
 
 **Deliverables**:
+
 - Approval UI dashboard
 - Signal-based approval flow
 - Notification integration
@@ -1173,12 +1190,14 @@ workflow-orchestrator/
 **Goal**: Execute multiple tasks in parallel
 
 **Steps**:
+
 1. Implement ProjectOrchestrationWorkflow
 2. Add dependency graph builder
 3. Test parallel task execution
 4. Add resource limits (max concurrent agents)
 
 **Deliverables**:
+
 - Project-level orchestration
 - Dependency handling
 - Parallel execution
@@ -1189,12 +1208,14 @@ workflow-orchestrator/
 **Goal**: Connect to real MCP tool servers
 
 **Steps**:
+
 1. Integrate with mcp-aas or local MCP servers
 2. Implement tool discovery
 3. Add tool execution in agent activity
 4. Test with real coding tools (git, file ops, etc.)
 
 **Deliverables**:
+
 - MCP tool registry
 - Dynamic tool discovery
 - Tool execution in workflows
@@ -1205,6 +1226,7 @@ workflow-orchestrator/
 **Goal**: Deploy to production environment
 
 **Steps**:
+
 1. Set up Temporal Cloud or self-hosted cluster
 2. Deploy workers on Kubernetes
 3. Add monitoring and alerting
@@ -1212,6 +1234,7 @@ workflow-orchestrator/
 5. Set up CI/CD pipeline
 
 **Deliverables**:
+
 - Production Temporal cluster
 - Kubernetes deployment
 - Monitoring dashboards
@@ -1328,6 +1351,7 @@ Update Issue     Update Issue      Notify & Close
 ### Scaling Strategy
 
 #### Development (Local)
+
 ```yaml
 # docker-compose.yml
 version: '3.8'
@@ -1335,8 +1359,8 @@ services:
   temporal:
     image: temporalio/auto-setup:latest
     ports:
-      - "7233:7233"  # gRPC
-      - "8080:8080"  # Web UI
+      - '7233:7233' # gRPC
+      - '8080:8080' # Web UI
 
   worker:
     build: .
@@ -1347,6 +1371,7 @@ services:
 ```
 
 #### Production (Kubernetes)
+
 ```yaml
 # worker-deployment.yaml
 apiVersion: apps/v1
@@ -1354,30 +1379,30 @@ kind: Deployment
 metadata:
   name: workflow-orchestrator-worker
 spec:
-  replicas: 3  # Start with 3, autoscale to 20
+  replicas: 3 # Start with 3, autoscale to 20
   selector:
     matchLabels:
       app: workflow-worker
   template:
     spec:
       containers:
-      - name: worker
-        image: workflow-orchestrator:latest
-        env:
-        - name: TEMPORAL_ADDRESS
-          value: "temporal.temporal.svc.cluster.local:7233"
-        - name: ANTHROPIC_API_KEY
-          valueFrom:
-            secretKeyRef:
-              name: llm-secrets
-              key: anthropic-api-key
-        resources:
-          requests:
-            cpu: 500m
-            memory: 1Gi
-          limits:
-            cpu: 2000m
-            memory: 4Gi
+        - name: worker
+          image: workflow-orchestrator:latest
+          env:
+            - name: TEMPORAL_ADDRESS
+              value: 'temporal.temporal.svc.cluster.local:7233'
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: llm-secrets
+                  key: anthropic-api-key
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: 2000m
+              memory: 4Gi
 
 ---
 # keda-scaler.yaml
@@ -1391,25 +1416,25 @@ spec:
   minReplicaCount: 2
   maxReplicaCount: 20
   triggers:
-  - type: temporal
-    metadata:
-      address: temporal.temporal.svc.cluster.local:7233
-      taskQueue: coding-agent-queue
-      threshold: "10"  # Scale up when >10 tasks pending
+    - type: temporal
+      metadata:
+        address: temporal.temporal.svc.cluster.local:7233
+        taskQueue: coding-agent-queue
+        threshold: '10' # Scale up when >10 tasks pending
 ```
 
 ### Cost Optimization
 
 **Temporal Cloud vs Self-Hosted**
 
-| Factor | Temporal Cloud | Self-Hosted (K8s) |
-|--------|---------------|-------------------|
-| **Setup Time** | Minutes | Days |
-| **Management** | None | Ongoing |
-| **Cost (low volume)** | $200-500/mo | $100-300/mo (infrastructure) |
-| **Cost (high volume)** | $1000+/mo | $500+/mo + DevOps time |
-| **Scaling** | Automatic | Manual/KEDA |
-| **Reliability** | 99.99% SLA | Self-managed |
+| Factor                 | Temporal Cloud | Self-Hosted (K8s)            |
+| ---------------------- | -------------- | ---------------------------- |
+| **Setup Time**         | Minutes        | Days                         |
+| **Management**         | None           | Ongoing                      |
+| **Cost (low volume)**  | $200-500/mo    | $100-300/mo (infrastructure) |
+| **Cost (high volume)** | $1000+/mo      | $500+/mo + DevOps time       |
+| **Scaling**            | Automatic      | Manual/KEDA                  |
+| **Reliability**        | 99.99% SLA     | Self-managed                 |
 
 **Recommendation**: Start with Temporal Cloud for fastest time-to-value. Consider self-hosted if cost becomes significant at scale.
 
@@ -1451,6 +1476,7 @@ async def instrumented_activity():
 ```
 
 **Temporal automatically tracks**:
+
 - Workflow execution time
 - Activity success/failure rates
 - Queue depths
@@ -1458,6 +1484,7 @@ async def instrumented_activity():
 - Event history size
 
 **Additional monitoring** (recommended):
+
 - Prometheus for custom metrics
 - Grafana for dashboards
 - Datadog/New Relic for APM
@@ -1490,37 +1517,41 @@ async def instrumented_activity():
 ### Trade-offs
 
 **Complexity**: Temporal adds infrastructure (server, workers)
-→ *Mitigated by*: Temporal dev server for local dev, Temporal Cloud for production
+→ _Mitigated by_: Temporal dev server for local dev, Temporal Cloud for production
 
 **Learning Curve**: Understanding workflows, activities, signals
-→ *Mitigated by*: Excellent docs, many examples, clear mental model
+→ _Mitigated by_: Excellent docs, many examples, clear mental model
 
 **Latency**: Adds 10-100ms overhead vs plain code
-→ *Acceptable for*: Long-running tasks (minutes to hours)
+→ _Acceptable for_: Long-running tasks (minutes to hours)
 
 **Cost**: Infrastructure or cloud service costs
-→ *Justified by*: Eliminated development time for state management, retries, observability
+→ _Justified by_: Eliminated development time for state management, retries, observability
 
 ---
 
 ## Appendix: Key Resources
 
 ### Documentation
-- **Temporal AI Solutions**: https://temporal.io/solutions/ai
-- **Python SDK**: https://docs.temporal.io/develop/python
-- **AI Cookbook**: https://docs.temporal.io/ai-cookbook
+
+- **Temporal AI Solutions**: <https://temporal.io/solutions/ai>
+- **Python SDK**: <https://docs.temporal.io/develop/python>
+- **AI Cookbook**: <https://docs.temporal.io/ai-cookbook>
 
 ### Blog Posts
-- **Durable AI Agents with Pydantic**: https://temporal.io/blog/build-durable-ai-agents-pydantic-ai-and-temporal
-- **Durable MCP**: https://temporal.io/blog/durable-mcp-how-to-give-agentic-systems-superpowers
+
+- **Durable AI Agents with Pydantic**: <https://temporal.io/blog/build-durable-ai-agents-pydantic-ai-and-temporal>
+- **Durable MCP**: <https://temporal.io/blog/durable-mcp-how-to-give-agentic-systems-superpowers>
 
 ### GitHub Examples
-- **Temporal AI Agent**: https://github.com/temporal-community/temporal-ai-agent
-- **Python Samples**: https://github.com/temporalio/samples-python
+
+- **Temporal AI Agent**: <https://github.com/temporal-community/temporal-ai-agent>
+- **Python Samples**: <https://github.com/temporalio/samples-python>
 
 ### Community
-- **Discord**: https://temporal.io/slack
-- **Forum**: https://community.temporal.io
+
+- **Discord**: <https://temporal.io/slack>
+- **Forum**: <https://community.temporal.io>
 
 ---
 

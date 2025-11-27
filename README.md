@@ -1,132 +1,98 @@
-# Workflow Orchestrator
+# TempWorkspace
 
-An event-driven autonomous workflow platform for managing complex projects with AI agents.
+<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
 
-## Vision
+✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
 
-Workflow Orchestrator is designed to handle the complete lifecycle of project work, from ideation to execution, using autonomous AI agents that react to events in task management systems (like GitHub Issues).
+[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
 
-## Architecture
+## Run tasks
 
-The platform consists of three core layers:
+To run tasks with Nx use:
 
-### 1. Task Management Layer
-- **Idea Capture**: Convert ideas into actionable tasks
-- **Task Grooming**: Schedule, annotate, and organize tasks
-- **Relationship Management**: Define dependencies, blockers, and task relationships
-- **Metadata**: Track task status, assignments, priorities, and custom attributes
-
-### 2. Runtime/Agent Layer
-- **Autonomous Agents**: Self-directed agents using Claude Code or Claude Code SDK
-- **Human-in-the-Loop**: Agents can request and wait for human intervention
-- **Process Management**:
-  - Visibility into active agents and subprocesses
-  - Monitor what each process is doing
-  - Background task execution
-  - Multi-instance management
-- **Orchestration**: Coordinate multiple agent instances working concurrently
-
-### 3. MCP Tools Layer
-- **API Tools**: External API integrations for task management, notifications, etc.
-- **Local Tools**: Filesystem access, git operations, code analysis
-- **Tool Registry**: Discover and manage available tools
-- **Execution Context**: Shared context between tools and agents
-
-## Design & Documentation
-
-All design documentation, architecture decisions, and component diagrams are maintained in Notion:
-
-**📋 [Agent Orchestration Platform - Design Documentation](https://www.notion.so/Agent-Orchestration-Platform-de01d330bc2645dfbe0cbd56cd171019)**
-
-This repository contains:
-- SDK implementation
-- Runtime code
-- ADRs (Architecture Decision Records) in `docs/adr/`
-- Example workflows
-
-## Status
-
-🚧 **In Design Phase** - Architecture research complete. Ready for technical spike.
-
-### Recent Updates
-
-**November 2025**: Completed comprehensive research on orchestration platforms. **Recommendation: Adopt Temporal.io** for the Runtime/Agent Layer.
-
-📄 **Read the Research**:
-- [Executive Summary](docs/EXECUTIVE_SUMMARY.md) - 5-minute overview
-- [Temporal Architecture](docs/architecture/temporal-orchestration-architecture.md) - Full technical specification
-- [ADR 0002](docs/adr/0002-adopt-temporal-for-orchestration.md) - Architecture Decision Record
-- [Quick Start Guide](docs/QUICKSTART.md) - Get running in 30 minutes
-- [Research Report](docs/temporal-ai-orchestration-research.md) - Comprehensive state-of-the-art review
-
-## Getting Started
-
-### Prerequisites
-- Python 3.9+
-- Temporal CLI (`brew install temporal`)
-- Anthropic API key
-
-### Quick Start (30 minutes)
-
-```bash
-# 1. Install Temporal dev server
-brew install temporal
-
-# 2. Start Temporal (in one terminal)
-temporal server start-dev
-
-# 3. Install dependencies
-pip install -e ".[dev]"
-
-# 4. Start worker (in another terminal)
-python worker.py
-
-# 5. Trigger first workflow
-curl -X POST http://localhost:8000/start-task \
-  -H "Content-Type: application/json" \
-  -d '{"task_id": "test-1", "task_spec": {"description": "Add type hints"}}'
+```sh
+npx nx <target> <project-name>
 ```
 
-See [Quick Start Guide](docs/QUICKSTART.md) for detailed instructions.
+For example:
 
-## Project Structure
-
-```
-workflow-orchestrator/
-├── README.md                           # This file
-├── docs/
-│   ├── EXECUTIVE_SUMMARY.md           # 5-min overview of Temporal decision
-│   ├── QUICKSTART.md                  # Get running in 30 minutes
-│   ├── architecture/
-│   │   └── temporal-orchestration-architecture.md  # Full technical spec
-│   ├── temporal-ai-orchestration-research.md       # Comprehensive research
-│   └── adr/                           # Architecture Decision Records
-│       ├── 0001-use-notion-for-design-docs.md
-│       └── 0002-adopt-temporal-for-orchestration.md
-├── src/                                # Source code (coming soon)
-│   ├── workflows/                      # Temporal workflows
-│   ├── activities/                     # Temporal activities
-│   ├── api/                            # GitHub webhook handlers
-│   └── mcp/                            # MCP tool integration
-├── worker.py                           # Temporal worker (coming soon)
-├── examples/                           # Example workflows (coming soon)
-└── tests/                              # Test suite (coming soon)
+```sh
+npx nx build myproject
 ```
 
-## Key Capabilities (Planned)
+These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
 
-- ✅ Event-driven task processing
-- ✅ Autonomous agent execution with human oversight
-- ✅ Multi-agent coordination and parallelization
-- ✅ Background process management
-- ✅ Rich task relationship modeling
-- ✅ MCP tool integration
-- ✅ Real-time visibility into agent activities
+[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
 
-## Contributing
+## Add new projects
 
-This is a private repository. Design discussions happen in Notion, implementation happens here.
+While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
 
-## License
+To install a new plugin you can use the `nx add` command. Here's an example of adding the React plugin:
 
-_(To be determined)_
+```sh
+npx nx add @nx/react
+```
+
+Use the plugin's generator to create new projects. For example, to create a new React app or library:
+
+```sh
+# Generate an app
+npx nx g @nx/react:app demo
+
+# Generate a library
+npx nx g @nx/react:lib some-lib
+```
+
+You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+
+[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+
+## Set up CI
+
+### Step 1
+
+To connect to Nx Cloud, run the following command:
+
+```sh
+npx nx connect
+```
+
+Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+
+- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+
+### Step 2
+
+Use the following command to configure a CI workflow for your workspace:
+
+```sh
+npx nx g ci-workflow
+```
+
+[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+
+## Install Nx Console
+
+Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+
+[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+
+## Useful links
+
+Learn more:
+
+- [Learn more about this workspace setup](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+
+And join the Nx community:
+
+- [Discord](https://go.nx.dev/community)
+- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
+- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
+- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)

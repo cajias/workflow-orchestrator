@@ -9,6 +9,7 @@
 ## Overview
 
 This document describes the architecture for the Workflow Orchestrator platform, focusing on:
+
 - Clean separation of abstraction levels
 - Security boundaries as a first-class concern
 - Deep integration with Claude Code's hook lifecycle
@@ -48,10 +49,12 @@ graph TB
 ```
 
 **Actors:**
+
 - **Developer**: Creates tasks (via GitHub issues), reviews and approves proposed changes
 - **Platform Admin**: Configures agent policies, monitors system health, manages tool registry
 
 **External Systems:**
+
 - **GitHub**: Source of tasks, destination for code changes (PRs, commits)
 - **Claude API**: Powers agent reasoning and tool use
 - **Notifications**: Approval requests, status updates (Slack, email, etc.)
@@ -97,27 +100,27 @@ graph TB
 
 ### Control Plane
 
-| Component | Responsibility |
-|-----------|----------------|
-| **Task Manager** | Receives tasks, manages lifecycle, tracks dependencies |
+| Component           | Responsibility                                           |
+| ------------------- | -------------------------------------------------------- |
+| **Task Manager**    | Receives tasks, manages lifecycle, tracks dependencies   |
 | **Workflow Engine** | Orchestrates execution, handles state, manages approvals |
-| **Policy Engine** | Evaluates tool access, enforces security boundaries |
+| **Policy Engine**   | Evaluates tool access, enforces security boundaries      |
 
 ### Execution Plane
 
-| Component | Responsibility |
-|-----------|----------------|
-| **Agent Pool** | Manages Claude Code instances, routes tasks to agents |
-| **Tool Registry** | Centralized catalog of available tools with access policies |
+| Component          | Responsibility                                                   |
+| ------------------ | ---------------------------------------------------------------- |
+| **Agent Pool**     | Manages Claude Code instances, routes tasks to agents            |
+| **Tool Registry**  | Centralized catalog of available tools with access policies      |
 | **Hook Processor** | Intercepts agent actions, applies policies, enables intervention |
 
 ### Observation Plane
 
-| Component | Responsibility |
-|-----------|----------------|
-| **Audit Log** | Records all agent actions and decisions |
-| **Metrics** | Tracks execution time, token usage, success rates |
-| **Alerts** | Notifies on policy violations, failures, anomalies |
+| Component     | Responsibility                                     |
+| ------------- | -------------------------------------------------- |
+| **Audit Log** | Records all agent actions and decisions            |
+| **Metrics**   | Tracks execution time, token usage, success rates  |
+| **Alerts**    | Notifies on policy violations, failures, anomalies |
 
 ---
 
@@ -125,48 +128,34 @@ graph TB
 
 Security is enforced at multiple layers through Claude Code's native capabilities.
 
-### 3.1 Tool Access Model
+### 3.1 Permission Model (Antigravity Style)
 
-```mermaid
-graph TB
-    subgraph Registry["Centralized Tool Registry"]
-        Catalog["Tool Catalog"]
-        file_read["file_read (low)"]
-        file_write["file_write (medium)"]
-        git_commit["git_commit (medium)"]
-        git_push["git_push (high)"]
-        bash_execute["bash_execute (high)"]
-        deploy["deploy_* (critical)"]
-    end
+We adopt a mode-based permission model similar to Antigravity:
 
-    subgraph Agents["Agent Instances"]
-        CodeAgent["Code Agent<br/>role: developer<br/>allowed: file_*, git_commit<br/>denied: deploy_*, bash"]
-        ReviewAgent["Review Agent<br/>role: reviewer<br/>allowed: file_read, git_diff<br/>denied: file_write, git_*"]
-    end
-
-    CodeAgent -->|"Can I use tool X?"| Registry
-    ReviewAgent -->|"Can I use tool X?"| Registry
-```
+| Mode               | Description                                        | Tool Policy                                                      |
+| ------------------ | -------------------------------------------------- | ---------------------------------------------------------------- |
+| **Agent Assisted** | Human-in-the-loop. Agent proposes, human approves. | `ALWAYS_ASK` for side-effect tools (write, run, git).            |
+| **Agent Driven**   | Autonomous execution within guardrails.            | `ALLOW` for safe tools. `ASK` for critical tools (deploy, push). |
 
 **Access Resolution:**
+
 1. Agent requests tool from registry
-2. Registry checks agent's role and policy
-3. If allowed → return tool definition
-4. If denied → tool not visible to agent
-5. If conditional → escalate to Hook Processor for runtime decision
+2. Registry checks current **Mode** and **Role**
+3. If `Agent Assisted` → Prompt user for approval
+4. If `Agent Driven` → Check specific tool policy (Allow/Deny/Ask)
 
 ### 3.2 Claude Code Hook Integration
 
 We leverage Claude Code's native hook system for deep intervention at the tool execution level.
 
-| Hook Event | Orchestrator Use |
-|------------|------------------|
-| **PreToolUse** | Validate tool against policy, block dangerous operations, modify parameters |
-| **PostToolUse** | Audit logging, anomaly detection, trigger alerts |
-| **UserPromptSubmit** | Inject context, validate task boundaries |
-| **Stop / SubagentStop** | Capture final state, trigger downstream workflows |
-| **SessionStart** | Initialize agent context, set environment variables |
-| **SessionEnd** | Cleanup, persist session summary |
+| Hook Event              | Orchestrator Use                                                            |
+| ----------------------- | --------------------------------------------------------------------------- |
+| **PreToolUse**          | Validate tool against policy, block dangerous operations, modify parameters |
+| **PostToolUse**         | Audit logging, anomaly detection, trigger alerts                            |
+| **UserPromptSubmit**    | Inject context, validate task boundaries                                    |
+| **Stop / SubagentStop** | Capture final state, trigger downstream workflows                           |
+| **SessionStart**        | Initialize agent context, set environment variables                         |
+| **SessionEnd**          | Cleanup, persist session summary                                            |
 
 **Hook Decision Flow:**
 
@@ -182,24 +171,29 @@ flowchart TD
 ```
 
 **Example Hook Configuration:**
+
 ```json
 {
   "hooks": {
     "PreToolUse": [
       {
         "matcher": "Bash|Write|Edit",
-        "hooks": [{
-          "type": "command",
-          "command": "orchestrator-policy-check --tool $TOOL_NAME --agent $AGENT_ID"
-        }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "orchestrator-policy-check --tool $TOOL_NAME --agent $AGENT_ID"
+          }
+        ]
       }
     ],
     "PostToolUse": [
       {
-        "hooks": [{
-          "type": "command",
-          "command": "orchestrator-audit-log --event tool_use"
-        }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "orchestrator-audit-log --event tool_use"
+          }
+        ]
       }
     ]
   }
@@ -266,38 +260,32 @@ stateDiagram-v2
 
 ### 4.2 Cancellation Architecture
 
-Agents can be cancelled at any time from multiple sources:
+**Strategy: Container Destruction**
+
+Agents execute in isolated containers. Cancellation is achieved by terminating the container.
+
+- **Clean**: No lingering processes or partial file writes (if volume is not shared or is copy-on-write).
+- **Safe**: Immediate stop.
+- **State**: Partial state is lost unless explicitly checkpointed to external storage before termination.
 
 ```mermaid
 flowchart TB
     subgraph Triggers["Cancellation Triggers"]
-        subgraph Human["Human-Initiated"]
-            H1["Admin dashboard"]
-            H2["Temporal UI"]
-            H3["API call"]
-            H4["Approval rejection"]
-        end
-        subgraph Auto["Automated (Pluggable)"]
-            A1["Budget exceeded"]
-            A2["Time limit"]
-            A3["Policy violation"]
-            A4["Anomaly detected"]
-        end
+        Human["Human Stop"]
+        Timeout["Timeout"]
+        Policy["Policy Violation"]
     end
 
     subgraph Handler["Cancellation Handler"]
         S1["Signal Temporal workflow"]
-        S2["Trigger Stop hook"]
-        S3["Capture state"]
-        S4["Persist partial results"]
-        S5["Release resources"]
-        S6["Emit audit event"]
-        S7["Notify parties"]
+        S2["Terminate Container"]
+        S3["Mark Workflow Cancelled"]
     end
 
     Human --> Handler
-    Auto --> Handler
-    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7
+    Timeout --> Handler
+    Policy --> Handler
+    S1 --> S2 --> S3
 ```
 
 **Cancellation Signal Flow:**
@@ -322,13 +310,14 @@ sequenceDiagram
 
 Leveraging Claude Code's native checkpointing for recovery:
 
-| Checkpoint Type | When Created | What's Captured |
-|-----------------|--------------|-----------------|
-| **Auto** | Before each tool use | Conversation state, file changes |
-| **Milestone** | After significant progress | Full context, proposed changes |
-| **Recovery** | On failure/cancellation | Error context, partial results |
+| Checkpoint Type | When Created               | What's Captured                  |
+| --------------- | -------------------------- | -------------------------------- |
+| **Auto**        | Before each tool use       | Conversation state, file changes |
+| **Milestone**   | After significant progress | Full context, proposed changes   |
+| **Recovery**    | On failure/cancellation    | Error context, partial results   |
 
 **Recovery Options:**
+
 - **Resume**: Continue from last checkpoint (same session)
 - **Fork**: Create new session with context from checkpoint
 - **Rewind**: Roll back to specific point, retry with modifications
@@ -339,16 +328,18 @@ Leveraging Claude Code's native checkpointing for recovery:
 
 ### 5.1 Features We Leverage
 
-| Feature | How We Use It |
-|---------|---------------|
-| **Hooks System** | Policy enforcement, audit logging, intervention points |
-| **Checkpointing** | Recovery, resume, partial result capture |
-| **Sessions** | Multi-turn workflows, context preservation |
-| **Sub-agents** | Specialized tasks (review, security scan, etc.) |
-| **Headless Mode** | Programmatic execution from orchestrator |
-| **MCP Integration** | Dynamic tool discovery and execution |
-| **Sandboxing** | Isolated execution environments |
-| **CLAUDE.md** | Shared conventions across all agents |
+> **Note**: We primarily use Claude Code's native hooks. If these prove insufficient or unstable, we will fall back to the `anthropic-agent-sdk` for lower-level control.
+
+| Feature             | How We Use It                                          |
+| ------------------- | ------------------------------------------------------ |
+| **Hooks System**    | Policy enforcement, audit logging, intervention points |
+| **Checkpointing**   | Recovery, resume, partial result capture               |
+| **Sessions**        | Multi-turn workflows, context preservation             |
+| **Sub-agents**      | Specialized tasks (review, security scan, etc.)        |
+| **Headless Mode**   | Programmatic execution from orchestrator               |
+| **MCP Integration** | Dynamic tool discovery and execution                   |
+| **Sandboxing**      | Isolated execution environments                        |
+| **CLAUDE.md**       | Shared conventions across all agents                   |
 
 ### 5.2 Agent Configuration Pattern
 
@@ -357,9 +348,9 @@ Each agent type has a configuration defining its capabilities:
 ```yaml
 # .claude/agents/code-agent.yaml
 ---
-name: "CodeAgent"
-description: "Implements code changes based on task specifications"
-model: "claude-sonnet-4-5-20250929"
+name: 'CodeAgent'
+description: 'Implements code changes based on task specifications'
+model: 'claude-sonnet-4-5-20250929'
 
 tools:
   allowed:
@@ -368,27 +359,26 @@ tools:
     - Edit
     - Glob
     - Grep
-    - "mcp__git__*"
+    - 'mcp__git__*'
   denied:
     - Bash
-    - "mcp__deploy__*"
+    - 'mcp__deploy__*'
 
 hooks:
   PreToolUse:
-    - matcher: "Write|Edit"
-      command: "validate-file-path.sh"
+    - matcher: 'Write|Edit'
+      command: 'validate-file-path.sh'
   PostToolUse:
-    - command: "audit-tool-use.sh"
+    - command: 'audit-tool-use.sh'
 
 permissions:
-  mode: "ALWAYS_ASK"  # Escalate to orchestrator
+  mode: 'ALWAYS_ASK' # Escalate to orchestrator
 
 limits:
   max_tokens: 100000
   max_iterations: 20
   timeout_minutes: 30
 ---
-
 You are a code implementation agent. Your role is to implement
 changes according to the task specification...
 ```
@@ -434,12 +424,12 @@ graph LR
 
 ### 6.1 Recovery Patterns
 
-| Failure Type | Strategy | Implementation |
-|--------------|----------|----------------|
-| **Transient** (API timeout) | Auto-retry with backoff | Temporal activity retry policy |
-| **Recoverable** (tool error) | Checkpoint + retry | Resume from Claude Code checkpoint |
-| **Unrecoverable** (policy violation) | Cancel + notify | Trigger cancellation handler |
-| **Partial Success** | Commit completed work | Save partial results, report remaining |
+| Failure Type                         | Strategy                | Implementation                         |
+| ------------------------------------ | ----------------------- | -------------------------------------- |
+| **Transient** (API timeout)          | Auto-retry with backoff | Temporal activity retry policy         |
+| **Recoverable** (tool error)         | Checkpoint + retry      | Resume from Claude Code checkpoint     |
+| **Unrecoverable** (policy violation) | Cancel + notify         | Trigger cancellation handler           |
+| **Partial Success**                  | Commit completed work   | Save partial results, report remaining |
 
 ### 6.2 Error Escalation
 
@@ -464,12 +454,12 @@ flowchart TD
 
 ## 7. Deployment Notes
 
-*Detailed deployment architecture in separate document.*
+_Detailed deployment architecture in separate document._
 
-| Environment | Temporal | Agents | Notes |
-|-------------|----------|--------|-------|
-| **Dev** | Dev server (Docker) | Local Claude Code | ngrok for webhooks |
-| **Production** | Temporal Cloud | Containerized workers | KEDA autoscaling |
+| Environment    | Temporal            | Agents                | Notes              |
+| -------------- | ------------------- | --------------------- | ------------------ |
+| **Dev**        | Dev server (Docker) | Local Claude Code     | ngrok for webhooks |
+| **Production** | Temporal Cloud      | Containerized workers | KEDA autoscaling   |
 
 ---
 
@@ -479,20 +469,20 @@ flowchart TD
 
 Define **core components and foundations** now. Application-layer specifics come later.
 
-| Aspect | Core (Define Now) | Pluggable (Define Later) |
-|--------|-------------------|--------------------------|
-| **Orchestration** | Temporal workflows, signals, activities | Specific workflow patterns |
-| **Task Source** | GitHub issues as initial source | Other integrations |
-| **Security** | Hook integration points, registry interface | Specific policies, guardrails |
-| **Notifications** | Event bus abstraction, channel interface | Specific channels (Slack, Web, etc.) |
-| **Cancellation** | Signal mechanism, graceful shutdown | Automated trigger rules |
+| Aspect            | Core (Define Now)                           | Pluggable (Define Later)             |
+| ----------------- | ------------------------------------------- | ------------------------------------ |
+| **Orchestration** | Temporal workflows, signals, activities     | Specific workflow patterns           |
+| **Task Source**   | GitHub issues as initial source             | Other integrations                   |
+| **Security**      | Hook integration points, registry interface | Specific policies, guardrails        |
+| **Notifications** | Event bus abstraction, channel interface    | Specific channels (Slack, Web, etc.) |
+| **Cancellation**  | Signal mechanism, graceful shutdown         | Automated trigger rules              |
 
 ### Decisions Made
 
-| Topic | Decision |
-|-------|----------|
-| **Token budget** | Uniform distribution. No per-agent budgets. |
-| **Multi-repo tasks** | GitHub issue dependencies. Workflow problem. |
+| Topic                   | Decision                                                |
+| ----------------------- | ------------------------------------------------------- |
+| **Token budget**        | Uniform distribution. No per-agent budgets.             |
+| **Multi-repo tasks**    | GitHub issue dependencies. Workflow problem.            |
 | **Agent collaboration** | Child inherits parent context. Cross-workflow deferred. |
 
 ---

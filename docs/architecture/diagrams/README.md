@@ -23,56 +23,57 @@ This directory contains comprehensive UML diagrams visualizing the Workflow Orch
 
 ### Behavioral Diagrams
 
-4. **04-sequence-task-execution.puml** - Single Task Execution Sequence
+1. **04-sequence-task-execution.puml** - Single Task Execution Sequence
    - Complete flow from GitHub issue creation to completion
    - Shows all interactions: Webhook → Temporal → Agent → Claude → MCP → Approval → GitHub
    - Timeline of a single autonomous agent task
 
-5. **05-sequence-multi-agent.puml** - Multi-Agent Coordination Sequence
+2. **05-sequence-multi-agent.puml** - Multi-Agent Coordination Sequence
    - Project-level orchestration with dependencies
    - Parallel execution of independent tasks
    - Sequential execution of dependent tasks
 
-6. **06-state-workflow.puml** - Workflow State Machine
+3. **06-state-workflow.puml** - Workflow State Machine
    - All states in the TaskExecutionWorkflow lifecycle
    - State transitions and conditions
    - Error handling paths
 
-7. **10-activity-diagram.puml** - Agent Execution Activity Diagram
+4. **10-activity-diagram.puml** - Agent Execution Activity Diagram
    - Step-by-step agent execution process
    - Decision points and branches
    - Human-in-the-loop approval flow
 
 ### Implementation Diagrams
 
-8. **09-class-diagram.puml** - Class Diagram
+1. **09-class-diagram.puml** - Class Diagram
    - Workflows, Activities, Domain Models
    - Agent components and MCP integration
    - Relationships and dependencies
 
 ### Deployment Diagrams
 
-9. **07-deployment-development.puml** - Development Deployment
+1. **07-deployment-development.puml** - Development Deployment
    - Docker Compose local setup
    - All services running on developer laptop
    - ngrok tunnel for GitHub webhooks
 
-10. **08-deployment-production.puml** - Production Deployment (Kubernetes)
-    - Kubernetes cluster with Temporal Cloud
-    - Autoscaling workers with KEDA
-    - Monitoring and observability stack
+2. **08-deployment-production.puml** - Production Deployment (Kubernetes)
+   - Kubernetes cluster with Temporal Cloud
+   - Autoscaling workers with KEDA
+   - Monitoring and observability stack
 
 ## Viewing the Diagrams
 
 ### Online Viewers
 
-**PlantUML Online Editor**: https://www.plantuml.com/plantuml/uml/
+**PlantUML Online Editor**: <https://www.plantuml.com/plantuml/uml/>
 
 1. Copy the contents of any `.puml` file
 2. Paste into the online editor
 3. View the rendered diagram
 
 **VS Code Extension**:
+
 - Install "PlantUML" extension by jebbs
 - Open any `.puml` file
 - Press `Alt+D` (or `Option+D` on Mac) to preview
@@ -80,6 +81,7 @@ This directory contains comprehensive UML diagrams visualizing the Workflow Orch
 ### Local Rendering
 
 **Install PlantUML**:
+
 ```bash
 # macOS
 brew install plantuml
@@ -92,6 +94,7 @@ plantuml -tsvg diagrams/*.puml
 ```
 
 **Using Docker**:
+
 ```bash
 docker run --rm -v $(pwd):/data plantuml/plantuml:latest /data/*.puml
 ```
@@ -99,26 +102,34 @@ docker run --rm -v $(pwd):/data plantuml/plantuml:latest /data/*.puml
 ## Diagram Categories
 
 ### For Decision Makers
+
 Start with these high-level views:
+
 - `01-system-context.puml` - What the system does
 - `02-container-architecture.puml` - How it's structured
 - `08-deployment-production.puml` - How it runs in production
 
 ### For Developers
+
 These show implementation details:
+
 - `03-component-diagram.puml` - Components to implement
 - `04-sequence-task-execution.puml` - How components interact
 - `09-class-diagram.puml` - Classes and interfaces
 - `10-activity-diagram.puml` - Execution flow
 
 ### For DevOps/SRE
+
 Deployment and operations:
+
 - `07-deployment-development.puml` - Local dev setup
 - `08-deployment-production.puml` - Production Kubernetes architecture
 - `02-container-architecture.puml` - Container relationships
 
 ### For Architects
+
 Complete system understanding:
+
 - All diagrams (review in numerical order)
 - Focus on `02-container-architecture.puml` for layer separation
 - Review `05-sequence-multi-agent.puml` for coordination patterns
@@ -126,30 +137,38 @@ Complete system understanding:
 ## Key Insights from Diagrams
 
 ### 1. Three-Layer Architecture
+
 The system cleanly separates concerns:
+
 - **Task Management**: GitHub integration, event handling
 - **Runtime/Agent**: Temporal workflows, Claude agent execution
 - **MCP Tools**: Tool discovery and execution
 
 ### 2. Event-Driven Flow
+
 ```
 GitHub Event → Webhook → Temporal Workflow → Agent Activities → MCP Tools
 ```
 
 ### 3. Human-in-the-Loop Pattern
+
 Workflow pauses with `wait_condition` for human approval:
+
 - Sends notification
 - Waits up to 48 hours
 - Resumes on signal (approve/reject)
 
 ### 4. Scalability Strategy
+
 - **Development**: Docker Compose (all on laptop)
 - **Production**: Kubernetes with KEDA autoscaling
   - Workers scale 2-20 pods based on queue depth
   - Temporal Cloud handles orchestration
 
 ### 5. Failure Recovery
+
 All activities have:
+
 - Retry policies (exponential backoff)
 - Timeouts (appropriate per operation)
 - Error states in state machine
@@ -157,6 +176,7 @@ All activities have:
 ## Diagram Conventions
 
 ### PlantUML Syntax
+
 - `[]` - Component
 - `()` - Interface
 - `{}` - Package
@@ -167,6 +187,7 @@ All activities have:
 - `<|--` - Inheritance
 
 ### Color Coding (when rendered)
+
 - Blue - Internal components
 - Green - External services
 - Gray - Databases
@@ -178,9 +199,11 @@ When architecture changes:
 
 1. **Update relevant .puml files**
 2. **Regenerate images** (if committing images):
+
    ```bash
    plantuml -tsvg diagrams/*.puml
    ```
+
 3. **Update this README** if new diagrams added
 4. **Reference in ADRs** when making architecture decisions
 

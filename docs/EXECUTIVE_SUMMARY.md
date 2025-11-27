@@ -36,11 +36,13 @@ Custom observability        →     Complete audit trail + Web UI
 ### Recent Validation
 
 **September 2025**: OpenAI announced native Temporal support for their Agents SDK
+
 - OpenAI uses Temporal internally for async workflows
 - Public preview for durable agent execution
 - Validates Temporal as the leading platform for AI orchestration
 
 **2024-2025**: Multiple AI platforms adopted Temporal:
+
 - Pydantic AI (type-safe agents with Temporal)
 - MCP integration (durable Model Context Protocol tools)
 - Production examples: Trading agents, research systems, coding assistants
@@ -82,15 +84,16 @@ Human ◀──Notification─────┤ Wait for  │                     
 
 ### Your Three-Layer Architecture → Temporal Mapping
 
-| Your Layer | Temporal Implementation |
-|------------|------------------------|
-| **Task Management** | GitHub webhooks trigger Temporal workflows |
-| **Runtime/Agent** | Temporal Activities execute Claude agents with MCP tools |
-| **MCP Tools** | Tool discovery activities + execution in agent context |
+| Your Layer          | Temporal Implementation                                  |
+| ------------------- | -------------------------------------------------------- |
+| **Task Management** | GitHub webhooks trigger Temporal workflows               |
+| **Runtime/Agent**   | Temporal Activities execute Claude agents with MCP tools |
+| **MCP Tools**       | Tool discovery activities + execution in agent context   |
 
 ## Key Benefits
 
 ### 1. Never Lose Work (Durability)
+
 ```python
 # Agent runs for 20 minutes, proposes changes, then worker crashes
 # Traditional: Start over, waste 20 minutes and API costs
@@ -98,6 +101,7 @@ Human ◀──Notification─────┤ Wait for  │                     
 ```
 
 ### 2. Human-in-the-Loop (Built-in)
+
 ```python
 # Agent proposes code changes
 await workflow.wait_condition(
@@ -109,11 +113,13 @@ await workflow.wait_condition(
 ```
 
 ### 3. Complete Observability
+
 - Every agent action recorded in event history
 - Web UI shows real-time workflow state
 - Perfect for debugging and compliance
 
 ### 4. Production-Ready Day 1
+
 - Battle-tested at massive scale
 - 99.99% SLA with Temporal Cloud
 - No custom infrastructure code needed
@@ -121,18 +127,21 @@ await workflow.wait_condition(
 ## Implementation Timeline
 
 ### Week 1: Spike
+
 - Install Temporal dev server
 - Implement basic workflow
 - Test crash recovery
 - **Decision**: Go/No-Go
 
 ### Weeks 2-4: MVP
+
 - Full task execution workflow
 - GitHub webhook integration
 - Approval UI
 - MCP tool integration
 
 ### Weeks 5-6: Production
+
 - Deploy to Temporal Cloud
 - Monitoring and alerts
 - Production testing
@@ -142,11 +151,13 @@ await workflow.wait_condition(
 ## Cost Analysis
 
 ### Temporal Cloud (Recommended for MVP)
+
 - **Setup**: Minutes (no infrastructure to manage)
 - **Cost**: $200-500/month at low volume
 - **Includes**: 99.99% SLA, managed infrastructure, automatic scaling
 
 ### Self-Hosted (Consider Later)
+
 - **Setup**: 1-2 weeks (Kubernetes cluster, monitoring, etc.)
 - **Cost**: ~$300/month infrastructure + DevOps time
 - **Use When**: Cost becomes significant at high scale
@@ -155,13 +166,13 @@ await workflow.wait_condition(
 
 ## Comparison: Why Not Alternatives?
 
-| Platform | Durability | Human-in-Loop | Agent Focus | Production Ready | Verdict |
-|----------|-----------|---------------|-------------|------------------|---------|
-| **Temporal** | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ✅ **Best fit** |
-| LangGraph | ⭐⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ | Good for experiments, not production |
-| Dagster | ⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐ | Better for data pipelines |
-| Airflow | ⭐⭐⭐ | ⭐⭐ | ⭐ | ⭐⭐⭐ | Batch-oriented, not interactive |
-| Custom | ⭐ | ⭐⭐ | ⭐ | ❌ | 6+ months to build |
+| Platform     | Durability | Human-in-Loop | Agent Focus | Production Ready | Verdict                              |
+| ------------ | ---------- | ------------- | ----------- | ---------------- | ------------------------------------ |
+| **Temporal** | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐    | ⭐⭐⭐      | ⭐⭐⭐⭐⭐       | ✅ **Best fit**                      |
+| LangGraph    | ⭐⭐⭐     | ⭐⭐          | ⭐⭐⭐⭐⭐  | ⭐⭐⭐           | Good for experiments, not production |
+| Dagster      | ⭐⭐⭐⭐   | ⭐⭐⭐        | ⭐⭐        | ⭐⭐⭐⭐         | Better for data pipelines            |
+| Airflow      | ⭐⭐⭐     | ⭐⭐          | ⭐          | ⭐⭐⭐           | Batch-oriented, not interactive      |
+| Custom       | ⭐         | ⭐⭐          | ⭐          | ❌               | 6+ months to build                   |
 
 ## Risk Assessment
 
@@ -224,6 +235,7 @@ class TaskExecutionWorkflow:
 ```
 
 **That's it.** This ~20 line workflow gives you:
+
 - Durable execution (survives crashes)
 - Human approval (via signals)
 - Automatic retries (on failures)

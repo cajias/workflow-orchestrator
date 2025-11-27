@@ -14,11 +14,13 @@ Get your first autonomous agent workflow running in **30 minutes**.
 ### 1. Install Temporal Dev Server
 
 **macOS (Homebrew)**:
+
 ```bash
 brew install temporal
 ```
 
 **Other platforms**:
+
 ```bash
 # Download from https://docs.temporal.io/cli
 curl -sSf https://temporal.download/cli.sh | sh
@@ -52,7 +54,7 @@ cp .env.example .env
 temporal server start-dev
 ```
 
-Visit http://localhost:8080 for the Temporal Web UI.
+Visit <http://localhost:8080> for the Temporal Web UI.
 
 ### Terminal 2: Start Worker
 
@@ -61,6 +63,7 @@ python worker.py
 ```
 
 You should see:
+
 ```
 Worker started. Listening for workflows...
 Task queue: coding-agent-queue
@@ -89,6 +92,7 @@ curl -X POST http://localhost:8000/start-task \
 ```
 
 Response:
+
 ```json
 {
   "workflow_id": "task-test-task-1",
@@ -99,12 +103,14 @@ Response:
 ### Option 2: GitHub Webhook (via ngrok)
 
 **1. Install ngrok**:
+
 ```bash
 brew install ngrok  # macOS
 # or download from https://ngrok.com
 ```
 
 **2. Expose local server**:
+
 ```bash
 ngrok http 8000
 ```
@@ -112,6 +118,7 @@ ngrok http 8000
 Copy the forwarding URL (e.g., `https://abc123.ngrok.io`)
 
 **3. Configure GitHub Webhook**:
+
 - Go to your repo → Settings → Webhooks → Add webhook
 - Payload URL: `https://abc123.ngrok.io/webhooks/github`
 - Content type: `application/json`
@@ -119,14 +126,16 @@ Copy the forwarding URL (e.g., `https://abc123.ngrok.io`)
 - Save
 
 **4. Test**:
+
 - Create an issue in your repo
 - Add label "agent-task"
-- Check Temporal UI (http://localhost:8080) for workflow execution
+- Check Temporal UI (<http://localhost:8080>) for workflow execution
 
 ## Monitor Workflow Execution
 
 ### Temporal Web UI
-1. Open http://localhost:8080
+
+1. Open <http://localhost:8080>
 2. Click "Workflows"
 3. Find your workflow (search by `task-test-task-1`)
 4. View execution history, event timeline, and current state
@@ -138,6 +147,7 @@ curl http://localhost:8000/status/task-test-task-1
 ```
 
 Response:
+
 ```json
 {
   "workflow_id": "task-test-task-1",
@@ -155,6 +165,7 @@ Response:
 When agent proposes changes, you'll see `"awaiting_approval": true` in status.
 
 **Approve**:
+
 ```bash
 curl -X POST http://localhost:8000/approve \
   -H "Content-Type: application/json" \
@@ -166,6 +177,7 @@ curl -X POST http://localhost:8000/approve \
 ```
 
 **Reject**:
+
 ```bash
 curl -X POST http://localhost:8000/approve \
   -H "Content-Type: application/json" \
@@ -185,16 +197,19 @@ curl http://localhost:8000/result/task-test-task-1
 ## Troubleshooting
 
 ### Worker not picking up tasks
+
 - Check task queue name matches in worker and workflow starter
-- Verify Temporal server is running (http://localhost:8080)
+- Verify Temporal server is running (<http://localhost:8080>)
 - Check worker logs for errors
 
 ### API key errors
+
 - Verify `ANTHROPIC_API_KEY` in `.env`
 - Check API key has proper permissions
 - Test key with: `curl https://api.anthropic.com/v1/messages -H "x-api-key: $ANTHROPIC_API_KEY"`
 
 ### Workflow timeout
+
 - Check activity timeout settings
 - Verify network connectivity for LLM API calls
 - Look for errors in Temporal Web UI workflow history
@@ -252,12 +267,12 @@ temporal workflow query --workflow-id task-test-task-1 --type get_status
 ## Resources
 
 - **Architecture Guide**: `docs/architecture/temporal-orchestration-architecture.md`
-- **Temporal Docs**: https://docs.temporal.io/
-- **Temporal Python SDK**: https://docs.temporal.io/develop/python
-- **Claude API Docs**: https://docs.anthropic.com/
+- **Temporal Docs**: <https://docs.temporal.io/>
+- **Temporal Python SDK**: <https://docs.temporal.io/develop/python>
+- **Claude API Docs**: <https://docs.anthropic.com/>
 
 ## Getting Help
 
-- **Temporal Discord**: https://temporal.io/slack
+- **Temporal Discord**: <https://temporal.io/slack>
 - **Project Issues**: Create an issue in this repo
-- **Temporal Community**: https://community.temporal.io
+- **Temporal Community**: <https://community.temporal.io>

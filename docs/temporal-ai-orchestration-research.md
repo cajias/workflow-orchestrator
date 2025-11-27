@@ -51,12 +51,14 @@ Temporal.io has emerged as a leading platform for orchestrating AI agents, parti
 **Key Principle:** "Workflows can run—and keep running—for years, even if the underlying infrastructure fails."
 
 **How it Works:**
+
 - Every operation (LLM call, tool execution, external API request) is recorded as an Event
 - Events form an Event History that acts as an immutable audit trail
 - On failure/crash, Temporal automatically replays the Event History to restore exact state
 - Workflows resume from the point of failure without re-executing completed steps
 
 **Critical for AI Agents:**
+
 ```python
 @workflow.defn
 class CodingAgentWorkflow:
@@ -85,11 +87,13 @@ class CodingAgentWorkflow:
 ### 1.3 State Management
 
 **Automatic State Persistence:**
+
 - Workflows hold state over extended periods (hours, days, months, years)
 - No manual checkpointing required
 - State survives process crashes, network failures, server restarts
 
 **For Multi-Turn Conversations:**
+
 ```python
 @workflow.defn
 class ConversationalAgent:
@@ -112,13 +116,14 @@ class ConversationalAgent:
 
 **Three Message-Passing Mechanisms:**
 
-| Mechanism | Purpose | Use Case | Execution |
-|-----------|---------|----------|-----------|
-| **Signals** | Write operations, asynchronous | Send user approval, inject new inputs | Non-blocking |
-| **Queries** | Read operations | Check agent status, retrieve conversation history | Synchronous, read-only |
-| **Updates** | Validated write operations | Update configuration with validation | Synchronous, can reject |
+| Mechanism   | Purpose                        | Use Case                                          | Execution               |
+| ----------- | ------------------------------ | ------------------------------------------------- | ----------------------- |
+| **Signals** | Write operations, asynchronous | Send user approval, inject new inputs             | Non-blocking            |
+| **Queries** | Read operations                | Check agent status, retrieve conversation history | Synchronous, read-only  |
+| **Updates** | Validated write operations     | Update configuration with validation              | Synchronous, can reject |
 
 **Example: Human-in-the-Loop Pattern**
+
 ```python
 @workflow.defn
 class ApprovalWorkflow:
@@ -163,6 +168,7 @@ class ApprovalWorkflow:
 ### 1.5 Failure Handling, Retries, and Timeouts
 
 **Activity Retry Policies:**
+
 ```python
 # Declarative retry configuration
 retry_policy = RetryPolicy(
@@ -181,6 +187,7 @@ await workflow.execute_activity(
 ```
 
 **Compensation Patterns (Saga Pattern):**
+
 ```python
 @workflow.defn
 class SagaWorkflow:
@@ -207,6 +214,7 @@ class SagaWorkflow:
 ```
 
 **Timeout Strategies for AI Agents:**
+
 - **LLM calls**: 30s - 5 minutes (depending on model complexity)
 - **Code execution**: 5-30 minutes (compilation, testing)
 - **Human approval**: Hours to days
@@ -221,12 +229,14 @@ class SagaWorkflow:
 **Announced:** September 2025 (Public Preview)
 
 **Key Features:**
+
 - Native integration with OpenAI Agents SDK
 - Every agent invocation wrapped in a Temporal Activity
 - Automatic retry on LLM failures
 - Durable conversation state
 
 **Architecture:**
+
 ```python
 from temporalio.contrib.openai_agents import OpenAIAgentsPlugin, activity_as_tool
 from agents import Agent, Runner
@@ -268,11 +278,13 @@ class OpenAIAgentWorkflow:
 ### 2.2 Temporal + Anthropic Claude Patterns
 
 **Integration via Pydantic AI:**
+
 - Pydantic AI provides native Temporal support
 - Supports Claude (Anthropic), GPT-4 (OpenAI), and other LLMs via LiteLLM
 - Type-safe agent definitions
 
 **Example from Production Systems:**
+
 ```python
 from pydantic_ai import Agent
 from temporalio import workflow, activity
@@ -302,11 +314,13 @@ class ClaudeWorkflow:
 ### 2.3 Real-World Production Examples
 
 #### **Example 1: OpenAI Internal Use**
+
 - Uses Temporal for asynchronous workflows and operations
 - Image generation at scale feature powered by Temporal
 - Handles multi-step workflows reliably even when individual steps crash
 
 #### **Example 2: Ambient Trading Agents**
+
 **Architecture:** Three coordinated agents for automated trading
 
 ```
@@ -326,12 +340,14 @@ class ClaudeWorkflow:
 ```
 
 **Key Patterns Used:**
+
 - Temporal Schedules (proactive execution every 25 seconds)
 - Signals for inter-agent communication
 - Long-running workflows as "agent actors"
 - Real-time feedback routing
 
 #### **Example 3: Multi-Agent Research System (Anthropic)**
+
 - Anthropic's engineering blog describes multi-agent research systems
 - The `mcp-agent` framework implements Anthropic's "Building Effective Agents" patterns
 - Temporal provides pause/resume/recovery for sophisticated workflows
@@ -339,6 +355,7 @@ class ClaudeWorkflow:
 ### 2.4 Durable Execution Patterns for LLM Interactions
 
 **Pattern 1: Retry with Exponential Backoff**
+
 ```python
 # LLM calls can fail due to rate limits, timeouts, etc.
 @activity.defn
@@ -361,6 +378,7 @@ result = await workflow.execute_activity(
 ```
 
 **Pattern 2: LLM Response Validation and Self-Healing**
+
 ```python
 @activity.defn
 async def call_llm_validated(prompt: str, schema: dict) -> dict:
@@ -381,6 +399,7 @@ validated_response = await workflow.execute_activity(
 ```
 
 **Pattern 3: Conversation History Management**
+
 ```python
 @workflow.defn
 class ConversationWorkflow:
@@ -405,6 +424,7 @@ class ConversationWorkflow:
 ```
 
 **Pattern 4: Parallel Tool Execution**
+
 ```python
 @workflow.defn
 class ParallelToolWorkflow:
@@ -607,6 +627,7 @@ class HumanApprovalWorkflow:
 ### 3.2 Signal/Query Patterns for Human Interaction
 
 #### **Pattern 1: Approval Gate**
+
 ```python
 @workflow.defn
 class ApprovalGateWorkflow:
@@ -640,6 +661,7 @@ class ApprovalGateWorkflow:
 ```
 
 #### **Pattern 2: Interactive Feedback Loop**
+
 ```python
 @workflow.defn
 class InteractiveFeedbackWorkflow:
@@ -689,6 +711,7 @@ class InteractiveFeedbackWorkflow:
 ```
 
 #### **Pattern 3: Progress Monitoring**
+
 ```python
 @workflow.defn
 class MonitorableWorkflow:
@@ -738,6 +761,7 @@ class MonitorableWorkflow:
 ### 3.3 State Management for Agent Sessions
 
 #### **Pattern 1: Session State Workflow**
+
 ```python
 @dataclass
 class AgentSession:
@@ -788,6 +812,7 @@ class AgentSessionWorkflow:
 ```
 
 #### **Pattern 2: Context Window Management**
+
 ```python
 @workflow.defn
 class ContextManagedWorkflow:
@@ -824,6 +849,7 @@ class ContextManagedWorkflow:
 ### 3.4 Error Handling and Compensation
 
 #### **Pattern 1: Saga Pattern for Multi-Step Operations**
+
 ```python
 @workflow.defn
 class SagaAgentWorkflow:
@@ -901,6 +927,7 @@ class SagaAgentWorkflow:
 ```
 
 #### **Pattern 2: Circuit Breaker for External Services**
+
 ```python
 @activity.defn
 async def call_external_service_with_circuit_breaker(
@@ -930,6 +957,7 @@ async def call_external_service_with_circuit_breaker(
 ### 3.5 Activity Patterns for External AI Services
 
 #### **Pattern 1: LLM Activity with Rate Limit Handling**
+
 ```python
 @activity.defn
 async def call_llm_with_rate_limit(
@@ -958,6 +986,7 @@ async def call_llm_with_rate_limit(
 ```
 
 #### **Pattern 2: Streaming LLM Response**
+
 ```python
 @activity.defn
 async def call_llm_streaming(
@@ -989,6 +1018,7 @@ async def call_llm_streaming(
 ```
 
 #### **Pattern 3: Tool Execution Activity**
+
 ```python
 @activity.defn
 async def execute_tool(
@@ -1029,6 +1059,7 @@ async def execute_tool(
 ```
 
 #### **Pattern 4: Embedding Generation Activity**
+
 ```python
 @activity.defn
 async def generate_embeddings(
@@ -1066,6 +1097,7 @@ async def generate_embeddings(
 ### 4.1 Simplest Temporal Setup
 
 **Components:**
+
 ```
 ┌─────────────────────────────────────────────────────┐
 │            Temporal Development Server               │
@@ -1124,6 +1156,7 @@ coding-agent/
 ### 4.3 Minimal Implementation
 
 **File: `pyproject.toml`**
+
 ```toml
 [project]
 name = "coding-agent"
@@ -1147,6 +1180,7 @@ dev = [
 ```
 
 **File: `.env`**
+
 ```bash
 # LLM Configuration
 LLM_API_KEY=your-openai-api-key
@@ -1159,6 +1193,7 @@ TEMPORAL_TASK_QUEUE=coding-agent-queue
 ```
 
 **File: `src/activities/llm.py`**
+
 ```python
 from temporalio import activity
 from openai import AsyncOpenAI
@@ -1192,7 +1227,9 @@ async def analyze_code(file_path: str, instruction: str) -> dict:
 
 File: {file_path}
 ```
+
 {code}
+
 ```
 
 Provide your analysis in JSON format with keys: analysis, suggestions, changes_needed.
@@ -1204,6 +1241,7 @@ Provide your analysis in JSON format with keys: analysis, suggestions, changes_n
 ```
 
 **File: `src/activities/file_operations.py`**
+
 ```python
 from temporalio import activity
 import os
@@ -1231,6 +1269,7 @@ async def list_files(directory: str, pattern: str = "*.py") -> list:
 ```
 
 **File: `src/workflows/coding_agent.py`**
+
 ```python
 from temporalio import workflow
 from datetime import timedelta
@@ -1345,6 +1384,7 @@ Generate specific code changes needed. Return JSON array with:
 ```
 
 **File: `worker.py`**
+
 ```python
 import asyncio
 from temporalio.client import Client
@@ -1387,6 +1427,7 @@ if __name__ == "__main__":
 ```
 
 **File: `src/api/main.py`**
+
 ```python
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -1483,21 +1524,25 @@ async def get_result(workflow_id: str):
 ### 4.4 Running the Minimal Setup
 
 **Terminal 1: Start Temporal Dev Server**
+
 ```bash
 temporal server start-dev
 ```
 
 **Terminal 2: Start Worker**
+
 ```bash
 python worker.py
 ```
 
 **Terminal 3: Start API Server**
+
 ```bash
 uvicorn src.api.main:app --reload --port 8000
 ```
 
 **Usage:**
+
 ```bash
 # Start a task
 curl -X POST http://localhost:8000/start-task \
@@ -1520,21 +1565,22 @@ curl http://localhost:8000/result/coding-agent-abc123
 
 ### 4.5 Language Choice Comparison
 
-| Criterion | TypeScript | Python | Go |
-|-----------|-----------|--------|-----|
-| **AI/ML Ecosystem** | Good (LangChain, some libs) | Excellent (OpenAI, Anthropic, LangChain) | Limited |
-| **Development Speed** | Fast | Fastest | Moderate |
-| **Type Safety** | Excellent | Good (with type hints) | Excellent |
-| **Performance** | Good (Core SDK-based) | Good (Core SDK-based) | Best |
-| **SDK Maturity** | Mature | Mature | Most Mature |
-| **Community Examples** | Many | Many | Most |
-| **Async/Await** | Native | Native | Different model |
-| **Error Handling** | Good | Excellent | Excellent |
-| **Deployment** | Easy (Node.js) | Easy | Easiest (single binary) |
+| Criterion              | TypeScript                  | Python                                   | Go                      |
+| ---------------------- | --------------------------- | ---------------------------------------- | ----------------------- |
+| **AI/ML Ecosystem**    | Good (LangChain, some libs) | Excellent (OpenAI, Anthropic, LangChain) | Limited                 |
+| **Development Speed**  | Fast                        | Fastest                                  | Moderate                |
+| **Type Safety**        | Excellent                   | Good (with type hints)                   | Excellent               |
+| **Performance**        | Good (Core SDK-based)       | Good (Core SDK-based)                    | Best                    |
+| **SDK Maturity**       | Mature                      | Mature                                   | Most Mature             |
+| **Community Examples** | Many                        | Many                                     | Most                    |
+| **Async/Await**        | Native                      | Native                                   | Different model         |
+| **Error Handling**     | Good                        | Excellent                                | Excellent               |
+| **Deployment**         | Easy (Node.js)              | Easy                                     | Easiest (single binary) |
 
 **Recommendation for Coding Agents: Python**
 
 **Reasons:**
+
 1. Best LLM SDK support (OpenAI, Anthropic, etc.)
 2. Rich ecosystem for code analysis (AST tools)
 3. Fast prototyping
@@ -1543,11 +1589,13 @@ curl http://localhost:8000/result/coding-agent-abc123
 6. Most AI developers familiar with Python
 
 **Alternative: TypeScript**
+
 - If team is primarily JavaScript/TypeScript
 - If integrating with Node.js backend
 - Similar SDK quality to Python
 
 **Alternative: Go**
+
 - If performance is critical bottleneck
 - If team values strict typing and compilation
 - If deploying to resource-constrained environments
@@ -1555,6 +1603,7 @@ curl http://localhost:8000/result/coding-agent-abc123
 ### 4.6 Deployment Patterns
 
 #### **Development (Local)**
+
 ```yaml
 # docker-compose.yml
 version: '3.8'
@@ -1563,8 +1612,8 @@ services:
   temporal:
     image: temporalio/auto-setup:latest
     ports:
-      - "7233:7233"
-      - "8080:8080"
+      - '7233:7233'
+      - '8080:8080'
     environment:
       - DB=postgresql
       - DB_PORT=5432
@@ -1580,7 +1629,7 @@ services:
       POSTGRES_PASSWORD: temporal
       POSTGRES_USER: temporal
     ports:
-      - "5432:5432"
+      - '5432:5432'
 
   worker:
     build: .
@@ -1591,13 +1640,13 @@ services:
       - TEMPORAL_ADDRESS=temporal:7233
     volumes:
       - ./src:/app/src
-      - ./repos:/app/repos  # Mount local repos
+      - ./repos:/app/repos # Mount local repos
 
   api:
     build: .
     command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000
     ports:
-      - "8000:8000"
+      - '8000:8000'
     depends_on:
       - temporal
     environment:
@@ -1605,6 +1654,7 @@ services:
 ```
 
 **Start Everything:**
+
 ```bash
 docker-compose up
 ```
@@ -1612,12 +1662,14 @@ docker-compose up
 #### **Production (Kubernetes)**
 
 **Key Considerations:**
+
 1. **Separate Worker Pools**: Different task queues for different resource needs
 2. **Horizontal Scaling**: Multiple worker replicas
 3. **Autoscaling**: KEDA (Kubernetes Event-Driven Autoscaler) for worker scaling
 4. **Temporal Cloud**: Managed service eliminates server management
 
 **Worker Deployment (Kubernetes):**
+
 ```yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -1634,27 +1686,28 @@ spec:
         app: coding-agent-worker
     spec:
       containers:
-      - name: worker
-        image: coding-agent:latest
-        command: ["python", "worker.py"]
-        env:
-        - name: TEMPORAL_ADDRESS
-          value: "temporal.temporal.svc.cluster.local:7233"
-        - name: LLM_API_KEY
-          valueFrom:
-            secretKeyRef:
-              name: llm-secrets
-              key: api-key
-        resources:
-          requests:
-            memory: "512Mi"
-            cpu: "500m"
-          limits:
-            memory: "2Gi"
-            cpu: "2000m"
+        - name: worker
+          image: coding-agent:latest
+          command: ['python', 'worker.py']
+          env:
+            - name: TEMPORAL_ADDRESS
+              value: 'temporal.temporal.svc.cluster.local:7233'
+            - name: LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: llm-secrets
+                  key: api-key
+          resources:
+            requests:
+              memory: '512Mi'
+              cpu: '500m'
+            limits:
+              memory: '2Gi'
+              cpu: '2000m'
 ```
 
 **KEDA Autoscaler:**
+
 ```yaml
 apiVersion: keda.sh/v1alpha1
 kind: ScaledObject
@@ -1666,11 +1719,11 @@ spec:
   minReplicaCount: 2
   maxReplicaCount: 20
   triggers:
-  - type: temporal
-    metadata:
-      address: temporal.temporal.svc.cluster.local:7233
-      taskQueue: coding-agent-queue
-      threshold: "10"  # Scale up if >10 tasks pending
+    - type: temporal
+      metadata:
+        address: temporal.temporal.svc.cluster.local:7233
+        taskQueue: coding-agent-queue
+        threshold: '10' # Scale up if >10 tasks pending
 ```
 
 ### 4.7 Scalability Considerations from Day 1
@@ -1678,11 +1731,13 @@ spec:
 #### **Design Principles:**
 
 **1. Stateless Workers**
+
 - Workers should not maintain local state
 - All state in Temporal workflows
 - Enables horizontal scaling
 
 **2. Task Queue Partitioning**
+
 ```python
 # Different task queues for different resource needs
 TASK_QUEUES = {
@@ -1699,6 +1754,7 @@ await client.start_workflow(
 ```
 
 **3. Activity Idempotency**
+
 ```python
 @activity.defn
 async def idempotent_file_write(file_path: str, content: str, checksum: str) -> dict:
@@ -1719,8 +1775,10 @@ async def idempotent_file_write(file_path: str, content: str, checksum: str) -> 
 ```
 
 **4. Event History Limits**
+
 - Temporal has ~10K-50K event history limit per workflow
 - Use `continue_as_new` for long-running workflows
+
 ```python
 @workflow.defn
 class LongRunningAgent:
@@ -1736,6 +1794,7 @@ class LongRunningAgent:
 ```
 
 **5. Monitoring from Day 1**
+
 ```python
 # Add metrics to activities
 @activity.defn
@@ -1757,6 +1816,7 @@ async def monitored_activity():
 ```
 
 **6. Cost Optimization**
+
 - Use Temporal Cloud (pay per use, no server management)
 - Or self-host with proper resource sizing
 - Workers scale to zero when idle (Kubernetes + KEDA)
@@ -1767,59 +1827,68 @@ async def monitored_activity():
 ## 5. Key Resources and Links
 
 ### Official Temporal Documentation
-- **Temporal for AI**: https://temporal.io/solutions/ai
-- **Workflow Documentation**: https://docs.temporal.io/workflows
-- **TypeScript SDK**: https://docs.temporal.io/develop/typescript
-- **Python SDK**: https://docs.temporal.io/develop/python
-- **Go SDK**: https://docs.temporal.io/develop/go
-- **Production Deployment**: https://docs.temporal.io/production-deployment
+
+- **Temporal for AI**: <https://temporal.io/solutions/ai>
+- **Workflow Documentation**: <https://docs.temporal.io/workflows>
+- **TypeScript SDK**: <https://docs.temporal.io/develop/typescript>
+- **Python SDK**: <https://docs.temporal.io/develop/python>
+- **Go SDK**: <https://docs.temporal.io/develop/go>
+- **Production Deployment**: <https://docs.temporal.io/production-deployment>
 
 ### Blog Posts and Tutorials
-- **Orchestrating Ambient Agents**: https://temporal.io/blog/orchestrating-ambient-agents-with-temporal
-- **Build Resilient Agentic AI**: https://temporal.io/blog/build-resilient-agentic-ai-with-temporal
-- **Durable AI Agents with Pydantic**: https://temporal.io/blog/build-durable-ai-agents-pydantic-ai-and-temporal
-- **OpenAI Agents SDK Integration**: https://temporal.io/blog/announcing-openai-agents-sdk-integration
-- **Durable MCP**: https://temporal.io/blog/durable-mcp-how-to-give-agentic-systems-superpowers
-- **Building Long-Running MCP Tools**: https://temporal.io/blog/building-long-running-interactive-mcp-tools-temporal
+
+- **Orchestrating Ambient Agents**: <https://temporal.io/blog/orchestrating-ambient-agents-with-temporal>
+- **Build Resilient Agentic AI**: <https://temporal.io/blog/build-resilient-agentic-ai-with-temporal>
+- **Durable AI Agents with Pydantic**: <https://temporal.io/blog/build-durable-ai-agents-pydantic-ai-and-temporal>
+- **OpenAI Agents SDK Integration**: <https://temporal.io/blog/announcing-openai-agents-sdk-integration>
+- **Durable MCP**: <https://temporal.io/blog/durable-mcp-how-to-give-agentic-systems-superpowers>
+- **Building Long-Running MCP Tools**: <https://temporal.io/blog/building-long-running-interactive-mcp-tools-temporal>
 
 ### GitHub Examples
-- **Temporal AI Agent Demo**: https://github.com/temporal-community/temporal-ai-agent
-- **Tutorial AI Agent**: https://github.com/temporal-community/tutorial-temporal-ai-agent
-- **Docker Compose Setup**: https://github.com/temporalio/docker-compose
-- **Go Samples**: https://github.com/temporalio/samples-go
-- **TypeScript Samples**: https://github.com/temporalio/samples-typescript
-- **Python Samples**: https://github.com/temporalio/samples-python
+
+- **Temporal AI Agent Demo**: <https://github.com/temporal-community/temporal-ai-agent>
+- **Tutorial AI Agent**: <https://github.com/temporal-community/tutorial-temporal-ai-agent>
+- **Docker Compose Setup**: <https://github.com/temporalio/docker-compose>
+- **Go Samples**: <https://github.com/temporalio/samples-go>
+- **TypeScript Samples**: <https://github.com/temporalio/samples-typescript>
+- **Python Samples**: <https://github.com/temporalio/samples-python>
 
 ### AI Cookbook
-- **Durable Agent with Tools**: https://docs.temporal.io/ai-cookbook/durable-agent-with-tools
-- **Tool Calling (Python)**: https://docs.temporal.io/ai-cookbook/tool-calling-python
+
+- **Durable Agent with Tools**: <https://docs.temporal.io/ai-cookbook/durable-agent-with-tools>
+- **Tool Calling (Python)**: <https://docs.temporal.io/ai-cookbook/tool-calling-python>
 
 ### Learn Temporal
-- **AI Agent Tutorial**: https://learn.temporal.io/tutorials/ai/durable-ai-agent/
+
+- **AI Agent Tutorial**: <https://learn.temporal.io/tutorials/ai/durable-ai-agent/>
 
 ### Community and Support
-- **Community Forum**: https://community.temporal.io
-- **Discord**: https://temporal.io/slack
+
+- **Community Forum**: <https://community.temporal.io>
+- **Discord**: <https://temporal.io/slack>
 - **Stack Overflow**: Tagged with `temporal-workflow`
 
 ### Architecture References
-- **Practical Temporal Architecture**: https://mikhail.io/2020/10/practical-approach-to-temporal-architecture/
-- **Temporal Internal Architecture**: https://medium.com/data-science-collective/system-design-series-a-step-by-step-breakdown-of-temporals-internal-architecture-52340cc36f30
-- **Worker Scaling**: https://levelup.gitconnected.com/temporal-worker-architecture-and-scaling-af0c670ce6c1
+
+- **Practical Temporal Architecture**: <https://mikhail.io/2020/10/practical-approach-to-temporal-architecture/>
+- **Temporal Internal Architecture**: <https://medium.com/data-science-collective/system-design-series-a-step-by-step-breakdown-of-temporals-internal-architecture-52340cc36f30>
+- **Worker Scaling**: <https://levelup.gitconnected.com/temporal-worker-architecture-and-scaling-af0c670ce6c1>
 
 ### MCP Integration
-- **MCP Agent Framework**: https://github.com/lastmile-ai/mcp-agent
-- **Temporal MCP Server**: https://www.pulsemcp.com/servers/mocksi-temporal-workflows
+
+- **MCP Agent Framework**: <https://github.com/lastmile-ai/mcp-agent>
+- **Temporal MCP Server**: <https://www.pulsemcp.com/servers/mocksi-temporal-workflows>
 
 ### Third-Party Resources
-- **Agentic AI with Temporal (IntuitionLabs)**: https://intuitionlabs.ai/articles/agentic-ai-temporal-orchestration
-- **Multi-Step Agent Orchestration (Kinde)**: https://kinde.com/learn/ai-for-software-engineering/ai-devops/orchestrating-multi-step-agents-temporal-dagster-langgraph-patterns-for-long-running-work/
+
+- **Agentic AI with Temporal (IntuitionLabs)**: <https://intuitionlabs.ai/articles/agentic-ai-temporal-orchestration>
+- **Multi-Step Agent Orchestration (Kinde)**: <https://kinde.com/learn/ai-for-software-engineering/ai-devops/orchestrating-multi-step-agents-temporal-dagster-langgraph-patterns-for-long-running-work/>
 
 ---
 
 ## 6. Decision Matrix: Is Temporal Right for Your Coding Agent?
 
-### Use Temporal If:
+### Use Temporal If
 
 ✅ **Long-running workflows**: Tasks take minutes to hours (code analysis, refactoring, testing)
 ✅ **Human-in-the-loop required**: Approval gates for code changes
@@ -1832,7 +1901,7 @@ async def monitored_activity():
 ✅ **Retry logic needed**: LLM rate limits, transient failures
 ✅ **Timeout handling**: Operations with variable duration
 
-### Consider Alternatives If:
+### Consider Alternatives If
 
 ❌ **Simple synchronous tasks**: Single LLM call with immediate response
 ❌ **No state required**: Stateless request/response
@@ -1840,22 +1909,23 @@ async def monitored_activity():
 ❌ **No failure recovery needed**: Okay to restart from scratch on failures
 ❌ **Minimal infrastructure**: Can't run additional services
 
-### Comparison with Alternatives:
+### Comparison with Alternatives
 
-| Feature | Temporal | LangGraph | Dagster | Plain Code |
-|---------|----------|-----------|---------|------------|
-| Durability | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐ |
-| Human-in-the-loop | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐⭐ | ⭐⭐ |
-| State Management | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐ |
-| Retry Logic | ⭐⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ |
-| Observability | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐ | ⭐ |
-| Agent-specific | ⭐⭐⭐ | ⭐⭐⭐⭐⭐ | ⭐⭐ | ⭐ |
-| Setup Complexity | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ | ⭐⭐⭐⭐⭐ |
-| Learning Curve | ⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
+| Feature           | Temporal   | LangGraph  | Dagster  | Plain Code |
+| ----------------- | ---------- | ---------- | -------- | ---------- |
+| Durability        | ⭐⭐⭐⭐⭐ | ⭐⭐⭐     | ⭐⭐⭐⭐ | ⭐         |
+| Human-in-the-loop | ⭐⭐⭐⭐⭐ | ⭐⭐       | ⭐⭐⭐   | ⭐⭐       |
+| State Management  | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐   | ⭐⭐⭐   | ⭐         |
+| Retry Logic       | ⭐⭐⭐⭐⭐ | ⭐⭐⭐     | ⭐⭐⭐⭐ | ⭐⭐       |
+| Observability     | ⭐⭐⭐⭐⭐ | ⭐⭐       | ⭐⭐⭐⭐ | ⭐         |
+| Agent-specific    | ⭐⭐⭐     | ⭐⭐⭐⭐⭐ | ⭐⭐     | ⭐         |
+| Setup Complexity  | ⭐⭐⭐     | ⭐⭐⭐⭐   | ⭐⭐     | ⭐⭐⭐⭐⭐ |
+| Learning Curve    | ⭐⭐⭐     | ⭐⭐⭐⭐   | ⭐⭐⭐   | ⭐⭐⭐⭐⭐ |
 
 **Verdict for Coding Agents: Temporal is Excellent Choice**
 
 Coding agents benefit enormously from Temporal's strengths:
+
 - Code changes take time (analysis, modification, testing)
 - Human approval is often required before applying changes
 - Must maintain state across multi-step processes
@@ -1867,6 +1937,7 @@ Coding agents benefit enormously from Temporal's strengths:
 ## 7. Best Practices Summary
 
 ### Workflow Design
+
 1. **One workflow per user session or task**
 2. **Keep workflows deterministic** (no random numbers, external calls in workflow code)
 3. **Use activities for all external interactions** (LLM, APIs, file I/O)
@@ -1874,6 +1945,7 @@ Coding agents benefit enormously from Temporal's strengths:
 5. **Use child workflows** for bounded sub-processes, not code organization
 
 ### Activity Design
+
 1. **Make activities idempotent** (safe to retry)
 2. **Single responsibility** per activity
 3. **Appropriate timeouts** (LLM: 2-5min, file ops: 30s, long tasks: 30min+)
@@ -1881,6 +1953,7 @@ Coding agents benefit enormously from Temporal's strengths:
 5. **Structured error handling** (retryable vs. non-retryable errors)
 
 ### State Management
+
 1. **Store all state in workflows** (not in worker memory)
 2. **Use dataclasses/Pydantic models** for type-safe state
 3. **Implement context compaction** for long conversations
@@ -1888,6 +1961,7 @@ Coding agents benefit enormously from Temporal's strengths:
 5. **Use queries for read-only state access**
 
 ### Human-in-the-Loop
+
 1. **Use signals for user input** (async, non-blocking)
 2. **Use queries for status checks** (sync, read-only)
 3. **Set reasonable timeouts** for human responses (hours to days)
@@ -1895,6 +1969,7 @@ Coding agents benefit enormously from Temporal's strengths:
 5. **Handle timeout gracefully** (don't leave workflows hanging)
 
 ### Error Handling
+
 1. **Declarative retry policies** on activities
 2. **Implement compensation/saga patterns** for multi-step operations
 3. **Use circuit breakers** for unreliable external services
@@ -1902,6 +1977,7 @@ Coding agents benefit enormously from Temporal's strengths:
 5. **Log errors properly** (Temporal provides automatic logging)
 
 ### Security
+
 1. **Never put secrets in workflow state** (use secure activity parameter passing)
 2. **Validate all user inputs** in activities
 3. **Implement authorization checks** before executing sensitive operations
@@ -1909,6 +1985,7 @@ Coding agents benefit enormously from Temporal's strengths:
 5. **Encrypt sensitive data** in transit and at rest
 
 ### Performance
+
 1. **Use task queue partitioning** for different resource needs
 2. **Implement worker pools** for different workload types
 3. **Parallel execution** where possible (asyncio.gather, parallel child workflows)
@@ -1916,6 +1993,7 @@ Coding agents benefit enormously from Temporal's strengths:
 5. **Monitor workflow execution time** and optimize bottlenecks
 
 ### Deployment
+
 1. **Start with Temporal Dev Server** for local development
 2. **Use Docker Compose** for integration testing
 3. **Consider Temporal Cloud** for production (managed, scales automatically)
@@ -1929,6 +2007,7 @@ Coding agents benefit enormously from Temporal's strengths:
 Temporal.io is exceptionally well-suited for orchestrating AI coding agents with human-in-the-loop approval patterns. Key advantages:
 
 **Strengths:**
+
 - Durable execution ensures no lost work on failures
 - Built-in state management eliminates complex state handling code
 - Signals/queries provide robust human interaction patterns
@@ -1938,12 +2017,14 @@ Temporal.io is exceptionally well-suited for orchestrating AI coding agents with
 - Language flexibility (Python recommended for AI agents)
 
 **Minimal Setup:**
+
 - Single binary development server (temporal server start-dev)
 - Python worker + FastAPI for simple yet powerful agent
 - Docker Compose for local multi-service testing
 - Scales from laptop to production seamlessly
 
 **Recommended Architecture:**
+
 ```
 Temporal Workflow (orchestration)
     ↓
@@ -1955,6 +2036,7 @@ Queries (status monitoring)
 ```
 
 **Next Steps:**
+
 1. Set up local Temporal development server
 2. Implement minimal coding agent workflow (provided above)
 3. Add human approval pattern via signals

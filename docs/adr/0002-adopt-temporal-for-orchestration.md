@@ -35,7 +35,8 @@ The Workflow Orchestrator platform requires a robust orchestration layer to mana
 
 **Adopt Temporal.io** as the orchestration layer for the Workflow Orchestrator platform.
 
-### Specific Choices:
+### Specific Choices
+
 - **Platform**: Temporal.io
 - **Language**: Python (for workflows and activities)
 - **Deployment**: Start with Temporal dev server → Temporal Cloud for production
@@ -46,16 +47,16 @@ The Workflow Orchestrator platform requires a robust orchestration layer to mana
 
 ### Why Temporal?
 
-| Requirement | Temporal Solution | Alternative Solutions |
-|-------------|------------------|---------------------|
-| **Durability** | Event sourcing with automatic replay | Manual checkpointing (custom), limited (LangGraph) |
-| **Human-in-Loop** | Native signals/queries with timeouts | Polling/webhooks (custom), basic (others) |
-| **Long-Running** | Workflows can run indefinitely | Limited to batch windows (Airflow), manual (custom) |
-| **State Management** | Automatic persistence in workflow state | Manual database + locking (custom) |
-| **Multi-Agent** | Child workflows + signals | Limited (LangGraph), separate jobs (Dagster) |
-| **Observability** | Complete event history + Web UI | Custom logging (all alternatives) |
-| **Retry Logic** | Declarative retry policies | Manual retry loops (custom) |
-| **Production-Ready** | Used by OpenAI, Snap, Netflix | Not designed for this use case |
+| Requirement          | Temporal Solution                       | Alternative Solutions                               |
+| -------------------- | --------------------------------------- | --------------------------------------------------- |
+| **Durability**       | Event sourcing with automatic replay    | Manual checkpointing (custom), limited (LangGraph)  |
+| **Human-in-Loop**    | Native signals/queries with timeouts    | Polling/webhooks (custom), basic (others)           |
+| **Long-Running**     | Workflows can run indefinitely          | Limited to batch windows (Airflow), manual (custom) |
+| **State Management** | Automatic persistence in workflow state | Manual database + locking (custom)                  |
+| **Multi-Agent**      | Child workflows + signals               | Limited (LangGraph), separate jobs (Dagster)        |
+| **Observability**    | Complete event history + Web UI         | Custom logging (all alternatives)                   |
+| **Retry Logic**      | Declarative retry policies              | Manual retry loops (custom)                         |
+| **Production-Ready** | Used by OpenAI, Snap, Netflix           | Not designed for this use case                      |
 
 ### State-of-the-Art Validation
 
@@ -91,22 +92,26 @@ Recent developments (2024-2025) validate this choice:
 ✅ **Async/Await**: Clean concurrent code
 
 Alternatives:
+
 - **TypeScript**: Good alternative if team is JS-heavy (similar SDK quality)
 - **Go**: Use only if performance is critical bottleneck (better for high-throughput infrastructure)
 
 ### Deployment Strategy
 
 **Phase 1 (Development)**:
+
 - Temporal dev server (`temporal server start-dev`)
 - Single worker process
 - Local testing
 
 **Phase 2 (Staging)**:
+
 - Docker Compose with PostgreSQL
 - Multi-worker deployment
 - Full integration testing
 
 **Phase 3 (Production)**:
+
 - **Option A**: Temporal Cloud (recommended for MVP)
   - Managed service, zero infrastructure
   - Cost: ~$200-500/month at low volume
@@ -134,19 +139,24 @@ Alternatives:
 ### Negative
 
 ⚠️ **Infrastructure Dependency**: Requires running Temporal server
-- *Mitigation*: Temporal Cloud eliminates this for production
+
+- _Mitigation_: Temporal Cloud eliminates this for production
 
 ⚠️ **Learning Curve**: Team must learn Temporal concepts (workflows, activities, signals)
-- *Mitigation*: Excellent documentation, clear mental model, 1-week spike to validate
+
+- _Mitigation_: Excellent documentation, clear mental model, 1-week spike to validate
 
 ⚠️ **Latency Overhead**: Adds ~10-100ms vs plain code
-- *Acceptable*: Our workflows run for minutes/hours, not milliseconds
+
+- _Acceptable_: Our workflows run for minutes/hours, not milliseconds
 
 ⚠️ **Cost**: Temporal Cloud or self-hosting infrastructure
-- *Justification*: Eliminates development time for durable execution, state management
+
+- _Justification_: Eliminates development time for durable execution, state management
 
 ⚠️ **Vendor Lock-in**: Migrating away from Temporal would be significant work
-- *Mitigation*: Open-source core, can self-host, widespread adoption reduces risk
+
+- _Mitigation_: Open-source core, can self-host, widespread adoption reduces risk
 
 ### Trade-offs Accepted
 
@@ -157,12 +167,14 @@ Alternatives:
 ## Implementation Plan
 
 ### Phase 1: Spike (1 week)
+
 - Set up local Temporal dev server
 - Implement minimal workflow (task execution + approval)
 - Test with mock GitHub webhook
 - **Go/No-Go Decision**: Based on team comfort and technical validation
 
 ### Phase 2: MVP (3-4 weeks)
+
 - Implement full task execution workflow
 - GitHub webhook integration
 - Human approval UI
@@ -170,12 +182,14 @@ Alternatives:
 - Deploy to staging
 
 ### Phase 3: Production (2 weeks)
+
 - Temporal Cloud setup
 - Production deployment
 - Monitoring and alerting
 - Documentation
 
 ### Phase 4: Scale (ongoing)
+
 - Multi-agent coordination
 - Resource optimization
 - Advanced features
@@ -183,12 +197,14 @@ Alternatives:
 ## Metrics for Success
 
 **Technical Metrics**:
+
 - Zero lost workflows due to crashes (durability)
 - <5% workflow execution failures (reliability)
 - <1min time-to-recovery on failures (resilience)
-- >95% test coverage for workflows and activities
+- > 95% test coverage for workflows and activities
 
 **Business Metrics**:
+
 - Developer productivity (time spent on orchestration code)
 - Time-to-market for new agent capabilities
 - Operational overhead (DevOps time on orchestration)
@@ -196,8 +212,10 @@ Alternatives:
 ## Alternatives Rejected
 
 ### 1. LangGraph
+
 **Why Considered**: Agent-specific framework, good for LLM workflows
 **Why Rejected**:
+
 - Limited durability (no automatic state recovery)
 - Basic human-in-the-loop support
 - Less mature for production
@@ -206,8 +224,10 @@ Alternatives:
 **Use Case**: Better for research/experimentation, not production orchestration
 
 ### 2. Dagster
+
 **Why Considered**: Data pipeline orchestrator, good observability
 **Why Rejected**:
+
 - Designed for batch data pipelines, not interactive agents
 - Limited human-in-the-loop support
 - Overkill for our use case
@@ -215,8 +235,10 @@ Alternatives:
 **Use Case**: Better for data engineering teams, not AI agent orchestration
 
 ### 3. Apache Airflow
+
 **Why Considered**: Widely adopted, mature
 **Why Rejected**:
+
 - Batch-oriented (DAG runs on schedule, not event-driven)
 - Poor support for long-running interactive tasks
 - Complex setup and configuration
@@ -225,8 +247,10 @@ Alternatives:
 **Use Case**: Better for scheduled ETL jobs, not autonomous agents
 
 ### 4. Custom Solution
+
 **Why Considered**: Full control, no external dependencies
 **Why Rejected**:
+
 - Would take months to build equivalent durability and state management
 - Ongoing maintenance burden
 - Unlikely to match Temporal's reliability
@@ -245,12 +269,14 @@ This decision will be validated during the 1-week spike (Phase 1) by:
 5. ✅ Confirming integration with Claude API and MCP tools
 
 **Go Criteria**:
+
 - Team comfortable with Temporal concepts
 - End-to-end workflow execution successful
 - Crash recovery works as expected
 - No major technical blockers discovered
 
 **No-Go Criteria**:
+
 - Significant technical limitations discovered
 - Learning curve too steep for team
 - Performance issues in development
@@ -267,13 +293,14 @@ This decision will be validated during the 1-week spike (Phase 1) by:
 
 ## Revision History
 
-| Date | Version | Changes | Author |
-|------|---------|---------|--------|
-| 2025-11-21 | 1.0 | Initial proposal | AI Research Team |
+| Date       | Version | Changes          | Author           |
+| ---------- | ------- | ---------------- | ---------------- |
+| 2025-11-21 | 1.0     | Initial proposal | AI Research Team |
 
 ---
 
 **Next Steps**:
+
 1. Team review and discussion
 2. Schedule 1-week technical spike
 3. Go/No-Go decision after spike

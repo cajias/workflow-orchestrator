@@ -101,11 +101,13 @@ This guide helps you navigate the architecture diagrams and understand what each
 **Purpose**: Show the big picture - what the system does and who/what interacts with it.
 
 **Key Elements**:
+
 - **Actors**: Developer (creates tasks), Admin (monitors)
 - **Main System**: Workflow Orchestrator Platform
 - **External Systems**: GitHub, Claude API, MCP Servers, Notifications
 
 **Use When**:
+
 - Explaining the project to non-technical stakeholders
 - Writing proposals or presentations
 - Onboarding new team members
@@ -119,12 +121,14 @@ This guide helps you navigate the architecture diagrams and understand what each
 **Purpose**: Show the major architectural containers and how they communicate.
 
 **Key Elements**:
+
 - **Task Management Layer**: Webhook API, Task Repository
 - **Runtime/Agent Layer**: Temporal Server, Workers, Agent Executor
 - **MCP Tools Layer**: Tool Registry, Tool Executor
 - **Data Stores**: PostgreSQL (task DB, workflow DB)
 
 **Use When**:
+
 - Designing system architecture
 - Planning deployment strategy
 - Understanding data flows
@@ -138,12 +142,14 @@ This guide helps you navigate the architecture diagrams and understand what each
 **Purpose**: Show internal components of each container and their interactions.
 
 **Key Elements**:
+
 - **Webhook Components**: Handler, Starter, Validator
 - **Activity Components**: Fetch Context, Execute Agent, Discover Tools, Apply Changes, Update Status
 - **Agent Components**: Claude Client, Agent Loop, Tool Handler
 - **MCP Components**: Tool Registry, Discovery, Execution Engine
 
 **Use When**:
+
 - Implementing specific components
 - Understanding component responsibilities
 - Debugging issues
@@ -157,11 +163,13 @@ This guide helps you navigate the architecture diagrams and understand what each
 **Purpose**: Show the complete timeline of a single task execution from GitHub issue to completion.
 
 **Key Elements**:
+
 - **Phases**: Creation → Context Prep → Tool Discovery → Agent Execution → Approval → Apply Changes → Update
 - **Participants**: User, GitHub, Webhook, Temporal, Workflow, Agent, Claude, MCP, Notification
 - **Timing**: Shows which operations are sequential vs parallel
 
 **Use When**:
+
 - Understanding the happy path flow
 - Debugging task execution issues
 - Writing integration tests
@@ -175,11 +183,13 @@ This guide helps you navigate the architecture diagrams and understand what each
 **Purpose**: Show how the system orchestrates multiple tasks with dependencies.
 
 **Key Elements**:
+
 - **Project Workflow**: Coordinates all tasks
 - **Dependency Graph**: Tasks 1 & 2 (parallel), Task 3 (depends on 1 & 2)
 - **Wave Execution**: Independent tasks run in parallel, dependent tasks wait
 
 **Use When**:
+
 - Implementing project-level orchestration
 - Understanding parallelization
 - Planning complex multi-task workflows
@@ -193,12 +203,14 @@ This guide helps you navigate the architecture diagrams and understand what each
 **Purpose**: Show all possible states and transitions in the TaskExecutionWorkflow.
 
 **Key Elements**:
+
 - **States**: Initializing → Preparing → Discovering → Executing → Awaiting Approval → Applying → Updating → Completed
 - **Error States**: Failed, Rejected, Timeout
 - **Transitions**: Success paths and failure paths
 - **Signals/Queries**: Shown as notes
 
 **Use When**:
+
 - Understanding workflow lifecycle
 - Implementing error handling
 - Writing state-based tests
@@ -213,12 +225,14 @@ This guide helps you navigate the architecture diagrams and understand what each
 **Purpose**: Show how everything runs on a developer's laptop for local development.
 
 **Key Elements**:
+
 - **Docker Compose**: All services containerized
 - **Services**: Temporal Dev Server, PostgreSQL, Worker, API, Web UI
 - **Local Resources**: Test repositories mounted
 - **External**: ngrok tunnel for GitHub webhooks
 
 **Use When**:
+
 - Setting up local development
 - Troubleshooting local issues
 - Writing developer documentation
@@ -232,6 +246,7 @@ This guide helps you navigate the architecture diagrams and understand what each
 **Purpose**: Show production Kubernetes architecture with scaling and monitoring.
 
 **Key Elements**:
+
 - **Temporal Cloud**: Managed orchestration (99.99% SLA)
 - **Kubernetes Deployments**: API (3 pods), Workers (5 pods), Web (2 pods)
 - **Autoscaling**: KEDA scales workers based on queue depth (2-20 pods)
@@ -239,6 +254,7 @@ This guide helps you navigate the architecture diagrams and understand what each
 - **Monitoring**: Prometheus, Grafana, Datadog
 
 **Use When**:
+
 - Planning production deployment
 - Capacity planning
 - Setting up monitoring
@@ -253,6 +269,7 @@ This guide helps you navigate the architecture diagrams and understand what each
 **Purpose**: Show the object-oriented structure of the codebase.
 
 **Key Elements**:
+
 - **Workflows**: TaskExecutionWorkflow, ProjectOrchestrationWorkflow
 - **Activities**: FetchTaskContext, ExecuteClaudeAgent, DiscoverMCPTools, ApplyChanges, UpdateTaskStatus
 - **Domain Models**: TaskContext, AgentResult, Change, ToolDefinition
@@ -260,6 +277,7 @@ This guide helps you navigate the architecture diagrams and understand what each
 - **Integrations**: GitHubClient, WebhookHandler
 
 **Use When**:
+
 - Implementing classes and interfaces
 - Understanding relationships and dependencies
 - Refactoring code structure
@@ -274,12 +292,14 @@ This guide helps you navigate the architecture diagrams and understand what each
 **Purpose**: Show the step-by-step process of agent execution with decision points.
 
 **Key Elements**:
+
 - **Phases**: Mapped as swimlanes
 - **Decision Points**: Valid event? Changes proposed? Approved? Timeout?
 - **Loops**: Agent reasoning loop (repeat until complete)
 - **Branches**: Approval paths, error paths
 
 **Use When**:
+
 - Understanding business logic flow
 - Implementing conditional logic
 - Writing acceptance tests
@@ -341,12 +361,14 @@ Development (07) ──────────────▶ Production (08)
 ## Reading Paths by Role
 
 ### For Decision Makers (30 min)
+
 1. **01-system-context.puml** - Understand what the system does (5 min)
 2. **02-container-architecture.puml** - See high-level structure (10 min)
 3. **08-deployment-production.puml** - Understand production costs (10 min)
 4. Review Executive Summary document (5 min)
 
 ### For Architects (2 hours)
+
 1. **01-system-context.puml** - External view
 2. **02-container-architecture.puml** - Layers and containers
 3. **03-component-diagram.puml** - Component interactions
@@ -357,6 +379,7 @@ Development (07) ──────────────▶ Production (08)
 8. **09-class-diagram.puml** - Code structure
 
 ### For Developers (3 hours)
+
 1. **02-container-architecture.puml** - Understand layers
 2. **03-component-diagram.puml** - Components to implement
 3. **04-sequence-task-execution.puml** - How it all works
@@ -367,12 +390,14 @@ Development (07) ──────────────▶ Production (08)
 8. Review code examples in architecture doc
 
 ### For DevOps/SRE (1 hour)
+
 1. **02-container-architecture.puml** - System components
 2. **07-deployment-development.puml** - Dev environment
 3. **08-deployment-production.puml** - Production setup
 4. Focus on monitoring and scaling sections
 
 ### For QA/Testing (2 hours)
+
 1. **04-sequence-task-execution.puml** - Happy path flow
 2. **05-sequence-multi-agent.puml** - Multi-agent scenarios
 3. **06-state-workflow.puml** - All states and error paths
@@ -415,13 +440,15 @@ Development (07) ──────────────▶ Production (08)
 ## Viewing the Diagrams
 
 ### Online (Easiest)
-1. Go to https://www.plantuml.com/plantuml/uml/
+
+1. Go to <https://www.plantuml.com/plantuml/uml/>
 2. Open any `.puml` file in this directory
 3. Copy entire contents
 4. Paste into online editor
 5. View rendered diagram
 
 ### VS Code (Recommended for Development)
+
 1. Install "PlantUML" extension by jebbs
 2. Open any `.puml` file
 3. Press `Alt+D` (Windows/Linux) or `Option+D` (Mac)
@@ -429,6 +456,7 @@ Development (07) ──────────────▶ Production (08)
 5. Edit and see changes in real-time
 
 ### Command Line (For CI/CD)
+
 ```bash
 # Install PlantUML
 brew install plantuml  # macOS
@@ -445,6 +473,7 @@ plantuml -o ../rendered diagrams/*.puml
 ```
 
 ### Docker (No Installation)
+
 ```bash
 docker run --rm \
   -v $(pwd):/data \
@@ -470,6 +499,7 @@ When architecture changes:
 ## Tips for Reading PlantUML
 
 ### Common Symbols
+
 - `[]` = Component
 - `()` = Interface
 - `{}` = Package/Boundary
@@ -481,6 +511,7 @@ When architecture changes:
 - `-->` = Flow/Message (directed)
 
 ### Sequence Diagrams
+
 - `→` = Synchronous call
 - `-->` = Return
 - `↔` = Bidirectional
@@ -489,6 +520,7 @@ When architecture changes:
 - `alt/else/end` = Conditional
 
 ### State Diagrams
+
 - `[*]` = Start/End state
 - `→` = Transition
 - `entry/` = On entering state

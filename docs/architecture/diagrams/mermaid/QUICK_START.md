@@ -26,6 +26,7 @@ Get your architecture diagrams into Notion in **5 minutes**.
 **Option B: Choose any diagram**
 
 Pick from available diagrams:
+
 - [01-system-context.mmd](./01-system-context.mmd) - Big picture view
 - [02-container-architecture.mmd](./02-container-architecture.mmd) - Three-layer architecture
 - [04-sequence-task-execution.mmd](./04-sequence-task-execution.mmd) - How tasks flow
@@ -131,6 +132,7 @@ Kubernetes architecture with autoscaling:
 ### 1. Add Descriptions Before Diagrams
 
 Good practice:
+
 ```
 ## System Context Diagram
 
@@ -189,8 +191,9 @@ For long pages, add a table of contents:
 **Problem**: Code block shows code but no diagram
 
 **Solutions**:
+
 1. Verify language is set to "Mermaid" (not "Plain Text")
-2. Check for syntax errors (copy to https://mermaid.live to validate)
+2. Check for syntax errors (copy to <https://mermaid.live> to validate)
 3. Refresh the Notion page (Cmd+R or Ctrl+R)
 4. Try pasting in a new code block
 
@@ -199,16 +202,18 @@ For long pages, add a table of contents:
 **Problem**: Diagram renders but looks incorrect
 
 **Solutions**:
+
 1. Ensure you copied the entire file (including `%%` comments)
 2. Check for missing/extra characters
 3. Verify line breaks are preserved
-4. Try the diagram in https://mermaid.live first
+4. Try the diagram in <https://mermaid.live> first
 
 ### Performance Issues
 
 **Problem**: Diagram takes long to render or Notion slows down
 
 **Solutions**:
+
 1. Use simpler diagrams on overview pages
 2. Put complex diagrams in toggle blocks
 3. Break very large diagrams into smaller sections
@@ -219,6 +224,7 @@ For long pages, add a table of contents:
 **Problem**: Code block is locked or won't edit
 
 **Solutions**:
+
 1. Click inside the code block first
 2. Change from Preview to Code or Split mode
 3. Ensure you have edit permissions on the page
@@ -228,13 +234,17 @@ For long pages, add a table of contents:
 ## 📚 Which Diagrams for Which Audience?
 
 ### For Executives / Stakeholders
+
 **Use 2-3 simple diagrams**:
+
 1. System Context (01) - What it does
 2. Task Execution Sequence (04) - How it works
 3. Production Deployment (08) - What it costs
 
 ### For Product Managers
+
 **Use 4-5 diagrams**:
+
 1. System Context (01)
 2. Container Architecture (02)
 3. Task Execution Sequence (04)
@@ -242,7 +252,9 @@ For long pages, add a table of contents:
 5. Production Deployment (08)
 
 ### For Developers
+
 **Use 6-7 technical diagrams**:
+
 1. Container Architecture (02)
 2. Task Execution Sequence (04)
 3. Multi-Agent Coordination (05)
@@ -252,7 +264,9 @@ For long pages, add a table of contents:
 7. Development Deployment (07)
 
 ### For DevOps/SRE
+
 **Use 3 operational diagrams**:
+
 1. Container Architecture (02)
 2. Development Deployment (07)
 3. Production Deployment (08)
@@ -280,6 +294,7 @@ As shown in the @System Context Diagram, we integrate with...
 ### 3. Create Diagram Templates
 
 Save code blocks as templates for:
+
 - System overviews
 - Process flows
 - Architecture decisions
@@ -336,23 +351,27 @@ Use Notion's PDF export to create presentation decks with diagrams
 ## 📞 Need Help?
 
 **Can't get it working?**
+
 1. Check the [main README](./README.md) for detailed documentation
-2. Visit https://mermaid.live to test your diagram
+2. Visit <https://mermaid.live> to test your diagram
 3. See [Notion's Mermaid guide](https://www.notion.so/help/mermaid-diagrams)
 
 **Diagram syntax questions?**
+
 - [Mermaid Documentation](https://mermaid.js.org/)
 - [Mermaid Tutorial](https://mermaid.js.org/intro/)
 
 **Architecture questions?**
+
 - See [Architecture Overview](../../temporal-orchestration-architecture.md)
 - Review [Executive Summary](../../../EXECUTIVE_SUMMARY.md)
 
 ---
 
-## ✨ You're Done!
+## ✨ You're Done
 
 You now have beautiful, interactive architecture diagrams in Notion that:
+
 - ✅ Render natively (no image uploads)
 - ✅ Are editable (just edit the code block)
 - ✅ Stay in sync (easy to update)

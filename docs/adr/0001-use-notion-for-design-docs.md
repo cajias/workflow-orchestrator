@@ -7,6 +7,7 @@ Accepted
 ## Context
 
 The Workflow Orchestrator project requires extensive design documentation including:
+
 - High-level architecture diagrams
 - Component interaction flows
 - Design iterations and explorations
@@ -14,6 +15,7 @@ The Workflow Orchestrator project requires extensive design documentation includ
 - Visual documentation that evolves rapidly
 
 We need a platform that:
+
 1. Supports rich visual content (diagrams, flowcharts, mockups)
 2. Enables real-time collaboration
 3. Allows easy reorganization as designs evolve
@@ -25,12 +27,14 @@ We need a platform that:
 We will use Notion as the primary platform for all design documentation, architecture discussions, and component diagrams.
 
 The Git repository will contain:
+
 - README with links to Notion documentation
 - Architecture Decision Records (ADRs) in `docs/adr/`
 - SDK/implementation code
 - Examples and tests
 
 Notion will contain:
+
 - High-level architecture and component diagrams
 - Design explorations and iterations
 - User flows and interaction patterns
@@ -68,5 +72,5 @@ Notion will contain:
 
 ## References
 
-- Notion: https://www.notion.so
-- ADR pattern: https://adr.github.io
+- Notion: <https://www.notion.so>
+- ADR pattern: <https://adr.github.io>

@@ -7,6 +7,7 @@ This directory contains comprehensive architecture research and specifications f
 ### Executive Level
 
 📄 **[Executive Summary](../EXECUTIVE_SUMMARY.md)** (5-10 min read)
+
 - TL;DR recommendation: Adopt Temporal
 - Key benefits and trade-offs
 - Cost analysis and timeline
@@ -19,6 +20,7 @@ This directory contains comprehensive architecture research and specifications f
 ### Technical Specification
 
 📐 **[Temporal Orchestration Architecture](./temporal-orchestration-architecture.md)** (30-60 min read)
+
 - Complete architectural specification
 - State-of-the-art review (2024-2025 developments)
 - Detailed workflow patterns with code examples
@@ -33,6 +35,7 @@ This directory contains comprehensive architecture research and specifications f
 ### Research Deep-Dive
 
 🔬 **[Temporal AI Orchestration Research](../temporal-ai-orchestration-research.md)** (90+ min read)
+
 - Comprehensive research on Temporal for AI agents
 - Fundamental concepts (durability, state management, signals/queries)
 - Current state of the art (OpenAI integration, Pydantic AI, MCP)
@@ -56,6 +59,7 @@ This directory contains comprehensive architecture research and specifications f
 **Decision**: Adopt Temporal.io as the orchestration layer using Python SDK
 
 **Key Rationale**:
+
 - ✅ Production-proven for AI agents (OpenAI, Anthropic ecosystem)
 - ✅ Native human-in-the-loop support (signals/queries)
 - ✅ Durable execution (never lose agent progress)
@@ -63,6 +67,7 @@ This directory contains comprehensive architecture research and specifications f
 - ✅ Faster time-to-market than custom solution
 
 **Alternatives Considered**:
+
 - LangGraph (rejected: limited production durability)
 - Dagster (rejected: designed for data pipelines, not agents)
 - Airflow (rejected: batch-oriented, not interactive)
@@ -98,6 +103,7 @@ This directory contains comprehensive architecture research and specifications f
 ## Implementation Path
 
 ### Phase 0: Validation (Current)
+
 - ✅ Research complete
 - ✅ Architecture documented
 - ✅ ADR written
@@ -105,6 +111,7 @@ This directory contains comprehensive architecture research and specifications f
 - ⏳ 1-week technical spike
 
 ### Phase 1: MVP (Weeks 1-4)
+
 - Local development setup
 - Basic workflow implementation
 - GitHub webhook integration
@@ -112,12 +119,14 @@ This directory contains comprehensive architecture research and specifications f
 - MCP tool integration
 
 ### Phase 2: Production (Weeks 5-6)
+
 - Temporal Cloud deployment
 - Monitoring and alerting
 - Production testing
 - Documentation
 
 ### Phase 3: Scale (Ongoing)
+
 - Multi-agent coordination
 - Advanced features
 - Performance optimization

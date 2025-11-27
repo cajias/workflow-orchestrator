@@ -4,18 +4,18 @@
 
 ✅ **9 out of 10 diagrams** successfully converted from PlantUML to Mermaid
 
-| PlantUML Diagram | Mermaid Equivalent | Status | Notes |
-|------------------|-------------------|--------|-------|
-| 01-system-context.puml | 01-system-context.mmd | ✅ Complete | Converted to flowchart with subgraphs |
-| 02-container-architecture.puml | 02-container-architecture.mmd | ✅ Complete | Three-layer architecture preserved |
-| 03-component-diagram.puml | ❌ Not converted | ⚠️ Omitted | Mermaid lacks component diagram support |
-| 04-sequence-task-execution.puml | 04-sequence-task-execution.mmd | ✅ Complete | Full sequence with loops and notes |
-| 05-sequence-multi-agent.puml | 05-sequence-multi-agent.mmd | ✅ Complete | Parallel execution shown with `par` |
-| 06-state-workflow.puml | 06-state-workflow.mmd | ✅ Complete | All states and transitions |
-| 07-deployment-development.puml | 07-deployment-development.mmd | ✅ Complete | Docker Compose architecture |
-| 08-deployment-production.puml | 08-deployment-production.mmd | ✅ Complete | Kubernetes with autoscaling |
-| 09-class-diagram.puml | 09-class-diagram.mmd | ✅ Complete | All classes and relationships |
-| 10-activity-diagram.puml | 10-activity-diagram.mmd | ✅ Complete | Full process flow with decisions |
+| PlantUML Diagram                | Mermaid Equivalent             | Status      | Notes                                   |
+| ------------------------------- | ------------------------------ | ----------- | --------------------------------------- |
+| 01-system-context.puml          | 01-system-context.mmd          | ✅ Complete | Converted to flowchart with subgraphs   |
+| 02-container-architecture.puml  | 02-container-architecture.mmd  | ✅ Complete | Three-layer architecture preserved      |
+| 03-component-diagram.puml       | ❌ Not converted               | ⚠️ Omitted  | Mermaid lacks component diagram support |
+| 04-sequence-task-execution.puml | 04-sequence-task-execution.mmd | ✅ Complete | Full sequence with loops and notes      |
+| 05-sequence-multi-agent.puml    | 05-sequence-multi-agent.mmd    | ✅ Complete | Parallel execution shown with `par`     |
+| 06-state-workflow.puml          | 06-state-workflow.mmd          | ✅ Complete | All states and transitions              |
+| 07-deployment-development.puml  | 07-deployment-development.mmd  | ✅ Complete | Docker Compose architecture             |
+| 08-deployment-production.puml   | 08-deployment-production.mmd   | ✅ Complete | Kubernetes with autoscaling             |
+| 09-class-diagram.puml           | 09-class-diagram.mmd           | ✅ Complete | All classes and relationships           |
+| 10-activity-diagram.puml        | 10-activity-diagram.mmd        | ✅ Complete | Full process flow with decisions        |
 
 ---
 
@@ -37,6 +37,7 @@ Conversion Rate:           90%
 ### Diagram 01: System Context
 
 **Before (PlantUML)**:
+
 ```plantuml
 System_Boundary(workflow_orchestrator, "Workflow Orchestrator") {
     System(orchestrator, "Platform", "Description")
@@ -44,6 +45,7 @@ System_Boundary(workflow_orchestrator, "Workflow Orchestrator") {
 ```
 
 **After (Mermaid)**:
+
 ```mermaid
 subgraph System["Workflow Orchestrator Platform"]
     Orchestrator["⚙️ Workflow Orchestrator<br/>Description"]
@@ -51,6 +53,7 @@ end
 ```
 
 **Changes**:
+
 - C4 syntax → Standard flowchart with subgraphs
 - Added emoji icons for visual clarity
 - Used `classDef` for styling
@@ -60,18 +63,21 @@ end
 ### Diagram 02: Container Architecture
 
 **Before (PlantUML)**:
+
 ```plantuml
 Container(webhook_api, "Webhook API", "FastAPI", "Receives webhooks")
 ContainerDb(task_repo, "Task Repository", "PostgreSQL", "Stores tasks")
 ```
 
 **After (Mermaid)**:
+
 ```mermaid
 WebhookAPI["📥 Webhook API<br/>(FastAPI)<br/>Receives webhooks"]
 TaskRepo[("💾 Task Repository<br/>(PostgreSQL)<br/>Stores tasks")]
 ```
 
 **Changes**:
+
 - C4 Container syntax → Flowchart nodes with `[()]` for databases
 - Emoji icons for component types
 - Subgraphs for layers
@@ -93,6 +99,7 @@ TaskRepo[("💾 Task Repository<br/>(PostgreSQL)<br/>Stores tasks")]
 ### Diagram 04 & 05: Sequence Diagrams
 
 **Before (PlantUML)**:
+
 ```plantuml
 User->>GitHub: Create issue
 GitHub->>Webhook: POST /webhooks/github
@@ -102,6 +109,7 @@ end
 ```
 
 **After (Mermaid)**:
+
 ```mermaid
 User->>GitHub: Create issue
 GitHub->>Webhook: POST /webhooks/github
@@ -111,6 +119,7 @@ end
 ```
 
 **Changes**:
+
 - Mostly 1:1 conversion
 - Added clarifying details in loop descriptions
 - `par/else/end` for parallel execution (Diagram 05)
@@ -120,6 +129,7 @@ end
 ### Diagram 06: State Machine
 
 **Before (PlantUML)**:
+
 ```plantuml
 state Initializing {
     entry / task_id = null
@@ -128,6 +138,7 @@ Initializing --> PreparingContext
 ```
 
 **After (Mermaid)**:
+
 ```mermaid
 stateDiagram-v2
     Initializing: entry / task_id = null
@@ -135,6 +146,7 @@ stateDiagram-v2
 ```
 
 **Changes**:
+
 - `stateDiagram-v2` required (newer version)
 - Entry/exit actions use `:` syntax
 - Choice states use `<<choice>>`
@@ -144,6 +156,7 @@ stateDiagram-v2
 ### Diagram 07 & 08: Deployment Diagrams
 
 **Before (PlantUML)**:
+
 ```plantuml
 node "Kubernetes Cluster" {
     component "API Deployment" {
@@ -155,6 +168,7 @@ node "Kubernetes Cluster" {
 ```
 
 **After (Mermaid)**:
+
 ```mermaid
 subgraph K8s["☸️ Kubernetes Cluster"]
     subgraph APIDeploy["API Deployment"]
@@ -166,6 +180,7 @@ end
 ```
 
 **Changes**:
+
 - `node` → `subgraph` with emoji icons
 - `component` → `subgraph` or node
 - `database` → `[("...")]` shape
@@ -176,6 +191,7 @@ end
 ### Diagram 09: Class Diagram
 
 **Before (PlantUML)**:
+
 ```plantuml
 class TaskExecutionWorkflow {
     - task_id: str
@@ -185,6 +201,7 @@ Activity <|-- FetchTaskContext
 ```
 
 **After (Mermaid)**:
+
 ```mermaid
 classDiagram
     class TaskExecutionWorkflow {
@@ -195,6 +212,7 @@ classDiagram
 ```
 
 **Changes**:
+
 - Very similar syntax
 - Mermaid requires type before name: `-string task_id`
 - Relationships use same notation
@@ -204,6 +222,7 @@ classDiagram
 ### Diagram 10: Activity Diagram
 
 **Before (PlantUML)**:
+
 ```plantuml
 :GitHub Issue Labeled;
 if (Valid Event?) then (yes)
@@ -214,6 +233,7 @@ endif
 ```
 
 **After (Mermaid)**:
+
 ```mermaid
 flowchart TD
     IssueLabeled[GitHub Issue Labeled]
@@ -224,6 +244,7 @@ flowchart TD
 ```
 
 **Changes**:
+
 - Activity diagram → Flowchart (no native activity diagram in Mermaid)
 - More explicit node declarations
 - Styled decision nodes with `{}`
@@ -242,16 +263,19 @@ flowchart TD
 ## What's Enhanced
 
 🎨 **Visual Improvements**:
+
 - Emoji icons for component types (📦, 🤖, 🔧, 💾)
 - Color-coded subgraphs for layers
 - Modern, clean styling
 
 📝 **Clarity Improvements**:
+
 - More descriptive labels
 - Better formatted multi-line text
 - Clearer decision points
 
 🔗 **Notion Compatibility**:
+
 - Native rendering (no image upload)
 - Editable in Notion
 - Real-time preview
@@ -263,11 +287,13 @@ flowchart TD
 ### Component Diagram (03)
 
 **What was in PlantUML**:
+
 - Detailed breakdown of each container's internal components
 - Component-level data flows
 - Package organization
 
 **Alternatives in Mermaid**:
+
 1. **Use Container Architecture (02)** - Shows major components
 2. **Use Class Diagram (09)** - Shows internal structure
 3. **Create custom flowchart** - Less formal but shows relationships
@@ -279,25 +305,25 @@ For Notion documentation, Container Architecture (02) provides sufficient detail
 
 ## File Sizes
 
-| Metric | PlantUML | Mermaid | Change |
-|--------|----------|---------|--------|
-| **Total Lines** | 961 | ~850 | -11% |
-| **Avg per Diagram** | 96 | 94 | -2% |
-| **Largest File** | 08 (187 lines) | 08 (180 lines) | Similar |
-| **Smallest File** | 01 (37 lines) | 01 (45 lines) | +8 lines (more explicit) |
+| Metric              | PlantUML       | Mermaid        | Change                   |
+| ------------------- | -------------- | -------------- | ------------------------ |
+| **Total Lines**     | 961            | ~850           | -11%                     |
+| **Avg per Diagram** | 96             | 94             | -2%                      |
+| **Largest File**    | 08 (187 lines) | 08 (180 lines) | Similar                  |
+| **Smallest File**   | 01 (37 lines)  | 01 (45 lines)  | +8 lines (more explicit) |
 
 ---
 
 ## Conversion Quality Assessment
 
-| Aspect | Rating | Notes |
-|--------|--------|-------|
-| **Information Completeness** | ⭐⭐⭐⭐⭐ | No data loss |
-| **Visual Fidelity** | ⭐⭐⭐⭐ | Some style differences |
-| **Readability** | ⭐⭐⭐⭐⭐ | Improved with emoji |
-| **Notion Compatibility** | ⭐⭐⭐⭐⭐ | Native rendering |
-| **Editability** | ⭐⭐⭐⭐⭐ | Easy to modify |
-| **Maintainability** | ⭐⭐⭐⭐⭐ | Clean syntax |
+| Aspect                       | Rating     | Notes                  |
+| ---------------------------- | ---------- | ---------------------- |
+| **Information Completeness** | ⭐⭐⭐⭐⭐ | No data loss           |
+| **Visual Fidelity**          | ⭐⭐⭐⭐   | Some style differences |
+| **Readability**              | ⭐⭐⭐⭐⭐ | Improved with emoji    |
+| **Notion Compatibility**     | ⭐⭐⭐⭐⭐ | Native rendering       |
+| **Editability**              | ⭐⭐⭐⭐⭐ | Easy to modify         |
+| **Maintainability**          | ⭐⭐⭐⭐⭐ | Clean syntax           |
 
 **Overall Quality**: ⭐⭐⭐⭐⭐ (5/5)
 
@@ -306,18 +332,22 @@ For Notion documentation, Container Architecture (02) provides sufficient detail
 ## Usage Recommendations
 
 ### For GitHub
+
 - ✅ Keep PlantUML versions (developer tool support)
 - ✅ Add Mermaid versions for README (native rendering)
 
 ### For Notion
+
 - ✅ Use Mermaid versions exclusively (native support)
 - ✅ Link to GitHub for PlantUML source of truth
 
 ### For Documentation
+
 - ✅ Embed Mermaid in Notion pages
 - ✅ Export PlantUML to PNG/SVG for presentations
 
 ### For Development
+
 - ✅ VS Code with PlantUML extension (more features)
 - ✅ VS Code with Mermaid preview (for Notion sync)
 
@@ -351,6 +381,7 @@ For Notion documentation, Container Architecture (02) provides sufficient detail
    - Stakeholder-friendly
 
 3. **Sync Process**:
+
    ```
    Update PlantUML → Review Changes → Update Mermaid → Paste in Notion
    ```
@@ -358,11 +389,13 @@ For Notion documentation, Container Architecture (02) provides sufficient detail
 ### When to Update Mermaid
 
 ✅ Update when:
+
 - Major architectural changes
 - New components added
 - Relationships change
 
 ⚠️ Don't need to update for:
+
 - Minor label changes
 - Code comments
 - Internal documentation notes
@@ -408,7 +441,7 @@ Complete journey from GitHub issue to code changes:
 ### Diagram Not Rendering in Notion
 
 1. **Check syntax errors**
-   - Paste in https://mermaid.live first
+   - Paste in <https://mermaid.live> first
    - Fix any errors shown
 
 2. **Verify language is set to "Mermaid"**
@@ -425,21 +458,26 @@ Complete journey from GitHub issue to code changes:
 ### Common Syntax Errors
 
 ❌ **Missing quotes on special characters**
+
 ```mermaid
 A[Label: with colon]  ❌
 ```
+
 ✅ **Add quotes**
+
 ```mermaid
 A["Label: with colon"]  ✅
 ```
 
 ❌ **Too many nested subgraphs**
+
 ```mermaid
 subgraph A
     subgraph B
         subgraph C
             subgraph D  ❌ Too deep
 ```
+
 ✅ **Limit to 3 levels**
 
 ---
