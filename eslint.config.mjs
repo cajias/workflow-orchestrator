@@ -78,6 +78,23 @@ export default [
     },
   },
   prettierConfig,
+  // Bun runtime - relax type checking for Bun's dynamic types
+  {
+    files: ['apps/agent-runtime/**/*.ts'],
+    languageOptions: {
+      globals: {
+        Bun: 'readonly',
+        Response: 'readonly',
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+    },
+  },
   // Relax rules for e2e tests
   {
     files: ['apps/e2e/**/*.ts'],

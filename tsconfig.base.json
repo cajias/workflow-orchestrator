@@ -15,7 +15,8 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@temp-workspace/infra": ["libs/infra/src/index.ts"]
+      "@temp-workspace/infra": ["libs/infra/src/index.ts"],
+      "@temp-workspace/agent-client": ["libs/agent-client/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

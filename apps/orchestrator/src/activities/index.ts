@@ -5,6 +5,18 @@
  * like calling APIs, executing tools, or interacting with external systems.
  */
 
+// Re-export agent execution activities
+export {
+  executeAgent,
+  interruptAgent,
+  checkAgentHealth,
+  getAgentAttachInfo,
+  listActiveSessions,
+  getSessionByTaskId,
+  type AgentExecutionInput,
+  type AgentExecutionResult,
+} from './agent';
+
 export interface TaskContext {
   taskId: string;
   title: string;
@@ -45,19 +57,49 @@ export function fetchTaskContext(taskId: string): Promise<TaskContext> {
 }
 
 /**
- * Execute Claude Code agent for the given task
+ * Execute Claude Code agent for the given task.
+ * This wraps the generic executeAgent activity with task-specific logic.
  */
-export function executeClaudeAgent(context: TaskContext, tools: string[]): Promise<AgentResult> {
-  // TODO: Implement Claude Code headless execution
-  // eslint-disable-next-line no-console
-  console.log(`Executing agent for task: ${context.taskId}, tools: ${tools.join(', ')}`);
+export async function executeClaudeAgent(
+  context: TaskContext,
+  tools: string[],
+  runtimeUrl = 'http://localhost:3001'
+): Promise<AgentResult> {
+  const { executeAgent } = await import('./agent');
 
-  return Promise.resolve({
-    status: 'needs_approval',
-    proposedChanges: [],
-    reasoning: 'Agent execution placeholder',
-    iterations: 0,
+  const prompt = `
+Task: ${context.title}
+
+Description:
+${context.description}
+
+Repository: ${context.repository}
+
+Please analyze this task and propose changes. Use the following tools if needed: ${tools.join(', ')}
+`.trim();
+
+  const result = await executeAgent({
+    runtimeUrl,
+    prompt,
+    config: {
+      allowedTools: tools,
+      systemPrompt: {
+        type: 'preset',
+        preset: 'claude_code',
+        append: `You are working on task ${context.taskId} in repository ${context.repository}.`,
+      },
+    },
+    timeoutMs: 600000, // 10 minutes for complex tasks
   });
+
+  // Transform agent result to AgentResult format
+  // TODO: Parse the messages to extract proposed changes
+  return {
+    status: result.status === 'completed' ? 'needs_approval' : 'failed',
+    proposedChanges: [],
+    reasoning: result.error ?? 'Agent execution completed',
+    iterations: result.messages.length,
+  };
 }
 
 /**
