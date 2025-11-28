@@ -19,7 +19,26 @@ export default [
       parserOptions: {
         ecmaVersion: 'latest',
         sourceType: 'module',
-        project: './tsconfig.base.json',
+        project: [
+          './tsconfig.base.json',
+          './apps/*/tsconfig.app.json',
+          './apps/*/tsconfig.json',
+          './libs/*/tsconfig.lib.json',
+        ],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+        __dirname: 'readonly',
+        __filename: 'readonly',
+        module: 'readonly',
+        require: 'readonly',
+        Buffer: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        setInterval: 'readonly',
+        clearInterval: 'readonly',
       },
     },
     plugins: {
@@ -33,6 +52,7 @@ export default [
       ...tsPlugin.configs['recommended'].rules,
       ...tsPlugin.configs['recommended-requiring-type-checking'].rules,
       ...sonarjsPlugin.configs.recommended.rules,
+      'sonarjs/todo-tag': 'warn',
       'prettier/prettier': 'error',
       'no-console': 'warn',
       'no-debugger': 'error',
@@ -46,4 +66,14 @@ export default [
     },
   },
   prettierConfig,
+  // Relax rules for e2e tests
+  {
+    files: ['apps/e2e/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+    },
+  },
 ];

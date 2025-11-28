@@ -1,0 +1,26 @@
+{
+  "name": "infra",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/infra/src",
+  "projectType": "library",
+  "tags": ["scope:infra"],
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["libs/infra/**/*.ts"]
+      }
+    },
+    "build": {
+      "executor": "@nx/esbuild:esbuild",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/infra",
+        "main": "libs/infra/src/index.ts",
+        "tsConfig": "libs/infra/tsconfig.lib.json",
+        "format": ["cjs"],
+        "bundle": false
+      }
+    }
+  }
+}

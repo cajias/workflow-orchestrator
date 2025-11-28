@@ -12,7 +12,7 @@
   - [x] Configure Pre-commit Hooks (Husky) <!-- id: 9 -->
   - [x] Set up GitHub Actions CI <!-- id: 10 -->
   - [x] Create Docker Compose for Local Dev <!-- id: 11 -->
-- [ ] Core Implementation <!-- id: 12 -->
-  - [ ] Create `orchestrator` app (Temporal Worker) <!-- id: 13 -->
-  - [ ] Create `infra` lib (AWS CDK) <!-- id: 14 -->
-  - [ ] Create `e2e` app (Cucumber) <!-- id: 15 -->
+- [x] Core Implementation <!-- id: 12 -->
+  - [x] Create `orchestrator` app (Temporal Worker) <!-- id: 13 -->
+  - [x] Create `infra` lib (AWS CDK) <!-- id: 14 -->
+  - [x] Create `e2e` app (Cucumber) <!-- id: 15 -->
