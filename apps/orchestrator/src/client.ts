@@ -107,7 +107,7 @@ export class OrchestratorClient {
    */
   async waitForResult(workflowId: string): Promise<TaskExecutionResult> {
     const client = this.getClient();
-    const handle = client.workflow.getHandle<TaskExecutionResult>(workflowId);
+    const handle = client.workflow.getHandle<typeof taskExecutionWorkflow>(workflowId);
     return handle.result();
   }
 }
