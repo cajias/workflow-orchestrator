@@ -17,10 +17,11 @@
   - [x] Create `infra` lib (AWS CDK) <!-- id: 14 -->
   - [x] Create `e2e` app (Cucumber) <!-- id: 15 -->
 - [ ] Agent Runtime <!-- id: 16 -->
-  - [ ] Define `AgentRunner` interface (start, stop, stream output) <!-- id: 17 -->
-  - [ ] Implement `executeAgent` activity (uses runner interface) <!-- id: 18 -->
+  - [ ] Define `AgentRunner` interface (start, stop, stdin/stdout/stderr streams) <!-- id: 17 -->
+  - [ ] Add containerized execution environment (Docker) <!-- id: 18 -->
   - [ ] Create Claude Code runner (reference implementation) <!-- id: 19 -->
-  - [ ] Add containerized execution environment <!-- id: 20 -->
+  - [ ] Implement `executeAgent` activity (uses runner interface) <!-- id: 20 -->
+  - [ ] Add interactive attach/shell capability (dial into running agent) <!-- id: 35 -->
 - [ ] MCPJungle Integration <!-- id: 21 -->
   - [ ] Add MCPJungle to docker-compose (gateway + PostgreSQL) <!-- id: 22 -->
   - [ ] Register default MCP servers (filesystem, git, github) <!-- id: 23 -->
