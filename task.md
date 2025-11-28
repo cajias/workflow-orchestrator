@@ -16,21 +16,21 @@
   - [x] Create `orchestrator` app (Temporal Worker) <!-- id: 13 -->
   - [x] Create `infra` lib (AWS CDK) <!-- id: 14 -->
   - [x] Create `e2e` app (Cucumber) <!-- id: 15 -->
-- [ ] MCPJungle Integration <!-- id: 16 -->
-  - [ ] Add MCPJungle to docker-compose (gateway + PostgreSQL) <!-- id: 17 -->
-  - [ ] Register default MCP servers (filesystem, git, github) <!-- id: 18 -->
-  - [ ] Implement `discoverTools` activity (query MCPJungle API) <!-- id: 19 -->
-  - [ ] Add policy layer on top (allow/deny/ask per tool) <!-- id: 20 -->
-- [ ] GitHub Integration <!-- id: 21 -->
-  - [ ] Implement `fetchTaskContext` activity (GitHub API) <!-- id: 22 -->
-  - [ ] Implement `updateTaskStatus` activity (issue comments/labels) <!-- id: 23 -->
-  - [ ] Implement `applyChanges` activity (PR creation) <!-- id: 24 -->
-  - [ ] Add GitHub webhook handler for task triggers <!-- id: 25 -->
-- [ ] Claude Code Integration <!-- id: 26 -->
-  - [ ] Implement `executeClaudeAgent` activity (headless mode) <!-- id: 27 -->
-  - [ ] Create hook scripts for policy enforcement <!-- id: 28 -->
-  - [ ] Implement `discoverTools` activity (query registry) <!-- id: 29 -->
-  - [ ] Add audit logging for tool usage <!-- id: 30 -->
+- [ ] Agent Runtime <!-- id: 16 -->
+  - [ ] Define `AgentRunner` interface (start, stop, stream output) <!-- id: 17 -->
+  - [ ] Implement `executeAgent` activity (uses runner interface) <!-- id: 18 -->
+  - [ ] Create Claude Code runner (reference implementation) <!-- id: 19 -->
+  - [ ] Add containerized execution environment <!-- id: 20 -->
+- [ ] MCPJungle Integration <!-- id: 21 -->
+  - [ ] Add MCPJungle to docker-compose (gateway + PostgreSQL) <!-- id: 22 -->
+  - [ ] Register default MCP servers (filesystem, git, github) <!-- id: 23 -->
+  - [ ] Implement `discoverTools` activity (query MCPJungle API) <!-- id: 24 -->
+  - [ ] Add policy layer on top (allow/deny/ask per tool) <!-- id: 25 -->
+- [ ] GitHub Integration <!-- id: 26 -->
+  - [ ] Implement `fetchTaskContext` activity (GitHub API) <!-- id: 27 -->
+  - [ ] Implement `updateTaskStatus` activity (issue comments/labels) <!-- id: 28 -->
+  - [ ] Implement `applyChanges` activity (PR creation) <!-- id: 29 -->
+  - [ ] Add GitHub webhook handler for task triggers <!-- id: 30 -->
 - [ ] Event Bus & Notifications <!-- id: 31 -->
   - [ ] Create event bus abstraction <!-- id: 32 -->
   - [ ] Implement `sendApprovalNotification` activity <!-- id: 33 -->
