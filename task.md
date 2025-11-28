@@ -16,12 +16,13 @@
   - [x] Create `orchestrator` app (Temporal Worker) <!-- id: 13 -->
   - [x] Create `infra` lib (AWS CDK) <!-- id: 14 -->
   - [x] Create `e2e` app (Cucumber) <!-- id: 15 -->
-- [ ] Agent Runtime <!-- id: 16 -->
-  - [ ] Define `AgentRunner` interface (start, stop, stdin/stdout/stderr streams) <!-- id: 17 -->
-  - [ ] Add containerized execution environment (Docker) <!-- id: 18 -->
-  - [ ] Create Claude Code runner (reference implementation) <!-- id: 19 -->
-  - [ ] Implement `executeAgent` activity (uses runner interface) <!-- id: 20 -->
-  - [ ] Add interactive attach/shell capability (dial into running agent) <!-- id: 35 -->
+- [ ] Agent Runtime (claude-agent-server) <!-- id: 16 -->
+  - [ ] Fork/integrate claude-agent-server (packages/server) <!-- id: 17 -->
+  - [ ] Create Dockerfile for agent runtime container <!-- id: 18 -->
+  - [ ] Add to docker-compose for local dev <!-- id: 19 -->
+  - [ ] Create TypeScript client to connect via WebSocket <!-- id: 20 -->
+  - [ ] Implement `executeAgent` activity (spawns container, connects WS) <!-- id: 35 -->
+  - [ ] Add interactive attach capability (expose WS to UI) <!-- id: 36 -->
 - [ ] MCPJungle Integration <!-- id: 21 -->
   - [ ] Add MCPJungle to docker-compose (gateway + PostgreSQL) <!-- id: 22 -->
   - [ ] Register default MCP servers (filesystem, git, github) <!-- id: 23 -->
