@@ -9,9 +9,21 @@ import noOnlyTestsPlugin from 'eslint-plugin-no-only-tests';
 
 export default [
   {
-    ignores: ['node_modules/**', '.nx/**', 'dist/**'],
+    ignores: ['node_modules/**', '.nx/**', 'dist/**', 'tmp/**'],
   },
   js.configs.recommended,
+  // CommonJS config files
+  {
+    files: ['**/*.js'],
+    languageOptions: {
+      globals: {
+        module: 'readonly',
+        require: 'readonly',
+        __dirname: 'readonly',
+        __filename: 'readonly',
+      },
+    },
+  },
   {
     files: ['**/*.ts', '**/*.tsx'],
     languageOptions: {
