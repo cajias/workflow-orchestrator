@@ -80,11 +80,12 @@ export default [
   prettierConfig,
   // Bun runtime - relax type checking for Bun's dynamic types
   {
-    files: ['apps/agent-runtime/**/*.ts'],
+    files: ['apps/agent-runtime/**/*.ts', 'apps/api/**/*.ts'],
     languageOptions: {
       globals: {
         Bun: 'readonly',
         Response: 'readonly',
+        WebSocket: 'readonly',
       },
     },
     rules: {

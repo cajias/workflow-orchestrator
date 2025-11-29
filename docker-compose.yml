@@ -54,6 +54,25 @@ services:
       timeout: 10s
       retries: 3
 
+  # API Server - REST and WebSocket gateway for UI
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    ports:
+      - '3002:3002'
+    environment:
+      - PORT=3002
+      - TEMPORAL_ADDRESS=temporal:7233
+    depends_on:
+      - temporal
+      - agent-runtime
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3002/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
 volumes:
   temporal-postgres:
   agent-workspaces:
