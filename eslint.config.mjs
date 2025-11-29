@@ -112,7 +112,7 @@ export default [
       // Accessibility rules (disabled for now, will enable later)
       // ...jsxA11yPlugin.configs.recommended.rules,
       // Temporarily relaxed rules (to be re-enabled one by one)
-      'max-lines-per-function': 'off',
+      'max-lines-per-function': ['warn', { max: 50, skipBlankLines: true, skipComments: true }],
       'sonarjs/prefer-read-only-props': 'off',
       'sonarjs/no-nested-conditional': 'off',
       'sonarjs/pseudo-random': 'off',
