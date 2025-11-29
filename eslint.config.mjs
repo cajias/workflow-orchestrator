@@ -6,6 +6,9 @@ import prettierPlugin from 'eslint-plugin-prettier';
 import importPlugin from 'eslint-plugin-import';
 import sonarjsPlugin from 'eslint-plugin-sonarjs';
 import noOnlyTestsPlugin from 'eslint-plugin-no-only-tests';
+import reactPlugin from 'eslint-plugin-react';
+import reactHooksPlugin from 'eslint-plugin-react-hooks';
+import jsxA11yPlugin from 'eslint-plugin-jsx-a11y';
 
 export default [
   {
@@ -92,7 +95,23 @@ export default [
         confirm: 'readonly',
       },
     },
+    plugins: {
+      react: reactPlugin,
+      'react-hooks': reactHooksPlugin,
+      'jsx-a11y': jsxA11yPlugin,
+    },
+    settings: {
+      react: {
+        version: 'detect',
+      },
+    },
     rules: {
+      // React hooks rules (critical for correctness)
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
+      // Accessibility rules (disabled for now, will enable later)
+      // ...jsxA11yPlugin.configs.recommended.rules,
+      // Temporarily relaxed rules (to be re-enabled one by one)
       'max-lines-per-function': 'off',
       'sonarjs/prefer-read-only-props': 'off',
       'sonarjs/no-nested-conditional': 'off',

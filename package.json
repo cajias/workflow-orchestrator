@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "lint": "eslint . && markdownlint-cli2 '**/*.md' '!node_modules' && yamllint '**/*.{yml,yaml}' --ignore 'node_modules/**'",
+    "lint": "eslint . && markdownlint-cli2 '**/*.md' '!**/node_modules/**' && yamllint '**/*.{yml,yaml}' --ignore '**/node_modules/**'",
     "lint:fix": "eslint . --fix && prettier --write .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
