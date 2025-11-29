@@ -8,6 +8,7 @@
 // Re-export agent execution activities
 export {
   executeAgent,
+  executeAgentWithSession,
   interruptAgent,
   checkAgentHealth,
   getAgentAttachInfo,
@@ -15,6 +16,8 @@ export {
   getSessionByTaskId,
   type AgentExecutionInput,
   type AgentExecutionResult,
+  type AgentSessionInput,
+  type AgentSessionResult,
 } from './agent';
 
 export interface TaskContext {
