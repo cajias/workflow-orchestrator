@@ -73,6 +73,21 @@ services:
       timeout: 10s
       retries: 3
 
+  # Web Frontend - React dashboard
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    ports:
+      - '3000:80'
+    depends_on:
+      - api
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:80']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
 volumes:
   temporal-postgres:
   agent-workspaces:

@@ -1,0 +1,70 @@
+/**
+ * API Client for Workflow Orchestrator
+ */
+import type {
+  CreateWorkflowRequest,
+  RunWorkflowRequest,
+  WorkflowDefinition,
+  WorkflowExecution,
+} from './types';
+
+const API_BASE_URL = '/api';
+
+async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options?.headers,
+    },
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'An error occurred' }));
+    throw new Error(error.message || 'An error occurred');
+  }
+
+  return response.json();
+}
+
+// Workflow APIs
+export const workflowApi = {
+  list: () => fetchJson<WorkflowDefinition[]>(`${API_BASE_URL}/workflows`),
+
+  get: (id: string) => fetchJson<WorkflowDefinition>(`${API_BASE_URL}/workflows/${id}`),
+
+  create: (data: CreateWorkflowRequest) =>
+    fetchJson<WorkflowDefinition>(`${API_BASE_URL}/workflows`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  update: (id: string, data: CreateWorkflowRequest) =>
+    fetchJson<WorkflowDefinition>(`${API_BASE_URL}/workflows/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
+  delete: (id: string) =>
+    fetchJson<void>(`${API_BASE_URL}/workflows/${id}`, {
+      method: 'DELETE',
+    }),
+};
+
+// Execution APIs
+export const executionApi = {
+  list: () => fetchJson<WorkflowExecution[]>(`${API_BASE_URL}/executions`),
+
+  get: (id: string) => fetchJson<WorkflowExecution>(`${API_BASE_URL}/executions/${id}`),
+
+  run: (workflowId: string, data: RunWorkflowRequest) =>
+    fetchJson<WorkflowExecution>(`${API_BASE_URL}/executions`, {
+      method: 'POST',
+      body: JSON.stringify({ workflowId, ...data }),
+    }),
+
+  cancel: (id: string) =>
+    fetchJson<void>(`${API_BASE_URL}/executions/${id}/cancel`, {
+      method: 'POST',
+    }),
+};

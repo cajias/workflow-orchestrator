@@ -27,6 +27,9 @@ export default [
         clearTimeout: 'readonly',
         setInterval: 'readonly',
         clearInterval: 'readonly',
+        fetch: 'readonly',
+        RequestInit: 'readonly',
+        confirm: 'readonly',
       },
     },
     plugins: {
