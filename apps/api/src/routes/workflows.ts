@@ -2,11 +2,12 @@
  * Workflow Routes
  *
  * REST endpoints for managing workflow definitions.
- * In Phase 4, these will compile Zigflow YAML to Temporal workflows.
+ * Includes DSL validation and execution.
  */
+import { parseWorkflow, compileWorkflow, executeWorkflow } from '../dsl';
 import type { CreateWorkflowRequest, WorkflowDefinition } from '../types';
 
-// In-memory storage for now (Phase 4 will add persistence)
+// In-memory storage (TODO: add database persistence)
 const workflowStore = new Map<string, WorkflowDefinition>();
 
 function jsonResponse(data: unknown, status = 200): Response {
@@ -38,6 +39,14 @@ async function handleCreateWorkflow(req: Request): Promise<Response> {
 
   if (!body.name || !body.yaml) {
     return jsonResponse({ error: 'validation_error', message: 'name and yaml are required' }, 400);
+  }
+
+  // Validate DSL
+  try {
+    parseWorkflow(body.yaml);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Invalid workflow definition';
+    return jsonResponse({ error: 'validation_error', message }, 400);
   }
 
   const id = generateWorkflowId();
@@ -72,6 +81,16 @@ async function handleUpdateWorkflow(id: string, req: Request): Promise<Response>
 
   const body = (await req.json()) as Partial<CreateWorkflowRequest>;
 
+  // Validate DSL if yaml is being updated
+  if (body.yaml) {
+    try {
+      parseWorkflow(body.yaml);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Invalid workflow definition';
+      return jsonResponse({ error: 'validation_error', message }, 400);
+    }
+  }
+
   const updated: WorkflowDefinition = {
     ...existing,
     name: body.name ?? existing.name,
@@ -92,22 +111,96 @@ function handleDeleteWorkflow(id: string): Response {
   return jsonResponse({ success: true });
 }
 
-/**
- * Handle workflow routes.
- */
-export async function handleWorkflowRoute(req: Request, path: string): Promise<Response | null> {
-  const method = req.method;
+async function handleValidateWorkflow(req: Request): Promise<Response> {
+  const body = (await req.json()) as { yaml: string };
 
-  if (path === '/workflows' && method === 'GET') return handleListWorkflows();
-  if (path === '/workflows' && method === 'POST') return handleCreateWorkflow(req);
+  if (!body.yaml) {
+    return jsonResponse({ error: 'validation_error', message: 'yaml is required' }, 400);
+  }
 
-  const match = /^\/workflows\/([^/]+)$/.exec(path);
-  if (!match) return null;
+  try {
+    const parsed = parseWorkflow(body.yaml);
+    const compiled = compileWorkflow(parsed);
+    return jsonResponse({ valid: true, workflow: compiled });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Invalid workflow definition';
+    return jsonResponse({ valid: false, error: message });
+  }
+}
 
-  const id = match[1];
+async function handleRunWorkflow(id: string, req: Request): Promise<Response> {
+  const workflow = workflowStore.get(id);
+  if (!workflow) {
+    return jsonResponse({ error: 'not_found', message: 'Workflow not found' }, 404);
+  }
+
+  const body = (await req.json().catch(() => ({}))) as { input?: Record<string, unknown> };
+
+  try {
+    // Parse and compile the workflow
+    const parsed = parseWorkflow(workflow.yaml);
+    const compiled = compileWorkflow(parsed);
+
+    // Execute the workflow
+    const result = await executeWorkflow(compiled, body.input);
+
+    return jsonResponse(
+      {
+        success: true,
+        executionId: result.executionId,
+        taskWorkflows: result.taskWorkflows,
+      },
+      201
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Execution failed';
+    return jsonResponse({ error: 'execution_error', message }, 500);
+  }
+}
+
+function handleWorkflowById(
+  id: string,
+  method: string,
+  req: Request
+): Promise<Response> | Response | null {
   if (method === 'GET') return handleGetWorkflow(id);
   if (method === 'PUT') return handleUpdateWorkflow(id, req);
   if (method === 'DELETE') return handleDeleteWorkflow(id);
+  return null;
+}
+
+/**
+ * Handle workflow routes.
+ */
+// eslint-disable-next-line sonarjs/cognitive-complexity -- Router pattern requires multiple path checks
+export async function handleWorkflowRoute(req: Request, path: string): Promise<Response | null> {
+  const method = req.method;
+
+  // Collection routes
+  if (path === '/workflows') {
+    if (method === 'GET') return handleListWorkflows();
+    if (method === 'POST') return handleCreateWorkflow(req);
+    return null;
+  }
+
+  if (path === '/workflows/validate' && method === 'POST') {
+    return handleValidateWorkflow(req);
+  }
+
+  // Match /workflows/:id(/:action)?
+  const match = /^\/workflows\/([^/]+)(\/.*)?$/.exec(path);
+  if (!match) return null;
+
+  const id = match[1];
+  const action = match[2];
+
+  if (!action) {
+    return handleWorkflowById(id, method, req);
+  }
+
+  if (action === '/run' && method === 'POST') {
+    return handleRunWorkflow(id, req);
+  }
 
   return null;
 }
