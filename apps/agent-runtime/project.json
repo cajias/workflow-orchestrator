@@ -1,0 +1,34 @@
+{
+  "name": "agent-runtime",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/agent-runtime/src",
+  "projectType": "application",
+  "tags": ["scope:runtime"],
+  "targets": {
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/agent-runtime",
+        "command": "bun run dev"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "echo 'agent-runtime builds via Docker - run docker-compose build agent-runtime'"
+      }
+    },
+    "docker-build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker build -t agent-runtime:latest -f apps/agent-runtime/Dockerfile apps/agent-runtime"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["apps/agent-runtime/**/*.ts"]
+      }
+    }
+  }
+}

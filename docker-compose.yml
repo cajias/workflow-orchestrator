@@ -25,5 +25,33 @@ services:
     volumes:
       - temporal-postgres:/var/lib/postgresql/data
 
+  # Agent Runtime - runs Claude Code agents in isolated containers
+  #
+  # To login:
+  #   1. Start container: docker-compose up agent-runtime
+  #   2. Login: docker exec -it workflow-orchestrator-agent-runtime-1 claude
+  #   3. Open the URL in your browser and complete OAuth
+  #
+  agent-runtime:
+    build:
+      context: ./apps/agent-runtime
+      dockerfile: Dockerfile
+    ports:
+      - '3001:3000' # WebSocket API
+      - '9876:9876' # OAuth callback port (for login)
+    environment:
+      - PORT=3000
+      - WORKSPACE_DIR=agent-workspace
+    volumes:
+      - agent-workspaces:/root/agent-workspace
+      - agent-credentials:/root/.claude
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3000/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
 volumes:
   temporal-postgres:
+  agent-workspaces:
+  agent-credentials:
