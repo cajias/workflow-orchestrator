@@ -109,8 +109,8 @@ export default [
       // React hooks rules (critical for correctness)
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
-      // Accessibility rules (disabled for now, will enable later)
-      // ...jsxA11yPlugin.configs.recommended.rules,
+      // Accessibility rules
+      ...jsxA11yPlugin.configs.recommended.rules,
       // Temporarily relaxed rules (to be re-enabled one by one)
       'max-lines-per-function': ['warn', { max: 50, skipBlankLines: true, skipComments: true }],
       'sonarjs/prefer-read-only-props': 'off',
