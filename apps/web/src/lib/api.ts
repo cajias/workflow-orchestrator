@@ -10,6 +10,10 @@ import type {
 
 const API_BASE_URL = '/api';
 
+interface ApiError {
+  message?: string;
+}
+
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...options,
@@ -20,11 +24,13 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: 'An error occurred' }));
-    throw new Error(error.message || 'An error occurred');
+    const error = (await response
+      .json()
+      .catch(() => ({ message: 'An error occurred' }))) as ApiError;
+    throw new Error(error.message ?? 'An error occurred');
   }
 
-  return response.json();
+  return response.json() as Promise<T>;
 }
 
 // Workflow APIs

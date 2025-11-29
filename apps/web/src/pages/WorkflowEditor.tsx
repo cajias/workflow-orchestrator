@@ -9,6 +9,7 @@ import ReactFlow, {
   MiniMap,
   useEdgesState,
   useNodesState,
+  type Node,
 } from 'reactflow';
 
 import 'reactflow/dist/style.css';
@@ -20,6 +21,13 @@ import {
 } from '../components/nodes';
 import { useCreateWorkflow, useRunWorkflow, useUpdateWorkflow, useWorkflow } from '../lib/queries';
 import type { WorkflowDSL } from '../lib/types';
+
+interface NodeData {
+  name?: string;
+  prompt?: string;
+  condition?: string;
+  taskCount?: number;
+}
 
 const nodeTypes = {
   agent: AgentTaskNode,
@@ -40,7 +48,7 @@ export function WorkflowEditor() {
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [nodes, setNodes, onNodesChange] = useNodesState([]);
+  const [nodes, setNodes, onNodesChange] = useNodesState<NodeData>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [showJson, setShowJson] = useState(false);
 
@@ -51,7 +59,7 @@ export function WorkflowEditor() {
 
   const addNode = (type: string) => {
     const id = `${type}-${Date.now()}`;
-    const newNode = {
+    const newNode: Node<NodeData> = {
       id,
       type,
       position: { x: Math.random() * 400, y: Math.random() * 400 },
