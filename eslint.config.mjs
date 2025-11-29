@@ -78,6 +78,24 @@ export default [
     },
   },
   prettierConfig,
+  // Browser environment - web app
+  {
+    files: ['apps/web/**/*.{ts,tsx}'],
+    languageOptions: {
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        WebSocket: 'readonly',
+        React: 'readonly',
+      },
+    },
+    rules: {
+      'max-lines-per-function': 'off',
+      'sonarjs/prefer-read-only-props': 'off',
+      'sonarjs/no-nested-conditional': 'off',
+      '@typescript-eslint/no-floating-promises': 'off',
+    },
+  },
   // Bun runtime - relax type checking for Bun's dynamic types
   {
     files: ['apps/agent-runtime/**/*.ts', 'apps/api/**/*.ts'],
