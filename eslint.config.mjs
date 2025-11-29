@@ -127,9 +127,9 @@ export default [
       complexity: ['error', 15],
     },
   },
-  // Bun runtime - relax type checking for Bun's dynamic types
+  // Backend apps - relax type checking for dynamic types
   {
-    files: ['apps/agent-runtime/**/*.ts', 'apps/api/**/*.ts'],
+    files: ['apps/agent-runtime/**/*.ts', 'apps/api/**/*.ts', 'apps/orchestrator/**/*.ts'],
     languageOptions: {
       globals: {
         Bun: 'readonly',
