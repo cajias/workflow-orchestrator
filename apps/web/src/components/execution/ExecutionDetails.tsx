@@ -1,3 +1,6 @@
+import styled from 'styled-components';
+
+import { Card, CardHeader, CardTitle, Label, Row, Spinner, Stack, Text } from '../../design-system';
 import type { WorkflowExecution } from '../../lib/types';
 
 import { InfoField } from './InfoField';
@@ -7,13 +10,63 @@ interface ExecutionDetailsProps {
   execution: WorkflowExecution;
 }
 
+const CardBody = styled.div`
+  padding: ${({ theme }) => theme.spacing.lg};
+`;
+
+const InfoGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: ${({ theme }) => theme.spacing.lg};
+`;
+
+const ErrorPanel = styled.div`
+  background-color: ${({ theme }) => theme.colors.errorLight}22;
+  border: 1px solid ${({ theme }) => theme.colors.error};
+  border-radius: ${({ theme }) => theme.radii.md};
+  padding: ${({ theme }) => theme.spacing.lg};
+`;
+
+const ErrorTitle = styled(Label)`
+  color: ${({ theme }) => theme.colors.error};
+  margin-bottom: ${({ theme }) => theme.spacing.sm};
+`;
+
+const ErrorMessage = styled.pre`
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+  color: ${({ theme }) => theme.colors.error};
+  white-space: pre-wrap;
+  margin: 0;
+`;
+
+const JsonBlock = styled.pre`
+  background-color: ${({ theme }) => theme.colors.surfaceHover};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.radii.md};
+  padding: ${({ theme }) => theme.spacing.lg};
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  color: ${({ theme }) => theme.colors.textPrimary};
+  overflow: auto;
+  margin: 0;
+`;
+
+const RunningPanel = styled.div`
+  background-color: ${({ theme }) => theme.colors.primary}22;
+  border: 1px solid ${({ theme }) => theme.colors.primary};
+  border-radius: ${({ theme }) => theme.radii.md};
+  padding: ${({ theme }) => theme.spacing.lg};
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm};
+`;
+
 function JsonPreview({ label, data }: { label: string; data: Record<string, unknown> }) {
   return (
     <div>
-      <h3 className="text-sm font-medium text-gray-500 mb-2">{label}</h3>
-      <pre className="bg-gray-50 border border-gray-200 rounded-md p-4 text-sm overflow-auto">
-        {JSON.stringify(data, null, 2)}
-      </pre>
+      <Label as="h3">{label}</Label>
+      <JsonBlock>{JSON.stringify(data, null, 2)}</JsonBlock>
     </div>
   );
 }
@@ -24,45 +77,49 @@ export function ExecutionDetails({ execution }: ExecutionDetailsProps) {
   const hasOutput = execution.output && Object.keys(execution.output).length > 0;
 
   return (
-    <div className="bg-white rounded-lg shadow">
-      <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-gray-900">Status</h2>
-        <StatusBadge status={execution.status} />
-      </div>
+    <Card padding="none">
+      <CardHeader>
+        <Row justify="between">
+          <CardTitle>Status</CardTitle>
+          <StatusBadge status={execution.status} />
+        </Row>
+      </CardHeader>
 
-      <div className="p-6 space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-          <InfoField label="Execution ID" value={execution.id} mono />
-          <InfoField label="Workflow ID" value={execution.workflowId} mono />
-        </div>
+      <CardBody>
+        <Stack gap="lg">
+          <InfoGrid>
+            <InfoField label="Execution ID" value={execution.id} mono />
+            <InfoField label="Workflow ID" value={execution.workflowId} mono />
+          </InfoGrid>
 
-        <div className="grid grid-cols-2 gap-4">
-          <InfoField label="Started At" value={new Date(execution.startedAt).toLocaleString()} />
-          {execution.completedAt && (
-            <InfoField
-              label="Completed At"
-              value={new Date(execution.completedAt).toLocaleString()}
-            />
+          <InfoGrid>
+            <InfoField label="Started At" value={new Date(execution.startedAt).toLocaleString()} />
+            {execution.completedAt && (
+              <InfoField
+                label="Completed At"
+                value={new Date(execution.completedAt).toLocaleString()}
+              />
+            )}
+          </InfoGrid>
+
+          {execution.error && (
+            <ErrorPanel>
+              <ErrorTitle as="h3">Error</ErrorTitle>
+              <ErrorMessage>{execution.error}</ErrorMessage>
+            </ErrorPanel>
           )}
-        </div>
 
-        {execution.error && (
-          <div className="bg-red-50 border border-red-200 rounded-md p-4">
-            <h3 className="text-sm font-medium text-red-800 mb-2">Error</h3>
-            <pre className="text-sm text-red-700 whitespace-pre-wrap">{execution.error}</pre>
-          </div>
-        )}
+          {hasInput && execution.input && <JsonPreview label="Input" data={execution.input} />}
+          {hasOutput && execution.output && <JsonPreview label="Output" data={execution.output} />}
 
-        {hasInput && execution.input && <JsonPreview label="Input" data={execution.input} />}
-        {hasOutput && execution.output && <JsonPreview label="Output" data={execution.output} />}
-
-        {isRunning && (
-          <div className="bg-blue-50 border border-blue-200 rounded-md p-4 flex items-center gap-2">
-            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-            <span className="text-sm text-blue-800">Execution in progress...</span>
-          </div>
-        )}
-      </div>
-    </div>
+          {isRunning && (
+            <RunningPanel>
+              <Spinner size="sm" />
+              <Text color="primary">Execution in progress...</Text>
+            </RunningPanel>
+          )}
+        </Stack>
+      </CardBody>
+    </Card>
   );
 }

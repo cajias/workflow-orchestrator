@@ -1,4 +1,7 @@
 import { useNavigate } from 'react-router-dom';
+import styled from 'styled-components';
+
+import { Button, Row } from '../../design-system';
 
 interface ActionButtonsProps {
   showJson: boolean;
@@ -9,6 +12,10 @@ interface ActionButtonsProps {
   isSaving: boolean;
   isRunning: boolean;
 }
+
+const ButtonGroup = styled(Row)`
+  flex-shrink: 0;
+`;
 
 export function ActionButtons({
   showJson,
@@ -22,35 +29,21 @@ export function ActionButtons({
   const navigate = useNavigate();
 
   return (
-    <div className="flex gap-2">
-      <button
-        onClick={onToggleJson}
-        className="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50"
-      >
+    <ButtonGroup gap="sm">
+      <Button variant="secondary" onClick={onToggleJson}>
         {showJson ? 'Hide JSON' : 'Show JSON'}
-      </button>
+      </Button>
       {!isNew && (
-        <button
-          onClick={onRun}
-          disabled={isRunning}
-          className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50"
-        >
+        <Button variant="success" onClick={onRun} disabled={isRunning}>
           Run
-        </button>
+        </Button>
       )}
-      <button
-        onClick={onSave}
-        disabled={isSaving}
-        className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
-      >
+      <Button onClick={onSave} disabled={isSaving}>
         Save
-      </button>
-      <button
-        onClick={() => navigate('/')}
-        className="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50"
-      >
+      </Button>
+      <Button variant="secondary" onClick={() => navigate('/')}>
         Close
-      </button>
-    </div>
+      </Button>
+    </ButtonGroup>
   );
 }

@@ -1,14 +1,24 @@
+import styled from 'styled-components';
+
+import { Label, Text } from '../../design-system';
+
 interface InfoFieldProps {
   label: string;
   value: string;
   mono?: boolean;
 }
 
+const Value = styled(Text)<{ $mono?: boolean }>`
+  margin-top: ${({ theme }) => theme.spacing.xs};
+  font-family: ${({ theme, $mono }) => ($mono ? theme.fonts.mono : theme.fonts.body)};
+  font-size: ${({ $mono, theme }) => ($mono ? theme.fontSizes.xs : theme.fontSizes.sm)};
+`;
+
 export function InfoField({ label, value, mono = false }: InfoFieldProps) {
   return (
     <div>
-      <h3 className="text-sm font-medium text-gray-500">{label}</h3>
-      <p className={`mt-1 text-sm text-gray-900 ${mono ? 'font-mono' : ''}`}>{value}</p>
+      <Label as="h3">{label}</Label>
+      <Value $mono={mono}>{value}</Value>
     </div>
   );
 }

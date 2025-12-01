@@ -1,23 +1,40 @@
+import styled from 'styled-components';
+
 import { ExecutionList, WorkflowList } from '../components/lists';
+import { Container, Heading, Text, TwoColumnGrid } from '../design-system';
 import { useExecutions, useWorkflows } from '../lib/queries';
+
+const PageWrapper = styled.div`
+  min-height: 100vh;
+  background-color: ${({ theme }) => theme.colors.background};
+  padding: ${({ theme }) => theme.spacing.xl} 0;
+`;
+
+const Header = styled.header`
+  margin-bottom: ${({ theme }) => theme.spacing.xl};
+`;
+
+const Subtitle = styled(Text)`
+  margin-top: ${({ theme }) => theme.spacing.sm};
+`;
 
 export function Dashboard() {
   const { data: workflows, isLoading: workflowsLoading } = useWorkflows();
   const { data: executions, isLoading: executionsLoading } = useExecutions();
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Workflow Orchestrator</h1>
-          <p className="mt-2 text-gray-600">Manage and monitor your agent workflows</p>
-        </div>
+    <PageWrapper>
+      <Container>
+        <Header>
+          <Heading level={1}>Workflow Orchestrator</Heading>
+          <Subtitle color="secondary">Manage and monitor your agent workflows</Subtitle>
+        </Header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <TwoColumnGrid gap="xl">
           <WorkflowList workflows={workflows} isLoading={workflowsLoading} />
           <ExecutionList executions={executions} isLoading={executionsLoading} limit={10} />
-        </div>
-      </div>
-    </div>
+        </TwoColumnGrid>
+      </Container>
+    </PageWrapper>
   );
 }

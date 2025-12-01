@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
+import styled from 'styled-components';
 
+import { Button, Card, CardHeader, CardTitle, Stack, Text } from '../../design-system';
 import type { WorkflowDefinition } from '../../lib/types';
 import { WorkflowCard } from '../cards';
 
@@ -8,33 +10,49 @@ interface WorkflowListProps {
   isLoading: boolean;
 }
 
+const HeaderRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+`;
+
+const EmptyState = styled.div`
+  text-align: center;
+  padding: ${({ theme }) => theme.spacing['2xl']} 0;
+`;
+
+const CardBody = styled.div`
+  padding: ${({ theme }) => theme.spacing.lg};
+`;
+
 export function WorkflowList({ workflows, isLoading }: WorkflowListProps) {
   return (
-    <div className="bg-white rounded-lg shadow">
-      <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-        <h2 className="text-xl font-semibold text-gray-900">Workflows</h2>
-        <Link
-          to="/workflows/new"
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm font-medium"
-        >
-          New Workflow
-        </Link>
-      </div>
-      <div className="p-6">
+    <Card padding="none">
+      <CardHeader>
+        <HeaderRow>
+          <CardTitle>Workflows</CardTitle>
+          <Button as={Link} to="/workflows/new" size="sm">
+            New Workflow
+          </Button>
+        </HeaderRow>
+      </CardHeader>
+      <CardBody>
         {isLoading ? (
-          <div className="text-center py-8 text-gray-500">Loading workflows...</div>
+          <EmptyState>
+            <Text color="muted">Loading workflows...</Text>
+          </EmptyState>
         ) : workflows && workflows.length > 0 ? (
-          <div className="space-y-3">
+          <Stack gap="sm">
             {workflows.map((workflow) => (
               <WorkflowCard key={workflow.id} workflow={workflow} />
             ))}
-          </div>
+          </Stack>
         ) : (
-          <div className="text-center py-8 text-gray-500">
-            No workflows yet. Create your first workflow to get started.
-          </div>
+          <EmptyState>
+            <Text color="muted">No workflows yet. Create your first workflow to get started.</Text>
+          </EmptyState>
         )}
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 }

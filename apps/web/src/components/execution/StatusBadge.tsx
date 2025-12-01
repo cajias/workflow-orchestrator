@@ -1,14 +1,20 @@
+import { Badge } from '../../design-system';
 import type { ExecutionStatus } from '../../lib/utils';
-import { getStatusColor } from '../../lib/utils';
 
 interface StatusBadgeProps {
   status: ExecutionStatus;
 }
 
+type BadgeStatus = 'completed' | 'running' | 'failed' | 'pending' | 'cancelled';
+
+function mapStatus(status: ExecutionStatus): BadgeStatus {
+  const validStatuses: BadgeStatus[] = ['completed', 'running', 'failed', 'pending', 'cancelled'];
+  if (validStatuses.includes(status as BadgeStatus)) {
+    return status as BadgeStatus;
+  }
+  return 'pending';
+}
+
 export function StatusBadge({ status }: StatusBadgeProps) {
-  return (
-    <span className={`px-3 py-1 text-sm font-medium rounded ${getStatusColor(status)}`}>
-      {status}
-    </span>
-  );
+  return <Badge status={mapStatus(status)}>{status}</Badge>;
 }

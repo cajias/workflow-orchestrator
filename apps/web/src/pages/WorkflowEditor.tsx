@@ -1,14 +1,28 @@
 import { useParams } from 'react-router-dom';
+import styled from 'styled-components';
 
 import { EditorHeader, FlowCanvas, NodeToolbar } from '../components/editor';
 import { useWorkflowEditor } from '../hooks/useWorkflowEditor';
+
+const PageWrapper = styled.div`
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: ${({ theme }) => theme.colors.background};
+`;
+
+const EditorContent = styled.div`
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+`;
 
 export function WorkflowEditor() {
   const { id } = useParams<{ id: string }>();
   const editor = useWorkflowEditor(id);
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50">
+    <PageWrapper>
       <EditorHeader
         name={editor.name}
         description={editor.description}
@@ -22,7 +36,7 @@ export function WorkflowEditor() {
         isSaving={editor.isSaving}
         isRunning={editor.isRunning}
       />
-      <div className="flex-1 flex">
+      <EditorContent>
         <NodeToolbar onAddNode={editor.addNode} />
         <FlowCanvas
           nodes={editor.nodes}
@@ -33,7 +47,7 @@ export function WorkflowEditor() {
           showJson={editor.showJson}
           dsl={editor.getDsl()}
         />
-      </div>
-    </div>
+      </EditorContent>
+    </PageWrapper>
   );
 }

@@ -1,3 +1,6 @@
+import styled from 'styled-components';
+
+import { Card, CardHeader, CardTitle, Stack, Text } from '../../design-system';
 import type { WorkflowExecution } from '../../lib/types';
 import { ExecutionCard } from '../cards';
 
@@ -7,29 +10,40 @@ interface ExecutionListProps {
   limit?: number;
 }
 
+const EmptyState = styled.div`
+  text-align: center;
+  padding: ${({ theme }) => theme.spacing['2xl']} 0;
+`;
+
+const CardBody = styled.div`
+  padding: ${({ theme }) => theme.spacing.lg};
+`;
+
 export function ExecutionList({ executions, isLoading, limit }: ExecutionListProps) {
   const displayExecutions = limit ? executions?.slice(0, limit) : executions;
 
   return (
-    <div className="bg-white rounded-lg shadow">
-      <div className="px-6 py-4 border-b border-gray-200">
-        <h2 className="text-xl font-semibold text-gray-900">Recent Executions</h2>
-      </div>
-      <div className="p-6">
+    <Card padding="none">
+      <CardHeader>
+        <CardTitle>Recent Executions</CardTitle>
+      </CardHeader>
+      <CardBody>
         {isLoading ? (
-          <div className="text-center py-8 text-gray-500">Loading executions...</div>
+          <EmptyState>
+            <Text color="muted">Loading executions...</Text>
+          </EmptyState>
         ) : displayExecutions && displayExecutions.length > 0 ? (
-          <div className="space-y-3">
+          <Stack gap="sm">
             {displayExecutions.map((execution) => (
               <ExecutionCard key={execution.id} execution={execution} />
             ))}
-          </div>
+          </Stack>
         ) : (
-          <div className="text-center py-8 text-gray-500">
-            No executions yet. Run a workflow to see results here.
-          </div>
+          <EmptyState>
+            <Text color="muted">No executions yet. Run a workflow to see results here.</Text>
+          </EmptyState>
         )}
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 }

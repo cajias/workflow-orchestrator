@@ -9,10 +9,11 @@ import ReactFlow, {
   EdgeChange,
   type Node,
 } from 'reactflow';
+import styled from 'styled-components';
 
 import 'reactflow/dist/style.css';
-import { AgentTaskNode, ConditionalTaskNode, ParallelTaskNode, SequenceTaskNode } from '../nodes';
 import type { WorkflowDSL } from '../../lib/types';
+import { AgentTaskNode, ConditionalTaskNode, ParallelTaskNode, SequenceTaskNode } from '../nodes';
 
 export interface NodeData {
   name?: string;
@@ -38,6 +39,26 @@ interface FlowCanvasProps {
   dsl: WorkflowDSL;
 }
 
+const CanvasWrapper = styled.div`
+  flex: 1;
+  position: relative;
+`;
+
+const JsonOverlay = styled.div`
+  position: absolute;
+  inset: 0;
+  background-color: ${({ theme }) => theme.colors.background};
+  padding: ${({ theme }) => theme.spacing.lg};
+  overflow: auto;
+`;
+
+const JsonContent = styled.pre`
+  font-family: ${({ theme }) => theme.fonts.mono};
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+  color: ${({ theme }) => theme.colors.textPrimary};
+  margin: 0;
+`;
+
 export function FlowCanvas({
   nodes,
   edges,
@@ -48,11 +69,11 @@ export function FlowCanvas({
   dsl,
 }: FlowCanvasProps) {
   return (
-    <div className="flex-1 relative">
+    <CanvasWrapper>
       {showJson ? (
-        <div className="absolute inset-0 bg-gray-900 text-white p-4 overflow-auto">
-          <pre className="text-sm">{JSON.stringify(dsl, null, 2)}</pre>
-        </div>
+        <JsonOverlay>
+          <JsonContent>{JSON.stringify(dsl, null, 2)}</JsonContent>
+        </JsonOverlay>
       ) : (
         <ReactFlow
           nodes={nodes}
@@ -68,6 +89,6 @@ export function FlowCanvas({
           <MiniMap />
         </ReactFlow>
       )}
-    </div>
+    </CanvasWrapper>
   );
 }

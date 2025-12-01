@@ -1,11 +1,19 @@
 import { useParams } from 'react-router-dom';
+import styled from 'styled-components';
 
 import { ExecutionDetails, ExecutionHeader, LoadingState } from '../components/execution';
+import { Container } from '../design-system';
 import { useCancelExecution, useExecution } from '../lib/queries';
+
+const PageWrapper = styled.div`
+  min-height: 100vh;
+  background-color: ${({ theme }) => theme.colors.background};
+  padding: ${({ theme }) => theme.spacing.xl} 0;
+`;
 
 export function ExecutionView() {
   const { id } = useParams<{ id: string }>();
-  const { data: execution, isLoading } = useExecution(id || '');
+  const { data: execution, isLoading } = useExecution(id ?? '');
   const cancelExecution = useCancelExecution();
 
   if (isLoading) {
@@ -29,8 +37,8 @@ export function ExecutionView() {
   const isRunning = execution.status === 'running' || execution.status === 'pending';
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageWrapper>
+      <Container>
         <ExecutionHeader
           workflowName={execution.workflowName}
           isRunning={isRunning}
@@ -38,7 +46,7 @@ export function ExecutionView() {
           isCancelling={cancelExecution.isPending}
         />
         <ExecutionDetails execution={execution} />
-      </div>
-    </div>
+      </Container>
+    </PageWrapper>
   );
 }

@@ -1,4 +1,7 @@
 import { useNavigate } from 'react-router-dom';
+import styled from 'styled-components';
+
+import { Button, Heading, Row, Text } from '../../design-system';
 
 interface ExecutionHeaderProps {
   workflowName: string;
@@ -6,6 +9,17 @@ interface ExecutionHeaderProps {
   onCancel: () => void;
   isCancelling: boolean;
 }
+
+const HeaderWrapper = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: ${({ theme }) => theme.spacing.xl};
+`;
+
+const Subtitle = styled(Text)`
+  margin-top: ${({ theme }) => theme.spacing.sm};
+`;
 
 export function ExecutionHeader({
   workflowName,
@@ -16,28 +30,21 @@ export function ExecutionHeader({
   const navigate = useNavigate();
 
   return (
-    <div className="mb-6 flex justify-between items-start">
+    <HeaderWrapper>
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">{workflowName}</h1>
-        <p className="mt-2 text-gray-600">Execution Details</p>
+        <Heading level={1}>{workflowName}</Heading>
+        <Subtitle color="secondary">Execution Details</Subtitle>
       </div>
-      <div className="flex gap-2">
+      <Row gap="sm">
         {isRunning && (
-          <button
-            onClick={onCancel}
-            disabled={isCancelling}
-            className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50"
-          >
+          <Button variant="danger" onClick={onCancel} disabled={isCancelling}>
             Cancel
-          </button>
+          </Button>
         )}
-        <button
-          onClick={() => navigate('/')}
-          className="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50"
-        >
+        <Button variant="secondary" onClick={() => navigate('/')}>
           Back to Dashboard
-        </button>
-      </div>
-    </div>
+        </Button>
+      </Row>
+    </HeaderWrapper>
   );
 }

@@ -1,3 +1,7 @@
+import styled from 'styled-components';
+
+import { Row } from '../../design-system';
+
 import { ActionButtons } from './ActionButtons';
 import { WorkflowInputs } from './WorkflowInputs';
 
@@ -15,6 +19,12 @@ interface EditorHeaderProps {
   isRunning: boolean;
 }
 
+const Header = styled.header`
+  background-color: ${({ theme }) => theme.colors.surface};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border};
+  padding: ${({ theme }) => theme.spacing.lg} ${({ theme }) => theme.spacing.xl};
+`;
+
 export function EditorHeader({
   name,
   description,
@@ -29,8 +39,8 @@ export function EditorHeader({
   isRunning,
 }: EditorHeaderProps) {
   return (
-    <div className="bg-white border-b border-gray-200 px-6 py-4">
-      <div className="flex items-center justify-between">
+    <Header>
+      <Row justify="between" align="start">
         <WorkflowInputs
           name={name}
           description={description}
@@ -46,7 +56,7 @@ export function EditorHeader({
           isSaving={isSaving}
           isRunning={isRunning}
         />
-      </div>
-    </div>
+      </Row>
+    </Header>
   );
 }

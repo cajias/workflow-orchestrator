@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import styled from 'styled-components';
 
 import type { WorkflowDefinition } from '../../lib/types';
 
@@ -6,17 +7,46 @@ interface WorkflowCardProps {
   workflow: WorkflowDefinition;
 }
 
+const CardLink = styled(Link)`
+  display: block;
+  padding: ${({ theme }) => theme.spacing.lg};
+  background-color: ${({ theme }) => theme.colors.surface};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.radii.md};
+  text-decoration: none;
+  transition: all ${({ theme }) => theme.transitions.fast};
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.primary};
+    box-shadow: ${({ theme }) => theme.shadows.md};
+  }
+`;
+
+const Title = styled.h3`
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+  font-weight: ${({ theme }) => theme.fontWeights.semibold};
+  color: ${({ theme }) => theme.colors.textPrimary};
+  margin: 0;
+`;
+
+const Description = styled.p`
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  margin: ${({ theme }) => theme.spacing.xs} 0 0;
+`;
+
+const Metadata = styled.p`
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  color: ${({ theme }) => theme.colors.textMuted};
+  margin: ${({ theme }) => theme.spacing.sm} 0 0;
+`;
+
 export function WorkflowCard({ workflow }: WorkflowCardProps) {
   return (
-    <Link
-      to={`/workflows/${workflow.id}`}
-      className="block p-4 border border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-md transition-all"
-    >
-      <h3 className="font-semibold text-gray-900">{workflow.name}</h3>
-      {workflow.description && <p className="text-sm text-gray-600 mt-1">{workflow.description}</p>}
-      <p className="text-xs text-gray-500 mt-2">
-        Updated: {new Date(workflow.updatedAt).toLocaleDateString()}
-      </p>
-    </Link>
+    <CardLink to={`/workflows/${workflow.id}`}>
+      <Title>{workflow.name}</Title>
+      {workflow.description && <Description>{workflow.description}</Description>}
+      <Metadata>Updated: {new Date(workflow.updatedAt).toLocaleDateString()}</Metadata>
+    </CardLink>
   );
 }

@@ -1,45 +1,83 @@
+import styled, { css } from 'styled-components';
+
+import { Label, Stack } from '../../design-system';
+
 interface NodeToolbarProps {
   onAddNode: (type: string) => void;
 }
 
-const NODE_TYPES = [
-  {
-    type: 'agent',
-    label: '+ Agent Task',
-    className: 'bg-blue-100 text-blue-800 hover:bg-blue-200',
-  },
-  {
-    type: 'sequence',
-    label: '+ Sequence',
-    className: 'bg-green-100 text-green-800 hover:bg-green-200',
-  },
-  {
-    type: 'parallel',
-    label: '+ Parallel',
-    className: 'bg-purple-100 text-purple-800 hover:bg-purple-200',
-  },
-  {
-    type: 'conditional',
-    label: '+ Conditional',
-    className: 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200',
-  },
+type NodeType = 'agent' | 'sequence' | 'parallel' | 'conditional';
+
+const NODE_TYPES: { type: NodeType; label: string }[] = [
+  { type: 'agent', label: '+ Agent Task' },
+  { type: 'sequence', label: '+ Sequence' },
+  { type: 'parallel', label: '+ Parallel' },
+  { type: 'conditional', label: '+ Conditional' },
 ];
+
+const Sidebar = styled.aside`
+  width: 240px;
+  background-color: ${({ theme }) => theme.colors.surface};
+  border-right: 1px solid ${({ theme }) => theme.colors.border};
+  padding: ${({ theme }) => theme.spacing.lg};
+`;
+
+const nodeColors = {
+  agent: css`
+    background-color: #3b82f633;
+    color: #60a5fa;
+    &:hover {
+      background-color: #3b82f655;
+    }
+  `,
+  sequence: css`
+    background-color: #10b98133;
+    color: #34d399;
+    &:hover {
+      background-color: #10b98155;
+    }
+  `,
+  parallel: css`
+    background-color: #8b5cf633;
+    color: #a78bfa;
+    &:hover {
+      background-color: #8b5cf655;
+    }
+  `,
+  conditional: css`
+    background-color: #f59e0b33;
+    color: #fbbf24;
+    &:hover {
+      background-color: #f59e0b55;
+    }
+  `,
+};
+
+const NodeButton = styled.button<{ $nodeType: NodeType }>`
+  width: 100%;
+  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
+  border-radius: ${({ theme }) => theme.radii.md};
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+  font-weight: ${({ theme }) => theme.fontWeights.medium};
+  text-align: left;
+  border: none;
+  cursor: pointer;
+  transition: all ${({ theme }) => theme.transitions.fast};
+
+  ${({ $nodeType }) => nodeColors[$nodeType]}
+`;
 
 export function NodeToolbar({ onAddNode }: NodeToolbarProps) {
   return (
-    <div className="w-64 bg-white border-r border-gray-200 p-4">
-      <h3 className="text-sm font-semibold text-gray-900 mb-3">Add Nodes</h3>
-      <div className="space-y-2">
-        {NODE_TYPES.map(({ type, label, className }) => (
-          <button
-            key={type}
-            onClick={() => onAddNode(type)}
-            className={`w-full px-3 py-2 rounded-md text-sm font-medium text-left ${className}`}
-          >
+    <Sidebar>
+      <Label>Add Nodes</Label>
+      <Stack gap="sm">
+        {NODE_TYPES.map(({ type, label }) => (
+          <NodeButton key={type} $nodeType={type} onClick={() => onAddNode(type)}>
             {label}
-          </button>
+          </NodeButton>
         ))}
-      </div>
-    </div>
+      </Stack>
+    </Sidebar>
   );
 }

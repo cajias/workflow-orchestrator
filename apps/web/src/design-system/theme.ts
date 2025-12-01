@@ -1,4 +1,5 @@
 export const theme = {
+  _brand: 'workflow-orchestrator-theme' as const,
   colors: {
     primary: '#6366F1',
     primaryHover: '#4F46E5',

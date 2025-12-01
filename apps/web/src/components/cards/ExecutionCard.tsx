@@ -1,31 +1,66 @@
 import { Link } from 'react-router-dom';
+import styled from 'styled-components';
 
+import { Badge } from '../../design-system';
 import type { WorkflowExecution } from '../../lib/types';
-import { getStatusColor } from '../../lib/utils';
 
 interface ExecutionCardProps {
   execution: WorkflowExecution;
 }
 
+const CardLink = styled(Link)`
+  display: block;
+  padding: ${({ theme }) => theme.spacing.lg};
+  background-color: ${({ theme }) => theme.colors.surface};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.radii.md};
+  text-decoration: none;
+  transition: all ${({ theme }) => theme.transitions.fast};
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.primary};
+    box-shadow: ${({ theme }) => theme.shadows.md};
+  }
+`;
+
+const CardHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+`;
+
+const Title = styled.h3`
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+  font-weight: ${({ theme }) => theme.fontWeights.semibold};
+  color: ${({ theme }) => theme.colors.textPrimary};
+  margin: 0;
+`;
+
+const Metadata = styled.p`
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  color: ${({ theme }) => theme.colors.textMuted};
+  margin: ${({ theme }) => theme.spacing.xs} 0 0;
+`;
+
+type BadgeStatus = 'completed' | 'running' | 'failed' | 'pending' | 'cancelled';
+
+function mapStatus(status: string): BadgeStatus {
+  if (['completed', 'running', 'failed', 'pending', 'cancelled'].includes(status)) {
+    return status as BadgeStatus;
+  }
+  return 'pending';
+}
+
 export function ExecutionCard({ execution }: ExecutionCardProps) {
   return (
-    <Link
-      to={`/executions/${execution.id}`}
-      className="block p-4 border border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-md transition-all"
-    >
-      <div className="flex justify-between items-start">
+    <CardLink to={`/executions/${execution.id}`}>
+      <CardHeader>
         <div>
-          <h3 className="font-semibold text-gray-900">{execution.workflowName}</h3>
-          <p className="text-xs text-gray-500 mt-1">
-            Started: {new Date(execution.startedAt).toLocaleString()}
-          </p>
+          <Title>{execution.workflowName}</Title>
+          <Metadata>Started: {new Date(execution.startedAt).toLocaleString()}</Metadata>
         </div>
-        <span
-          className={`px-2 py-1 text-xs font-medium rounded ${getStatusColor(execution.status)}`}
-        >
-          {execution.status}
-        </span>
-      </div>
-    </Link>
+        <Badge status={mapStatus(execution.status)}>{execution.status}</Badge>
+      </CardHeader>
+    </CardLink>
   );
 }
