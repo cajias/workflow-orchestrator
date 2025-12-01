@@ -14,6 +14,11 @@ export default [
   {
     ignores: ['node_modules/**', '.nx/**', 'dist/**', 'tmp/**'],
   },
+  {
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+    },
+  },
   js.configs.recommended,
   // CommonJS config files
   {

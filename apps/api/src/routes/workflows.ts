@@ -172,7 +172,6 @@ function handleWorkflowById(
 /**
  * Handle workflow routes.
  */
-// eslint-disable-next-line sonarjs/cognitive-complexity -- Router pattern requires multiple path checks
 export async function handleWorkflowRoute(req: Request, path: string): Promise<Response | null> {
   const method = req.method;
 

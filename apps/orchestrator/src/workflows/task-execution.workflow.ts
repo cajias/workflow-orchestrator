@@ -88,7 +88,7 @@ function createCancelledResult(reason?: string): TaskExecutionResult {
   return { status: 'cancelled', error: reason };
 }
 
-// eslint-disable-next-line max-lines-per-function, complexity, sonarjs/cognitive-complexity
+// eslint-disable-next-line max-lines-per-function, complexity
 export async function taskExecutionWorkflow(
   input: TaskExecutionInput
 ): Promise<TaskExecutionResult> {
