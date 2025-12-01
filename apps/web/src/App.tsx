@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { ThemeProvider } from 'styled-components';
 
+import { theme, GlobalStyles } from './design-system';
 import { Dashboard } from './pages/Dashboard';
 import { ExecutionView } from './pages/ExecutionView';
 import { WorkflowEditor } from './pages/WorkflowEditor';
@@ -16,15 +18,18 @@ const queryClient = new QueryClient({
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/workflows/:id" element={<WorkflowEditor />} />
-          <Route path="/executions/:id" element={<ExecutionView />} />
-        </Routes>
-      </BrowserRouter>
-    </QueryClientProvider>
+    <ThemeProvider theme={theme}>
+      <GlobalStyles />
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/workflows/:id" element={<WorkflowEditor />} />
+            <Route path="/executions/:id" element={<ExecutionView />} />
+          </Routes>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 

@@ -53,8 +53,8 @@ export function ExecutionDetails({ execution }: ExecutionDetailsProps) {
           </div>
         )}
 
-        {hasInput && <JsonPreview label="Input" data={execution.input} />}
-        {hasOutput && <JsonPreview label="Output" data={execution.output} />}
+        {hasInput && execution.input && <JsonPreview label="Input" data={execution.input} />}
+        {hasOutput && execution.output && <JsonPreview label="Output" data={execution.output} />}
 
         {isRunning && (
           <div className="bg-blue-50 border border-blue-200 rounded-md p-4 flex items-center gap-2">
