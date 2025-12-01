@@ -140,8 +140,10 @@ export async function agentSessionWorkflow(input: AgentSessionInput): Promise<Ag
       timeoutMs,
     });
 
+    // Map activity status to workflow result status
+    const resultStatus = result.status === 'interrupted' ? 'cancelled' : result.status;
     updateStateOnComplete(state, result.status, result.error);
-    return { status: result.status, sessionId, error: result.error };
+    return { status: resultStatus, sessionId, error: result.error };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     updateStateOnComplete(state, 'failed', errorMessage);
