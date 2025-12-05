@@ -51,6 +51,87 @@ function shouldFail(prompt: string): boolean {
 }
 
 /**
+ * Create an interrupted result and complete the session.
+ */
+function createInterruptedResult(sessionId: string, output: unknown[]): ExecuteResult {
+  const result: ExecuteResult = { status: 'interrupted', output };
+  sessionManager.complete(sessionId, result);
+  return result;
+}
+
+/**
+ * Broadcast output messages with delays.
+ */
+async function broadcastMessages(
+  session: AgentSession,
+  signal?: AbortSignal
+): Promise<ExecuteResult | null> {
+  for (const message of mockConfig.outputMessages) {
+    if (signal?.aborted) {
+      return createInterruptedResult(session.sessionId, session.output);
+    }
+
+    const output = {
+      type: 'assistant' as const,
+      message: { role: 'assistant' as const, content: message },
+    };
+    sessionManager.addOutput(session.sessionId, output);
+    sessionManager.broadcast(session.sessionId, { type: 'message', data: output });
+
+    if (session.workflowId) {
+      void sendAgentOutput(session.workflowId, session.sessionId, JSON.stringify(output));
+    }
+
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return null;
+}
+
+/**
+ * Complete session with failure.
+ */
+function completeWithFailure(session: AgentSession): ExecuteResult {
+  const result: ExecuteResult = {
+    status: 'failed',
+    output: session.output,
+    error: mockConfig.errorMessage,
+  };
+  sessionManager.complete(session.sessionId, result);
+
+  if (session.workflowId) {
+    void sendAgentComplete(session.workflowId, {
+      sessionId: session.sessionId,
+      status: 'failed',
+      output: session.output,
+      error: mockConfig.errorMessage,
+    });
+  }
+
+  return result;
+}
+
+/**
+ * Complete session with success.
+ */
+function completeWithSuccess(session: AgentSession): ExecuteResult {
+  const resultMessage = { type: 'result' as const, subtype: 'success' as const };
+  sessionManager.addOutput(session.sessionId, resultMessage);
+
+  const result: ExecuteResult = { status: 'completed', output: session.output };
+  sessionManager.complete(session.sessionId, result);
+
+  if (session.workflowId) {
+    void sendAgentComplete(session.workflowId, {
+      sessionId: session.sessionId,
+      status: 'completed',
+      output: session.output,
+    });
+  }
+
+  return result;
+}
+
+/**
  * Mock Agent - for testing without real Claude.
  */
 export class MockAgent implements Agent {
@@ -108,73 +189,16 @@ export class MockAgent implements Agent {
 
     // Check if aborted after delay
     if (signal?.aborted) {
-      const result: ExecuteResult = { status: 'interrupted', output: session.output };
-      sessionManager.complete(session.sessionId, result);
-      return result;
+      return createInterruptedResult(session.sessionId, session.output);
     }
 
     // Broadcast simulated output messages
-    for (const message of mockConfig.outputMessages) {
-      // Check if aborted before each message
-      if (signal?.aborted) {
-        const result: ExecuteResult = { status: 'interrupted', output: session.output };
-        sessionManager.complete(session.sessionId, result);
-        return result;
-      }
-
-      const output = {
-        type: 'assistant' as const,
-        message: { role: 'assistant' as const, content: message },
-      };
-      sessionManager.addOutput(session.sessionId, output);
-      sessionManager.broadcast(session.sessionId, { type: 'message', data: output });
-
-      if (session.workflowId) {
-        void sendAgentOutput(session.workflowId, session.sessionId, JSON.stringify(output));
-      }
-
-      // Small delay between messages
-      await new Promise((r) => setTimeout(r, 50));
+    const interruptedResult = await broadcastMessages(session, signal);
+    if (interruptedResult) {
+      return interruptedResult;
     }
 
-    // Determine outcome
-    const fail = shouldFail(prompt);
-
-    if (fail) {
-      const result: ExecuteResult = {
-        status: 'failed',
-        output: session.output,
-        error: mockConfig.errorMessage,
-      };
-      sessionManager.complete(session.sessionId, result);
-
-      if (session.workflowId) {
-        void sendAgentComplete(session.workflowId, {
-          sessionId: session.sessionId,
-          status: 'failed',
-          output: session.output,
-          error: mockConfig.errorMessage,
-        });
-      }
-
-      return result;
-    }
-
-    // Success
-    const resultMessage = { type: 'result' as const, subtype: 'success' as const };
-    sessionManager.addOutput(session.sessionId, resultMessage);
-
-    const result: ExecuteResult = { status: 'completed', output: session.output };
-    sessionManager.complete(session.sessionId, result);
-
-    if (session.workflowId) {
-      void sendAgentComplete(session.workflowId, {
-        sessionId: session.sessionId,
-        status: 'completed',
-        output: session.output,
-      });
-    }
-
-    return result;
+    // Determine outcome and complete
+    return shouldFail(prompt) ? completeWithFailure(session) : completeWithSuccess(session);
   }
 }

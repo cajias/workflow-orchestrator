@@ -147,65 +147,72 @@ export function handleGetSession(sessionId: string): Response {
 }
 
 /**
- * POST /execute
+ * Parse and validate execute request body.
  */
-export async function handleExecute(req: Request): Promise<Response> {
+async function parseExecuteRequest(
+  req: Request
+): Promise<{ body: ExecuteRequest } | { error: Response }> {
   let body: ExecuteRequest;
   try {
     body = (await req.json()) as ExecuteRequest;
   } catch {
-    return Response.json({ error: 'Invalid JSON body' }, { status: 400 });
+    return { error: Response.json({ error: 'Invalid JSON body' }, { status: 400 }) };
   }
 
   if (!body.prompt) {
-    return Response.json({ error: 'prompt is required' }, { status: 400 });
+    return { error: Response.json({ error: 'prompt is required' }, { status: 400 }) };
   }
 
-  const sessionId = body.sessionId ?? globalThis.crypto.randomUUID();
-  const timeoutMs = body.timeoutMs ?? 300000; // 5 minutes default
+  return { body };
+}
 
-  // Check if session already exists
-  if (sessionManager.get(sessionId)) {
-    return Response.json({ error: `Session ${sessionId} already exists` }, { status: 409 });
-  }
-
-  // Create session
-  const session = sessionManager.create(sessionId, body.workflowId);
-
-  // Set up abort controller for timeout
+/**
+ * Execute a session with timeout handling.
+ */
+async function executeWithTimeout(
+  sessionId: string,
+  body: ExecuteRequest
+): Promise<ExecuteResponse> {
+  const timeoutMs = body.timeoutMs ?? 300000;
   const controller = new AbortController();
-  const { signal } = controller;
-
   const timeoutId = setTimeout(() => {
     controller.abort();
     sessionManager.interrupt(sessionId);
   }, timeoutMs);
 
   try {
-    // Run session with abort signal
+    const session = sessionManager.create(sessionId, body.workflowId);
     const config = { ...defaultConfig, ...body.config };
-    const result = await runAgentSession(session, body.prompt, config, signal);
-
-    const response: ExecuteResponse = {
-      sessionId,
-      status: result.status,
-      error: result.error,
-    };
-
-    return Response.json(response);
-  } catch (error) {
-    // Handle any unexpected errors
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    return Response.json(
-      {
-        sessionId,
-        status: 'failed' as const,
-        error: errorMessage,
-      },
-      { status: 500 }
-    );
+    const result = await runAgentSession(session, body.prompt, config, controller.signal);
+    return { sessionId, status: result.status, error: result.error };
   } finally {
     clearTimeout(timeoutId);
+  }
+}
+
+/**
+ * POST /execute
+ */
+export async function handleExecute(req: Request): Promise<Response> {
+  const parsed = await parseExecuteRequest(req);
+  if ('error' in parsed) return parsed.error;
+
+  const { body } = parsed;
+  const sessionId = body.sessionId ?? globalThis.crypto.randomUUID();
+
+  if (sessionManager.get(sessionId)) {
+    return Response.json({ error: `Session ${sessionId} already exists` }, { status: 409 });
+  }
+
+  try {
+    const response = await executeWithTimeout(sessionId, body);
+    return Response.json(response);
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    return Response.json(
+      { sessionId, status: 'failed' as const, error: errorMessage },
+      { status: 500 }
+    );
   }
 }
 
