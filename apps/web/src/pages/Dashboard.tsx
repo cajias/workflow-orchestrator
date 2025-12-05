@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled, { type DefaultTheme } from 'styled-components';
 
 import { ExecutionList, WorkflowList } from '../components/lists';
 import { Container, Heading, Text, TwoColumnGrid } from '../design-system';
@@ -6,16 +6,16 @@ import { useExecutions, useWorkflows } from '../lib/queries';
 
 const PageWrapper = styled.div`
   min-height: 100vh;
-  background-color: ${({ theme }) => theme.colors.background};
-  padding: ${({ theme }) => theme.spacing.xl} 0;
+  background-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.background};
+  padding: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.xl} 0;
 `;
 
 const Header = styled.header`
-  margin-bottom: ${({ theme }) => theme.spacing.xl};
+  margin-bottom: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.xl};
 `;
 
 const Subtitle = styled(Text)`
-  margin-top: ${({ theme }) => theme.spacing.sm};
+  margin-top: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.sm};
 `;
 
 export function Dashboard() {

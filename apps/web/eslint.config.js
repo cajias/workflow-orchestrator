@@ -30,6 +30,14 @@ export default [
         fetch: 'readonly',
         RequestInit: 'readonly',
         confirm: 'readonly',
+        React: 'readonly',
+        HTMLDivElement: 'readonly',
+        HTMLInputElement: 'readonly',
+        HTMLSelectElement: 'readonly',
+        HTMLTextAreaElement: 'readonly',
+        MouseEvent: 'readonly',
+        KeyboardEvent: 'readonly',
+        Node: 'readonly',
       },
     },
     plugins: {
@@ -44,6 +52,9 @@ export default [
       ...reactHooksPlugin.configs.recommended.rules,
       'react/react-in-jsx-scope': 'off',
       'react/prop-types': 'off',
+      // Disable no-undef for TypeScript files - TypeScript compiler handles this better
+      // See: https://typescript-eslint.io/linting/troubleshooting/#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
+      'no-undef': 'off',
     },
     settings: {
       react: {

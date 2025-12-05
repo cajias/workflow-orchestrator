@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import styled from 'styled-components';
+import React, { useState } from 'react';
+import styled, { type DefaultTheme } from 'styled-components';
 import { toast } from 'sonner';
 
 import { Button, Input, Stack, Text } from '../../design-system';
@@ -41,30 +41,31 @@ const TOOL_TYPES = [
 
 const Label = styled.label`
   display: block;
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  color: ${({ theme }) => theme.colors.textPrimary};
-  margin-bottom: ${({ theme }) => theme.spacing.xs};
+  font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.sm};
+  font-weight: ${({ theme }: { theme: DefaultTheme }) => theme.fontWeights.medium};
+  color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textPrimary};
+  margin-bottom: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.xs};
 `;
 
 const Select = styled.select`
   width: 100%;
-  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  color: ${({ theme }) => theme.colors.textPrimary};
-  background-color: ${({ theme }) => theme.colors.background};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.md};
+  padding: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.sm}
+    ${({ theme }: { theme: DefaultTheme }) => theme.spacing.md};
+  font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.sm};
+  color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textPrimary};
+  background-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.background};
+  border: 1px solid ${({ theme }: { theme: DefaultTheme }) => theme.colors.border};
+  border-radius: ${({ theme }: { theme: DefaultTheme }) => theme.radii.md};
   outline: none;
-  transition: all ${({ theme }) => theme.transitions.fast};
+  transition: all ${({ theme }: { theme: DefaultTheme }) => theme.transitions.fast};
 
   &:focus {
-    border-color: ${({ theme }) => theme.colors.primary};
-    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.primary}20;
+    border-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.primary};
+    box-shadow: 0 0 0 3px ${({ theme }: { theme: DefaultTheme }) => theme.colors.primary}20;
   }
 
   &:disabled {
-    background-color: ${({ theme }) => theme.colors.surface};
+    background-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.surface};
     opacity: 0.6;
     cursor: not-allowed;
   }
@@ -73,20 +74,21 @@ const Select = styled.select`
 const TextArea = styled.textarea`
   width: 100%;
   min-height: 80px;
-  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-family: ${({ theme }) => theme.fonts.body};
-  color: ${({ theme }) => theme.colors.textPrimary};
-  background-color: ${({ theme }) => theme.colors.background};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.md};
+  padding: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.sm}
+    ${({ theme }: { theme: DefaultTheme }) => theme.spacing.md};
+  font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.sm};
+  font-family: ${({ theme }: { theme: DefaultTheme }) => theme.fonts.body};
+  color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textPrimary};
+  background-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.background};
+  border: 1px solid ${({ theme }: { theme: DefaultTheme }) => theme.colors.border};
+  border-radius: ${({ theme }: { theme: DefaultTheme }) => theme.radii.md};
   outline: none;
   resize: vertical;
-  transition: all ${({ theme }) => theme.transitions.fast};
+  transition: all ${({ theme }: { theme: DefaultTheme }) => theme.transitions.fast};
 
   &:focus {
-    border-color: ${({ theme }) => theme.colors.primary};
-    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.primary}20;
+    border-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.primary};
+    box-shadow: 0 0 0 3px ${({ theme }: { theme: DefaultTheme }) => theme.colors.primary}20;
   }
 `;
 
@@ -94,14 +96,6 @@ export function ToolModal({ isOpen, onClose, onSave, initialData }: ToolModalPro
   const [name, setName] = useState(initialData?.name || '');
   const [toolType, setToolType] = useState(initialData?.toolType || 'Read');
   const [description, setDescription] = useState(initialData?.description || '');
-
-  useEffect(() => {
-    if (initialData) {
-      setName(initialData.name);
-      setToolType(initialData.toolType);
-      setDescription(initialData.description || '');
-    }
-  }, [initialData]);
 
   const handleSave = () => {
     if (!name || !toolType) {
@@ -131,7 +125,11 @@ export function ToolModal({ isOpen, onClose, onSave, initialData }: ToolModalPro
           <Stack gap="md">
             <div>
               <Label htmlFor="toolType">Tool Type *</Label>
-              <Select id="toolType" value={toolType} onChange={(e) => setToolType(e.target.value)}>
+              <Select
+                id="toolType"
+                value={toolType}
+                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setToolType(e.target.value)}
+              >
                 {TOOL_TYPES.map((tool) => (
                   <option key={tool.value} value={tool.value}>
                     {tool.label}
@@ -149,7 +147,7 @@ export function ToolModal({ isOpen, onClose, onSave, initialData }: ToolModalPro
                 id="name"
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
                 placeholder="e.g., read-config, search-logs"
               />
               <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
@@ -162,7 +160,9 @@ export function ToolModal({ isOpen, onClose, onSave, initialData }: ToolModalPro
               <TextArea
                 id="description"
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                  setDescription(e.target.value)
+                }
                 placeholder="Additional context about how this tool will be used..."
               />
             </div>

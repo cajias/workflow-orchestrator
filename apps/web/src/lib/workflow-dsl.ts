@@ -4,9 +4,13 @@ import type { NodeData } from '../components/editor';
 
 import type { WorkflowDSL, ToolDefinition } from './types';
 
+interface EdgeData {
+  requiresPermission?: boolean;
+}
+
 export function nodesToDsl(
   nodes: Node<NodeData>[],
-  edges: Edge[],
+  edges: Edge<EdgeData>[],
   name: string,
   description: string
 ): WorkflowDSL {

@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled, { type DefaultTheme } from 'styled-components';
 
 import { Card, CardHeader, CardTitle, Label, Row, Spinner, Stack, Text } from '../../design-system';
 import { formatDateTime } from '../../lib/date';
@@ -12,55 +12,55 @@ interface ExecutionDetailsProps {
 }
 
 const CardBody = styled.div`
-  padding: ${({ theme }) => theme.spacing.lg};
+  padding: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.lg};
 `;
 
 const InfoGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: ${({ theme }) => theme.spacing.lg};
+  gap: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.lg};
 `;
 
 const ErrorPanel = styled.div`
-  background-color: ${({ theme }) => theme.colors.errorLight}22;
-  border: 1px solid ${({ theme }) => theme.colors.error};
-  border-radius: ${({ theme }) => theme.radii.md};
-  padding: ${({ theme }) => theme.spacing.lg};
+  background-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.errorLight}22;
+  border: 1px solid ${({ theme }: { theme: DefaultTheme }) => theme.colors.error};
+  border-radius: ${({ theme }: { theme: DefaultTheme }) => theme.radii.md};
+  padding: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.lg};
 `;
 
 const ErrorTitle = styled(Label)`
-  color: ${({ theme }) => theme.colors.error};
-  margin-bottom: ${({ theme }) => theme.spacing.sm};
+  color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.error};
+  margin-bottom: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.sm};
 `;
 
 const ErrorMessage = styled.pre`
-  font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  color: ${({ theme }) => theme.colors.error};
+  font-family: ${({ theme }: { theme: DefaultTheme }) => theme.fonts.mono};
+  font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.sm};
+  color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.error};
   white-space: pre-wrap;
   margin: 0;
 `;
 
 const JsonBlock = styled.pre`
-  background-color: ${({ theme }) => theme.colors.surfaceHover};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.md};
-  padding: ${({ theme }) => theme.spacing.lg};
-  font-family: ${({ theme }) => theme.fonts.mono};
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ theme }) => theme.colors.textPrimary};
+  background-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.surfaceHover};
+  border: 1px solid ${({ theme }: { theme: DefaultTheme }) => theme.colors.border};
+  border-radius: ${({ theme }: { theme: DefaultTheme }) => theme.radii.md};
+  padding: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.lg};
+  font-family: ${({ theme }: { theme: DefaultTheme }) => theme.fonts.mono};
+  font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.xs};
+  color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textPrimary};
   overflow: auto;
   margin: 0;
 `;
 
 const RunningPanel = styled.div`
-  background-color: ${({ theme }) => theme.colors.primary}22;
-  border: 1px solid ${({ theme }) => theme.colors.primary};
-  border-radius: ${({ theme }) => theme.radii.md};
-  padding: ${({ theme }) => theme.spacing.lg};
+  background-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.primary}22;
+  border: 1px solid ${({ theme }: { theme: DefaultTheme }) => theme.colors.primary};
+  border-radius: ${({ theme }: { theme: DefaultTheme }) => theme.radii.md};
+  padding: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.lg};
   display: flex;
   align-items: center;
-  gap: ${({ theme }) => theme.spacing.sm};
+  gap: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.sm};
 `;
 
 function JsonPreview({ label, data }: { label: string; data: Record<string, unknown> }) {

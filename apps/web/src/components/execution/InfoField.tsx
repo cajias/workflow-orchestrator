@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled, { type DefaultTheme } from 'styled-components';
 
 import { Label, Text } from '../../design-system';
 
@@ -9,9 +9,11 @@ interface InfoFieldProps {
 }
 
 const Value = styled(Text)<{ $mono?: boolean }>`
-  margin-top: ${({ theme }) => theme.spacing.xs};
-  font-family: ${({ theme, $mono }) => ($mono ? theme.fonts.mono : theme.fonts.body)};
-  font-size: ${({ $mono, theme }) => ($mono ? theme.fontSizes.xs : theme.fontSizes.sm)};
+  margin-top: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.xs};
+  font-family: ${({ theme, $mono }: { theme: DefaultTheme; $mono?: boolean }) =>
+    $mono ? theme.fonts.mono : theme.fonts.body};
+  font-size: ${({ $mono, theme }: { theme: DefaultTheme; $mono?: boolean }) =>
+    $mono ? theme.fontSizes.xs : theme.fontSizes.sm};
 `;
 
 export function InfoField({ label, value, mono = false }: InfoFieldProps) {

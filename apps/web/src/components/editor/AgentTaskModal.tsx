@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import styled from 'styled-components';
+import React, { useState, useEffect } from 'react';
+import styled, { type DefaultTheme } from 'styled-components';
 import { toast } from 'sonner';
 
 import { Button, Input, Stack, Text } from '../../design-system';
@@ -38,30 +38,31 @@ const CLAUDE_MODELS = [
 
 const Label = styled.label`
   display: block;
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.fontWeights.medium};
-  color: ${({ theme }) => theme.colors.textPrimary};
-  margin-bottom: ${({ theme }) => theme.spacing.xs};
+  font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.sm};
+  font-weight: ${({ theme }: { theme: DefaultTheme }) => theme.fontWeights.medium};
+  color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textPrimary};
+  margin-bottom: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.xs};
 `;
 
 const Select = styled.select`
   width: 100%;
-  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  color: ${({ theme }) => theme.colors.textPrimary};
-  background-color: ${({ theme }) => theme.colors.background};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.md};
+  padding: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.sm}
+    ${({ theme }: { theme: DefaultTheme }) => theme.spacing.md};
+  font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.sm};
+  color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textPrimary};
+  background-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.background};
+  border: 1px solid ${({ theme }: { theme: DefaultTheme }) => theme.colors.border};
+  border-radius: ${({ theme }: { theme: DefaultTheme }) => theme.radii.md};
   outline: none;
-  transition: all ${({ theme }) => theme.transitions.fast};
+  transition: all ${({ theme }: { theme: DefaultTheme }) => theme.transitions.fast};
 
   &:focus {
-    border-color: ${({ theme }) => theme.colors.primary};
-    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.primary}20;
+    border-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.primary};
+    box-shadow: 0 0 0 3px ${({ theme }: { theme: DefaultTheme }) => theme.colors.primary}20;
   }
 
   &:disabled {
-    background-color: ${({ theme }) => theme.colors.surface};
+    background-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.surface};
     opacity: 0.6;
     cursor: not-allowed;
   }
@@ -70,20 +71,21 @@ const Select = styled.select`
 const TextArea = styled.textarea`
   width: 100%;
   min-height: 100px;
-  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-family: ${({ theme }) => theme.fonts.body};
-  color: ${({ theme }) => theme.colors.textPrimary};
-  background-color: ${({ theme }) => theme.colors.background};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  border-radius: ${({ theme }) => theme.radii.md};
+  padding: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.sm}
+    ${({ theme }: { theme: DefaultTheme }) => theme.spacing.md};
+  font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.sm};
+  font-family: ${({ theme }: { theme: DefaultTheme }) => theme.fonts.body};
+  color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textPrimary};
+  background-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.background};
+  border: 1px solid ${({ theme }: { theme: DefaultTheme }) => theme.colors.border};
+  border-radius: ${({ theme }: { theme: DefaultTheme }) => theme.radii.md};
   outline: none;
   resize: vertical;
-  transition: all ${({ theme }) => theme.transitions.fast};
+  transition: all ${({ theme }: { theme: DefaultTheme }) => theme.transitions.fast};
 
   &:focus {
-    border-color: ${({ theme }) => theme.colors.primary};
-    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.primary}20;
+    border-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.primary};
+    box-shadow: 0 0 0 3px ${({ theme }: { theme: DefaultTheme }) => theme.colors.primary}20;
   }
 `;
 
@@ -152,7 +154,7 @@ export function AgentTaskModal({ isOpen, onClose, onSave, initialData }: AgentTa
                 id="name"
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
                 placeholder="e.g., Fix authentication bug"
               />
             </div>
@@ -162,7 +164,7 @@ export function AgentTaskModal({ isOpen, onClose, onSave, initialData }: AgentTa
               <Select
                 id="agentType"
                 value={agentType}
-                onChange={(e) => setAgentType(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setAgentType(e.target.value)}
                 disabled={loading || agents.length === 0}
               >
                 {loading ? (
@@ -185,7 +187,11 @@ export function AgentTaskModal({ isOpen, onClose, onSave, initialData }: AgentTa
             {needsModelSelection && (
               <div>
                 <Label htmlFor="model">Model *</Label>
-                <Select id="model" value={model} onChange={(e) => setModel(e.target.value)}>
+                <Select
+                  id="model"
+                  value={model}
+                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setModel(e.target.value)}
+                >
                   {CLAUDE_MODELS.map((m) => (
                     <option key={m.value} value={m.value}>
                       {m.label}
@@ -203,7 +209,7 @@ export function AgentTaskModal({ isOpen, onClose, onSave, initialData }: AgentTa
               <TextArea
                 id="prompt"
                 value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setPrompt(e.target.value)}
                 placeholder="Describe what you want the agent to do..."
               />
               <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
@@ -217,7 +223,7 @@ export function AgentTaskModal({ isOpen, onClose, onSave, initialData }: AgentTa
                 id="timeout"
                 type="text"
                 value={timeout}
-                onChange={(e) => setTimeout(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTimeout(e.target.value)}
                 placeholder="e.g., 30m, 1h"
               />
               <Text variant="small" color="muted" style={{ marginTop: '4px' }}>

@@ -1,4 +1,5 @@
-import styled from 'styled-components';
+import React from 'react';
+import styled, { type DefaultTheme } from 'styled-components';
 
 interface WorkflowInputsProps {
   name: string;
@@ -13,30 +14,30 @@ const InputWrapper = styled.div`
 `;
 
 const TitleInput = styled.input`
-  font-size: ${({ theme }) => theme.fontSizes.xl};
-  font-weight: ${({ theme }) => theme.fontWeights.bold};
-  color: ${({ theme }) => theme.colors.textPrimary};
+  font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.xl};
+  font-weight: ${({ theme }: { theme: DefaultTheme }) => theme.fontWeights.bold};
+  color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textPrimary};
   background: transparent;
   border: none;
   outline: none;
   width: 100%;
 
   &::placeholder {
-    color: ${({ theme }) => theme.colors.textMuted};
+    color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textMuted};
   }
 `;
 
 const DescriptionInput = styled.input`
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  color: ${({ theme }) => theme.colors.textSecondary};
+  font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.sm};
+  color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textSecondary};
   background: transparent;
   border: none;
   outline: none;
   width: 100%;
-  margin-top: ${({ theme }) => theme.spacing.xs};
+  margin-top: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.xs};
 
   &::placeholder {
-    color: ${({ theme }) => theme.colors.textMuted};
+    color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textMuted};
   }
 `;
 
@@ -52,13 +53,13 @@ export function WorkflowInputs({
         type="text"
         placeholder="Workflow Name"
         value={name}
-        onChange={(e) => onNameChange(e.target.value)}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => onNameChange(e.target.value)}
       />
       <DescriptionInput
         type="text"
         placeholder="Description (optional)"
         value={description}
-        onChange={(e) => onDescriptionChange(e.target.value)}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => onDescriptionChange(e.target.value)}
       />
     </InputWrapper>
   );

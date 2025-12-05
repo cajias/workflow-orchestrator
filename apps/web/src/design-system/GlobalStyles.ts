@@ -1,6 +1,6 @@
-import { createGlobalStyle } from 'styled-components';
+import { createGlobalStyle, type DefaultTheme } from 'styled-components';
 
-export const GlobalStyles = createGlobalStyle`
+export const GlobalStyles = createGlobalStyle<{ theme: DefaultTheme }>`
   *,
   *::before,
   *::after {
@@ -16,26 +16,26 @@ export const GlobalStyles = createGlobalStyle`
   }
 
   body {
-    font-family: ${({ theme }) => theme.fonts.body};
-    font-size: ${({ theme }) => theme.fontSizes.sm};
-    color: ${({ theme }) => theme.colors.textPrimary};
-    background-color: ${({ theme }) => theme.colors.background};
+    font-family: ${({ theme }: { theme: DefaultTheme }) => theme.fonts.body};
+    font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.sm};
+    color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textPrimary};
+    background-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.background};
     line-height: 1.5;
   }
 
   a {
-    color: ${({ theme }) => theme.colors.primary};
+    color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.primary};
     text-decoration: none;
-    transition: color ${({ theme }) => theme.transitions.fast};
+    transition: color ${({ theme }: { theme: DefaultTheme }) => theme.transitions.fast};
 
     &:hover {
-      color: ${({ theme }) => theme.colors.primaryLight};
+      color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.primaryLight};
     }
   }
 
   code,
   pre {
-    font-family: ${({ theme }) => theme.fonts.mono};
+    font-family: ${({ theme }: { theme: DefaultTheme }) => theme.fonts.mono};
   }
 
   button {
@@ -49,27 +49,32 @@ export const GlobalStyles = createGlobalStyle`
     font-family: inherit;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    color: ${({ theme }) => theme.colors.textPrimary};
-    font-weight: ${({ theme }) => theme.fontWeights.semibold};
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textPrimary};
+    font-weight: ${({ theme }: { theme: DefaultTheme }) => theme.fontWeights.semibold};
     line-height: 1.2;
   }
 
   h1 {
-    font-size: ${({ theme }) => theme.fontSizes['2xl']};
+    font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes['2xl']};
   }
 
   h2 {
-    font-size: ${({ theme }) => theme.fontSizes.xl};
+    font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.xl};
   }
 
   h3 {
-    font-size: ${({ theme }) => theme.fontSizes.lg};
+    font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.lg};
   }
 
   ::selection {
-    background-color: ${({ theme }) => theme.colors.primary};
-    color: ${({ theme }) => theme.colors.textPrimary};
+    background-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.primary};
+    color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textPrimary};
   }
 
   ::-webkit-scrollbar {
@@ -78,15 +83,15 @@ export const GlobalStyles = createGlobalStyle`
   }
 
   ::-webkit-scrollbar-track {
-    background: ${({ theme }) => theme.colors.surface};
+    background: ${({ theme }: { theme: DefaultTheme }) => theme.colors.surface};
   }
 
   ::-webkit-scrollbar-thumb {
-    background: ${({ theme }) => theme.colors.border};
-    border-radius: ${({ theme }) => theme.radii.full};
+    background: ${({ theme }: { theme: DefaultTheme }) => theme.colors.border};
+    border-radius: ${({ theme }: { theme: DefaultTheme }) => theme.radii.full};
 
     &:hover {
-      background: ${({ theme }) => theme.colors.borderLight};
+      background: ${({ theme }: { theme: DefaultTheme }) => theme.colors.borderLight};
     }
   }
 `;

@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import styled from 'styled-components';
+import styled, { type DefaultTheme } from 'styled-components';
 
 import { Button, Heading, Row, Text } from '../../design-system';
 
@@ -14,11 +14,11 @@ const HeaderWrapper = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: ${({ theme }) => theme.spacing.xl};
+  margin-bottom: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.xl};
 `;
 
 const Subtitle = styled(Text)`
-  margin-top: ${({ theme }) => theme.spacing.sm};
+  margin-top: ${({ theme }: { theme: DefaultTheme }) => theme.spacing.sm};
 `;
 
 export function ExecutionHeader({
