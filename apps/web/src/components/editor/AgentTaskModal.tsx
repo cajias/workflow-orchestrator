@@ -89,23 +89,128 @@ const TextArea = styled.textarea`
   }
 `;
 
-export function AgentTaskModal({ isOpen, onClose, onSave, initialData }: AgentTaskModalProps) {
+function TaskNameField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <div>
+      <Label htmlFor="name">Task Name *</Label>
+      <Input
+        id="name"
+        type="text"
+        value={value}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
+        placeholder="e.g., Fix authentication bug"
+      />
+    </div>
+  );
+}
+
+function AgentTypeField({
+  value,
+  onChange,
+  agents,
+  loading,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  agents: AgentInfo[];
+  loading: boolean;
+}) {
+  return (
+    <div>
+      <Label htmlFor="agentType">Agent Type *</Label>
+      <Select
+        id="agentType"
+        value={value}
+        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
+        disabled={loading || agents.length === 0}
+      >
+        {loading ? (
+          <option>Loading agents...</option>
+        ) : agents.length === 0 ? (
+          <option>No agents available</option>
+        ) : (
+          agents.map((agent) => (
+            <option key={agent.name} value={agent.name}>
+              {agent.name} - {agent.description}
+            </option>
+          ))
+        )}
+      </Select>
+      <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+        Select which AI agent to use for this task
+      </Text>
+    </div>
+  );
+}
+
+function ModelField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <div>
+      <Label htmlFor="model">Model *</Label>
+      <Select
+        id="model"
+        value={value}
+        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
+      >
+        {CLAUDE_MODELS.map((m) => (
+          <option key={m.value} value={m.value}>
+            {m.label}
+          </option>
+        ))}
+      </Select>
+      <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+        Claude model to use for this task
+      </Text>
+    </div>
+  );
+}
+
+function PromptField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <div>
+      <Label htmlFor="prompt">Task Prompt *</Label>
+      <TextArea
+        id="prompt"
+        value={value}
+        onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value)}
+        placeholder="Describe what you want the agent to do..."
+      />
+      <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+        Be specific about what you want the agent to accomplish
+      </Text>
+    </div>
+  );
+}
+
+function TimeoutField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <div>
+      <Label htmlFor="timeout">Timeout (optional)</Label>
+      <Input
+        id="timeout"
+        type="text"
+        value={value}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
+        placeholder="e.g., 30m, 1h"
+      />
+      <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+        Maximum time allowed for the agent to complete this task
+      </Text>
+    </div>
+  );
+}
+
+function useAgentList(initialAgentType?: string) {
   const [agents, setAgents] = useState<AgentInfo[]>([]);
   const [loading, setLoading] = useState(true);
-  const [name, setName] = useState(initialData?.name || '');
-  const [prompt, setPrompt] = useState(initialData?.prompt || '');
-  const [agentType, setAgentType] = useState(initialData?.agentType || 'claude');
-  const [model, setModel] = useState(initialData?.model || 'claude-sonnet-4');
-  const [timeout, setTimeout] = useState(initialData?.timeout || '');
+  const [agentType, setAgentType] = useState(initialAgentType || 'claude');
 
-  // Fetch available agents on mount
   useEffect(() => {
     agentApi
       .list()
       .then((response) => {
         setAgents(response.agents);
-        // Set default agent type if not already set
-        if (!initialData?.agentType && response.agents.length > 0) {
+        if (!initialAgentType && response.agents.length > 0) {
           setAgentType(response.agents[0].name);
         }
       })
@@ -115,14 +220,66 @@ export function AgentTaskModal({ isOpen, onClose, onSave, initialData }: AgentTa
       .finally(() => {
         setLoading(false);
       });
-  }, [initialData?.agentType]);
+  }, [initialAgentType]);
 
-  const handleSave = () => {
+  return { agents, loading, agentType, setAgentType };
+}
+
+interface AgentTaskFormProps {
+  name: string;
+  setName: (value: string) => void;
+  agentType: string;
+  setAgentType: (value: string) => void;
+  agents: AgentInfo[];
+  loading: boolean;
+  model: string;
+  setModel: (value: string) => void;
+  prompt: string;
+  setPrompt: (value: string) => void;
+  timeout: string;
+  setTimeout: (value: string) => void;
+}
+
+function AgentTaskForm({
+  name,
+  setName,
+  agentType,
+  setAgentType,
+  agents,
+  loading,
+  model,
+  setModel,
+  prompt,
+  setPrompt,
+  timeout,
+  setTimeout,
+}: AgentTaskFormProps) {
+  const needsModelSelection = agentType === 'claude';
+  return (
+    <Stack gap="md">
+      <TaskNameField value={name} onChange={setName} />
+      <AgentTypeField value={agentType} onChange={setAgentType} agents={agents} loading={loading} />
+      {needsModelSelection && <ModelField value={model} onChange={setModel} />}
+      <PromptField value={prompt} onChange={setPrompt} />
+      <TimeoutField value={timeout} onChange={setTimeout} />
+    </Stack>
+  );
+}
+
+function useSaveHandler(
+  name: string,
+  prompt: string,
+  agentType: string,
+  model: string,
+  timeout: string,
+  onSave: (data: AgentTaskData) => void,
+  onClose: () => void
+) {
+  return () => {
     if (!name || !prompt) {
       toast.error('Name and prompt are required');
       return;
     }
-
     onSave({
       name,
       prompt,
@@ -132,9 +289,16 @@ export function AgentTaskModal({ isOpen, onClose, onSave, initialData }: AgentTa
     });
     onClose();
   };
+}
 
-  // Check if current agent needs model selection (only claude)
-  const needsModelSelection = agentType === 'claude';
+export function AgentTaskModal({ isOpen, onClose, onSave, initialData }: AgentTaskModalProps) {
+  const { agents, loading, agentType, setAgentType } = useAgentList(initialData?.agentType);
+  const [name, setName] = useState(initialData?.name || '');
+  const [prompt, setPrompt] = useState(initialData?.prompt || '');
+  const [model, setModel] = useState(initialData?.model || 'claude-sonnet-4');
+  const [timeout, setTimeout] = useState(initialData?.timeout || '');
+
+  const handleSave = useSaveHandler(name, prompt, agentType, model, timeout, onSave, onClose);
 
   if (!isOpen) return null;
 
@@ -145,94 +309,22 @@ export function AgentTaskModal({ isOpen, onClose, onSave, initialData }: AgentTa
           <ModalTitle>Configure Agent Task</ModalTitle>
           <ModalCloseButton onClick={onClose}>✕</ModalCloseButton>
         </ModalHeader>
-
         <ModalBody>
-          <Stack gap="md">
-            <div>
-              <Label htmlFor="name">Task Name *</Label>
-              <Input
-                id="name"
-                type="text"
-                value={name}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
-                placeholder="e.g., Fix authentication bug"
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="agentType">Agent Type *</Label>
-              <Select
-                id="agentType"
-                value={agentType}
-                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setAgentType(e.target.value)}
-                disabled={loading || agents.length === 0}
-              >
-                {loading ? (
-                  <option>Loading agents...</option>
-                ) : agents.length === 0 ? (
-                  <option>No agents available</option>
-                ) : (
-                  agents.map((agent) => (
-                    <option key={agent.name} value={agent.name}>
-                      {agent.name} - {agent.description}
-                    </option>
-                  ))
-                )}
-              </Select>
-              <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
-                Select which AI agent to use for this task
-              </Text>
-            </div>
-
-            {needsModelSelection && (
-              <div>
-                <Label htmlFor="model">Model *</Label>
-                <Select
-                  id="model"
-                  value={model}
-                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setModel(e.target.value)}
-                >
-                  {CLAUDE_MODELS.map((m) => (
-                    <option key={m.value} value={m.value}>
-                      {m.label}
-                    </option>
-                  ))}
-                </Select>
-                <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
-                  Claude model to use for this task
-                </Text>
-              </div>
-            )}
-
-            <div>
-              <Label htmlFor="prompt">Task Prompt *</Label>
-              <TextArea
-                id="prompt"
-                value={prompt}
-                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setPrompt(e.target.value)}
-                placeholder="Describe what you want the agent to do..."
-              />
-              <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
-                Be specific about what you want the agent to accomplish
-              </Text>
-            </div>
-
-            <div>
-              <Label htmlFor="timeout">Timeout (optional)</Label>
-              <Input
-                id="timeout"
-                type="text"
-                value={timeout}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTimeout(e.target.value)}
-                placeholder="e.g., 30m, 1h"
-              />
-              <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
-                Maximum time allowed for the agent to complete this task
-              </Text>
-            </div>
-          </Stack>
+          <AgentTaskForm
+            name={name}
+            setName={setName}
+            agentType={agentType}
+            setAgentType={setAgentType}
+            agents={agents}
+            loading={loading}
+            model={model}
+            setModel={setModel}
+            prompt={prompt}
+            setPrompt={setPrompt}
+            timeout={timeout}
+            setTimeout={setTimeout}
+          />
         </ModalBody>
-
         <ModalFooter>
           <Button variant="ghost" onClick={onClose}>
             Cancel

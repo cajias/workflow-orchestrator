@@ -46,7 +46,6 @@ export class ApiClient {
   constructor(private baseUrl: string = 'http://localhost:3002') {}
 
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
-    // eslint-disable-next-line no-undef -- Global fetch available in Node 18+/Bun
     const response = await fetch(`${this.baseUrl}${path}`, {
       method,
       headers: { 'Content-Type': 'application/json' },
@@ -130,7 +129,6 @@ export class MockAgentClient {
    * Configure mock agent behavior.
    */
   async configure(config: MockAgentConfig): Promise<void> {
-    // eslint-disable-next-line no-undef
     const response = await fetch(`${this.baseUrl}/mock/config`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -160,7 +158,6 @@ export class MockAgentClient {
    * Reset mock to default state.
    */
   async reset(): Promise<void> {
-    // eslint-disable-next-line no-undef
     const response = await fetch(`${this.baseUrl}/mock/reset`, {
       method: 'POST',
     });
@@ -175,7 +172,6 @@ export class MockAgentClient {
    */
   async healthCheck(): Promise<boolean> {
     try {
-      // eslint-disable-next-line no-undef
       const response = await fetch(`${this.baseUrl}/health`);
       return response.ok;
     } catch {

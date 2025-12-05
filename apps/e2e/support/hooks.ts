@@ -274,7 +274,6 @@ async function startAgentRuntime(paths: { root: string }): Promise<void> {
   await waitForHealthy(
     'Agent Runtime',
     async () => {
-      // eslint-disable-next-line no-undef
       const resp = await fetch(`http://localhost:${config.agentRuntime.port}/health`);
       return resp.ok;
     },

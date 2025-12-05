@@ -93,6 +93,90 @@ const TextArea = styled.textarea`
   }
 `;
 
+function ToolTypeField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <div>
+      <Label htmlFor="toolType">Tool Type *</Label>
+      <Select
+        id="toolType"
+        value={value}
+        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
+      >
+        {TOOL_TYPES.map((tool) => (
+          <option key={tool.value} value={tool.value}>
+            {tool.label}
+          </option>
+        ))}
+      </Select>
+      <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+        {TOOL_TYPES.find((t) => t.value === value)?.description}
+      </Text>
+    </div>
+  );
+}
+
+function ToolNameField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <div>
+      <Label htmlFor="name">Tool Name *</Label>
+      <Input
+        id="name"
+        type="text"
+        value={value}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
+        placeholder="e.g., read-config, search-logs"
+      />
+      <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+        A unique identifier for this tool instance
+      </Text>
+    </div>
+  );
+}
+
+function ServerNameField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div>
+      <Label htmlFor="serverName">MCP Server Name (optional)</Label>
+      <Input
+        id="serverName"
+        type="text"
+        value={value}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
+        placeholder="e.g., filesystem, github, notion"
+      />
+      <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+        The MCP server that provides this tool
+      </Text>
+    </div>
+  );
+}
+
+function DescriptionField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div>
+      <Label htmlFor="description">Description (optional)</Label>
+      <TextArea
+        id="description"
+        value={value}
+        onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value)}
+        placeholder="Additional context about how this tool will be used..."
+      />
+    </div>
+  );
+}
+
 export function ToolModal({ isOpen, onClose, onSave, initialData }: ToolModalProps) {
   const [name, setName] = useState(initialData?.name || '');
   const [toolType, setToolType] = useState(initialData?.toolType || 'Read');
@@ -126,63 +210,10 @@ export function ToolModal({ isOpen, onClose, onSave, initialData }: ToolModalPro
 
         <ModalBody>
           <Stack gap="md">
-            <div>
-              <Label htmlFor="toolType">Tool Type *</Label>
-              <Select
-                id="toolType"
-                value={toolType}
-                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setToolType(e.target.value)}
-              >
-                {TOOL_TYPES.map((tool) => (
-                  <option key={tool.value} value={tool.value}>
-                    {tool.label}
-                  </option>
-                ))}
-              </Select>
-              <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
-                {TOOL_TYPES.find((t) => t.value === toolType)?.description}
-              </Text>
-            </div>
-
-            <div>
-              <Label htmlFor="name">Tool Name *</Label>
-              <Input
-                id="name"
-                type="text"
-                value={name}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
-                placeholder="e.g., read-config, search-logs"
-              />
-              <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
-                A unique identifier for this tool instance
-              </Text>
-            </div>
-
-            <div>
-              <Label htmlFor="serverName">MCP Server Name (optional)</Label>
-              <Input
-                id="serverName"
-                type="text"
-                value={serverName}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setServerName(e.target.value)}
-                placeholder="e.g., filesystem, github, notion"
-              />
-              <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
-                The MCP server that provides this tool
-              </Text>
-            </div>
-
-            <div>
-              <Label htmlFor="description">Description (optional)</Label>
-              <TextArea
-                id="description"
-                value={description}
-                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                  setDescription(e.target.value)
-                }
-                placeholder="Additional context about how this tool will be used..."
-              />
-            </div>
+            <ToolTypeField value={toolType} onChange={setToolType} />
+            <ToolNameField value={name} onChange={setName} />
+            <ServerNameField value={serverName} onChange={setServerName} />
+            <DescriptionField value={description} onChange={setDescription} />
           </Stack>
         </ModalBody>
 

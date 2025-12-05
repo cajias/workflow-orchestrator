@@ -123,7 +123,7 @@ export async function handleWebhookRoute(req: Request, path: string): Promise<Re
  */
 async function computeSignature(payload: string, secret: string): Promise<string> {
   const encoder = new TextEncoder();
-  // eslint-disable-next-line no-undef -- Bun global
+
   const key = await crypto.subtle.importKey(
     'raw',
     encoder.encode(secret),
@@ -131,7 +131,7 @@ async function computeSignature(payload: string, secret: string): Promise<string
     false,
     ['sign']
   );
-  // eslint-disable-next-line no-undef -- Bun global
+
   const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(payload));
   return Buffer.from(signature).toString('base64');
 }
@@ -153,7 +153,6 @@ async function sendWebhookRequest(
     headers['X-Webhook-Signature'] = await computeSignature(body, webhook.secret);
   }
 
-  // eslint-disable-next-line no-undef -- Bun global
   await fetch(webhook.url, { method: 'POST', headers, body });
 }
 
