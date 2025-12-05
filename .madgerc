@@ -1,0 +1,16 @@
+{
+  "fileExtensions": ["ts", "tsx"],
+  "excludeRegExp": [
+    "node_modules",
+    "\\.test\\.",
+    "__tests__",
+    "\\.d\\.ts$",
+    "dist"
+  ],
+  "tsConfig": "./tsconfig.base.json",
+  "detectiveOptions": {
+    "ts": {
+      "skipTypeImports": true
+    }
+  }
+}

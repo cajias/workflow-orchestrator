@@ -6,6 +6,7 @@ import prettierPlugin from 'eslint-plugin-prettier';
 import importPlugin from 'eslint-plugin-import';
 import sonarjsPlugin from 'eslint-plugin-sonarjs';
 import noOnlyTestsPlugin from 'eslint-plugin-no-only-tests';
+import securityPlugin from 'eslint-plugin-security';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import jsxA11yPlugin from 'eslint-plugin-jsx-a11y';
@@ -67,11 +68,13 @@ export default [
       import: importPlugin,
       sonarjs: sonarjsPlugin,
       'no-only-tests': noOnlyTestsPlugin,
+      security: securityPlugin,
     },
     rules: {
       ...tsPlugin.configs['recommended'].rules,
       ...tsPlugin.configs['recommended-requiring-type-checking'].rules,
       ...sonarjsPlugin.configs.recommended.rules,
+      ...securityPlugin.configs.recommended.rules,
       'sonarjs/todo-tag': 'warn',
       'prettier/prettier': 'error',
       'no-console': 'warn',
