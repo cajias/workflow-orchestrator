@@ -20,6 +20,57 @@ const EditorContent = styled.div`
   overflow: hidden;
 `;
 
+function getAgentModalData(editingNode: ReturnType<typeof useWorkflowEditor>['editingNode']) {
+  if (!editingNode?.data) return undefined;
+  return {
+    name: editingNode.data.name || '',
+    prompt: editingNode.data.prompt || '',
+    agentType: editingNode.data.agentType || 'claude',
+    model: editingNode.data.model || 'claude-sonnet-4',
+    timeout: editingNode.data.timeout,
+  };
+}
+
+function getToolModalData(
+  editingToolNode: ReturnType<typeof useWorkflowEditor>['editingToolNode']
+) {
+  if (!editingToolNode?.data) return undefined;
+  return {
+    name: editingToolNode.data.name || '',
+    toolType: editingToolNode.data.toolType || 'Read',
+    description: editingToolNode.data.description,
+    serverName: editingToolNode.data.serverName,
+  };
+}
+
+type EditorType = ReturnType<typeof useWorkflowEditor>;
+
+function WorkflowModals({ editor }: { editor: EditorType }) {
+  return (
+    <>
+      <AgentTaskModal
+        isOpen={editor.isModalOpen}
+        onClose={editor.handleModalClose}
+        onSave={editor.handleModalSave}
+        initialData={getAgentModalData(editor.editingNode)}
+      />
+      <ToolModal
+        isOpen={editor.isToolModalOpen}
+        onClose={editor.handleToolModalClose}
+        onSave={editor.handleToolModalSave}
+        initialData={getToolModalData(editor.editingToolNode)}
+      />
+      <EdgePermissionModal
+        isOpen={editor.isEdgePermissionModalOpen}
+        onClose={editor.handleEdgePermissionClose}
+        onSave={editor.handleEdgePermissionSave}
+        agentName={editor.agentNodeName}
+        toolName={editor.toolNodeName}
+      />
+    </>
+  );
+}
+
 export function WorkflowEditor() {
   const { id } = useParams<{ id: string }>();
   const editor = useWorkflowEditor(id);
@@ -52,46 +103,7 @@ export function WorkflowEditor() {
           dsl={editor.getDsl()}
         />
       </EditorContent>
-
-      <AgentTaskModal
-        isOpen={editor.isModalOpen}
-        onClose={editor.handleModalClose}
-        onSave={editor.handleModalSave}
-        initialData={
-          editor.editingNode?.data
-            ? {
-                name: editor.editingNode.data.name || '',
-                prompt: editor.editingNode.data.prompt || '',
-                agentType: editor.editingNode.data.agentType || 'claude',
-                model: editor.editingNode.data.model || 'claude-sonnet-4',
-                timeout: editor.editingNode.data.timeout,
-              }
-            : undefined
-        }
-      />
-
-      <ToolModal
-        isOpen={editor.isToolModalOpen}
-        onClose={editor.handleToolModalClose}
-        onSave={editor.handleToolModalSave}
-        initialData={
-          editor.editingToolNode?.data
-            ? {
-                name: editor.editingToolNode.data.name || '',
-                toolType: editor.editingToolNode.data.toolType || 'Read',
-                description: editor.editingToolNode.data.description,
-              }
-            : undefined
-        }
-      />
-
-      <EdgePermissionModal
-        isOpen={editor.isEdgePermissionModalOpen}
-        onClose={editor.handleEdgePermissionClose}
-        onSave={editor.handleEdgePermissionSave}
-        agentName={editor.agentNodeName}
-        toolName={editor.toolNodeName}
-      />
+      <WorkflowModals editor={editor} />
     </PageWrapper>
   );
 }

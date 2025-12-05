@@ -24,6 +24,7 @@ export interface ToolData {
   name: string;
   toolType: string;
   description?: string;
+  serverName?: string;
 }
 
 // Common Claude Code tools
@@ -96,6 +97,7 @@ export function ToolModal({ isOpen, onClose, onSave, initialData }: ToolModalPro
   const [name, setName] = useState(initialData?.name || '');
   const [toolType, setToolType] = useState(initialData?.toolType || 'Read');
   const [description, setDescription] = useState(initialData?.description || '');
+  const [serverName, setServerName] = useState(initialData?.serverName || '');
 
   const handleSave = () => {
     if (!name || !toolType) {
@@ -107,6 +109,7 @@ export function ToolModal({ isOpen, onClose, onSave, initialData }: ToolModalPro
       name,
       toolType,
       description: description || undefined,
+      serverName: serverName || undefined,
     });
     onClose();
   };
@@ -152,6 +155,20 @@ export function ToolModal({ isOpen, onClose, onSave, initialData }: ToolModalPro
               />
               <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
                 A unique identifier for this tool instance
+              </Text>
+            </div>
+
+            <div>
+              <Label htmlFor="serverName">MCP Server Name (optional)</Label>
+              <Input
+                id="serverName"
+                type="text"
+                value={serverName}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setServerName(e.target.value)}
+                placeholder="e.g., filesystem, github, notion"
+              />
+              <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+                The MCP server that provides this tool
               </Text>
             </div>
 

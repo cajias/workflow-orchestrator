@@ -36,6 +36,7 @@ export interface NodeData {
   timeout?: string;
   toolType?: string;
   description?: string;
+  serverName?: string;
 }
 
 const nodeTypes = {

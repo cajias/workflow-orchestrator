@@ -8,21 +8,14 @@ interface EdgeData {
   requiresPermission?: boolean;
 }
 
-export function nodesToDsl(
+function extractToolDefinitions(
   nodes: Node<NodeData>[],
-  edges: Edge<EdgeData>[],
-  name: string,
-  description: string
-): WorkflowDSL {
-  // Extract tool nodes and create tool definitions
+  edges: Edge<EdgeData>[]
+): ToolDefinition[] {
   const toolNodes = nodes.filter((n) => n.type === 'tool');
-  const tools: ToolDefinition[] = toolNodes.map((node) => {
+  return toolNodes.map((node) => {
     const toolName = node.data.name || node.id;
-
-    // Find edges connecting this tool to agents to determine permission
     const toolEdges = edges.filter((e) => e.source === node.id || e.target === node.id);
-
-    // Check if any connection requires permission
     const requiresPermission = toolEdges.some((e) => e.data?.requiresPermission === true);
 
     return {
@@ -32,15 +25,18 @@ export function nodesToDsl(
       requiresPermission,
     };
   });
+}
 
-  // Build map of agent ID to connected tool names
+function buildAgentToolsMap(
+  nodes: Node<NodeData>[],
+  edges: Edge<EdgeData>[]
+): Map<string, string[]> {
   const agentTools = new Map<string, string[]>();
 
   edges.forEach((edge) => {
     const sourceNode = nodes.find((n) => n.id === edge.source);
     const targetNode = nodes.find((n) => n.id === edge.target);
 
-    // Find agent-tool connections
     let agentId: string | null = null;
     let toolId: string | null = null;
 
@@ -65,8 +61,11 @@ export function nodesToDsl(
     }
   });
 
-  // Create task definitions (excluding tool nodes)
-  const tasks = nodes
+  return agentTools;
+}
+
+function createTaskDefinitions(nodes: Node<NodeData>[], agentTools: Map<string, string[]>) {
+  return nodes
     .filter((n) => n.type !== 'tool')
     .map((node) => {
       const nodeName = node.data.name || node.id;
@@ -96,6 +95,17 @@ export function nodesToDsl(
           };
       }
     });
+}
+
+export function nodesToDsl(
+  nodes: Node<NodeData>[],
+  edges: Edge<EdgeData>[],
+  name: string,
+  description: string
+): WorkflowDSL {
+  const tools = extractToolDefinitions(nodes, edges);
+  const agentTools = buildAgentToolsMap(nodes, edges);
+  const tasks = createTaskDefinitions(nodes, agentTools);
 
   return {
     version: '1.0',

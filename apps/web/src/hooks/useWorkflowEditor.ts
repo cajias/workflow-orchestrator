@@ -269,7 +269,7 @@ export function useWorkflowEditor(id: string | undefined) {
             data: {
               requiresPermission,
               toolName: toolNode?.data?.name,
-              serverName: toolNode?.data?.description, // TODO: Add server name to tool data
+              serverName: toolNode?.data?.serverName,
             },
           },
           eds
@@ -321,6 +321,7 @@ export function useWorkflowEditor(id: string | undefined) {
                   name: data.name,
                   toolType: data.toolType,
                   description: data.description,
+                  serverName: data.serverName,
                 },
               }
             : node

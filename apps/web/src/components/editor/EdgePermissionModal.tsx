@@ -62,6 +62,72 @@ const RadioTitle = styled.div`
   margin-bottom: ${({ theme }) => theme.spacing.xs};
 `;
 
+interface PermissionRadioProps {
+  checked: boolean;
+  onChange: () => void;
+  title: string;
+  description: string;
+}
+
+function PermissionRadio({ checked, onChange, title, description }: PermissionRadioProps) {
+  return (
+    <RadioOption>
+      <RadioInput type="radio" name="permission" checked={checked} onChange={onChange} />
+      <RadioContent>
+        <RadioTitle>{title}</RadioTitle>
+        <Text variant="small" color="muted">
+          {description}
+        </Text>
+      </RadioContent>
+    </RadioOption>
+  );
+}
+
+function PermissionDescription({
+  agentName,
+  toolName,
+  serverName,
+}: Pick<EdgePermissionModalProps, 'agentName' | 'toolName' | 'serverName'>) {
+  return (
+    <Text>
+      Configure permission requirements for <strong>{agentName}</strong> to use{' '}
+      <strong>{toolName}</strong>
+      {serverName && (
+        <>
+          {' '}
+          from <strong>{serverName}</strong>
+        </>
+      )}
+      :
+    </Text>
+  );
+}
+
+function PermissionOptions({
+  requiresPermission,
+  onPermissionChange,
+}: {
+  requiresPermission: boolean;
+  onPermissionChange: (value: boolean) => void;
+}) {
+  return (
+    <RadioGroup>
+      <PermissionRadio
+        checked={!requiresPermission}
+        onChange={() => onPermissionChange(false)}
+        title="Free to Use"
+        description="The agent can use this tool without asking for permission each time"
+      />
+      <PermissionRadio
+        checked={requiresPermission}
+        onChange={() => onPermissionChange(true)}
+        title="Requires Permission"
+        description="The agent must request permission before using this tool"
+      />
+    </RadioGroup>
+  );
+}
+
 export function EdgePermissionModal({
   isOpen,
   onClose,
@@ -71,14 +137,11 @@ export function EdgePermissionModal({
   serverName,
 }: EdgePermissionModalProps) {
   const [requiresPermission, setRequiresPermission] = useState(false);
-
   const handleSave = () => {
     onSave(requiresPermission);
     onClose();
   };
-
   if (!isOpen) return null;
-
   return (
     <ModalOverlay onClick={onClose}>
       <ModalContent width="md" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
@@ -86,55 +149,19 @@ export function EdgePermissionModal({
           <ModalTitle>Tool Permission</ModalTitle>
           <ModalCloseButton onClick={onClose}>✕</ModalCloseButton>
         </ModalHeader>
-
         <ModalBody>
           <Stack gap="md">
-            <Text>
-              Configure permission requirements for <strong>{agentName}</strong> to use{' '}
-              <strong>{toolName}</strong>
-              {serverName && (
-                <>
-                  {' '}
-                  from <strong>{serverName}</strong>
-                </>
-              )}
-              :
-            </Text>
-
-            <RadioGroup>
-              <RadioOption>
-                <RadioInput
-                  type="radio"
-                  name="permission"
-                  checked={!requiresPermission}
-                  onChange={() => setRequiresPermission(false)}
-                />
-                <RadioContent>
-                  <RadioTitle>Free to Use</RadioTitle>
-                  <Text variant="small" color="muted">
-                    The agent can use this tool without asking for permission each time
-                  </Text>
-                </RadioContent>
-              </RadioOption>
-
-              <RadioOption>
-                <RadioInput
-                  type="radio"
-                  name="permission"
-                  checked={requiresPermission}
-                  onChange={() => setRequiresPermission(true)}
-                />
-                <RadioContent>
-                  <RadioTitle>Requires Permission</RadioTitle>
-                  <Text variant="small" color="muted">
-                    The agent must request permission before using this tool
-                  </Text>
-                </RadioContent>
-              </RadioOption>
-            </RadioGroup>
+            <PermissionDescription
+              agentName={agentName}
+              toolName={toolName}
+              serverName={serverName}
+            />
+            <PermissionOptions
+              requiresPermission={requiresPermission}
+              onPermissionChange={setRequiresPermission}
+            />
           </Stack>
         </ModalBody>
-
         <ModalFooter>
           <Button variant="ghost" onClick={onClose}>
             Cancel
