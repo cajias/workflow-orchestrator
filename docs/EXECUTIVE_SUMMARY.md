@@ -1,12 +1,14 @@
 # Temporal for Workflow Orchestrator: Executive Summary
 
-**TL;DR**: Adopt Temporal.io as the orchestration layer. It's production-ready, solves all our core requirements, and can be running in days.
+**TL;DR**: Adopt Temporal.io as the orchestration layer. It's production-ready, solves all our core requirements, and
+can be running in days.
 
 ---
 
 ## The Problem
 
-We're building a platform where **autonomous AI agents** (using Claude Code/SDK) execute coding tasks triggered by events (GitHub Issues). These agents need to:
+We're building a platform where **autonomous AI agents** (using Claude Code/SDK) execute coding tasks triggered by
+events (GitHub Issues). These agents need to:
 
 - Run for **minutes to hours** without losing progress if systems crash
 - **Wait for human approval** before applying code changes
@@ -18,11 +20,12 @@ Building this orchestration layer from scratch would take **months** and still l
 
 ## The Solution: Temporal.io
 
-Temporal is a **durable execution platform** that makes distributed applications bulletproof. It's used by OpenAI, Snap, Netflix, and hundreds of companies to run mission-critical workflows.
+Temporal is a **durable execution platform** that makes distributed applications bulletproof. It's used by OpenAI,
+Snap, Netflix, and hundreds of companies to run mission-critical workflows.
 
 ### What Makes Temporal Perfect for Agent Orchestration?
 
-```
+```text
 Traditional Approach              Temporal Approach
 ─────────────────────             ─────────────────
 Manual state management     →     Automatic state persistence
@@ -49,7 +52,7 @@ Custom observability        →     Complete audit trail + Web UI
 
 ## Architecture at a Glance
 
-```
+```text
 GitHub Issue                    Temporal Workflow              Claude Agent
 (Event Trigger)                 (Orchestration)                (Execution)
      │                                │                              │
@@ -162,17 +165,18 @@ await workflow.wait_condition(
 - **Cost**: ~$300/month infrastructure + DevOps time
 - **Use When**: Cost becomes significant at high scale
 
-**ROI**: Eliminating custom state management, retry logic, and observability saves months of development time worth far more than hosting costs.
+**ROI**: Eliminating custom state management, retry logic, and observability saves months of development time worth
+far more than hosting costs.
 
 ## Comparison: Why Not Alternatives?
 
 | Platform     | Durability | Human-in-Loop | Agent Focus | Production Ready | Verdict                              |
 | ------------ | ---------- | ------------- | ----------- | ---------------- | ------------------------------------ |
-| **Temporal** | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐    | ⭐⭐⭐      | ⭐⭐⭐⭐⭐       | ✅ **Best fit**                      |
-| LangGraph    | ⭐⭐⭐     | ⭐⭐          | ⭐⭐⭐⭐⭐  | ⭐⭐⭐           | Good for experiments, not production |
-| Dagster      | ⭐⭐⭐⭐   | ⭐⭐⭐        | ⭐⭐        | ⭐⭐⭐⭐         | Better for data pipelines            |
-| Airflow      | ⭐⭐⭐     | ⭐⭐          | ⭐          | ⭐⭐⭐           | Batch-oriented, not interactive      |
-| Custom       | ⭐         | ⭐⭐          | ⭐          | ❌               | 6+ months to build                   |
+| **Temporal** | 5/5        | 5/5           | 3/5         | 5/5              | **Best fit**                         |
+| LangGraph    | 3/5        | 2/5           | 5/5         | 3/5              | Good for experiments, not production |
+| Dagster      | 4/5        | 3/5           | 2/5         | 4/5              | Better for data pipelines            |
+| Airflow      | 3/5        | 2/5           | 1/5         | 3/5              | Batch-oriented, not interactive      |
+| Custom       | 1/5        | 2/5           | 1/5         | N/A              | 6+ months to build                   |
 
 ## Risk Assessment
 
@@ -264,25 +268,31 @@ class TaskExecutionWorkflow:
 ## Questions?
 
 **"Is this overkill for our use case?"**
-No. Your requirements (durability, human-in-loop, multi-agent) are exactly what Temporal excels at. Using anything simpler would mean rebuilding these capabilities.
+No. Your requirements (durability, human-in-loop, multi-agent) are exactly what Temporal excels at. Using anything
+simpler would mean rebuilding these capabilities.
 
 **"What if Temporal doesn't work out?"**
-The 1-week spike validates this before commitment. If it doesn't meet needs, we pivot. But with OpenAI using it for agents, confidence is high.
+The 1-week spike validates this before commitment. If it doesn't meet needs, we pivot. But with OpenAI using it for
+agents, confidence is high.
 
 **"Can we start simple and grow?"**
-Yes! Start with dev server on laptop, deploy to Temporal Cloud for MVP, self-host later if needed. Incremental adoption.
+Yes! Start with dev server on laptop, deploy to Temporal Cloud for MVP, self-host later if needed. Incremental
+adoption.
 
 **"What about team learning curve?"**
-The spike includes team training. Temporal's mental model is clear: workflows = coordination, activities = work. Most teams productive within days.
+The spike includes team training. Temporal's mental model is clear: workflows = coordination, activities = work. Most
+teams productive within days.
 
 **"What's the catch?"**
-Temporal adds infrastructure dependency. But this is solved with Temporal Cloud (managed service) or Docker Compose (local dev). Trade-off is worth it for durability and observability.
+Temporal adds infrastructure dependency. But this is solved with Temporal Cloud (managed service) or Docker Compose
+(local dev). Trade-off is worth it for durability and observability.
 
 ---
 
 ## Bottom Line
 
-Temporal is the **leading choice** for orchestrating autonomous AI agents. It's production-ready, has recent validation from OpenAI/Anthropic ecosystem, and solves all core requirements.
+Temporal is the **leading choice** for orchestrating autonomous AI agents. It's production-ready, has recent validation
+from OpenAI/Anthropic ecosystem, and solves all core requirements.
 
 **Confidence Level**: 9/10 (based on extensive research, production examples, and alignment with requirements)
 

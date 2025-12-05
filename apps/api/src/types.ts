@@ -37,22 +37,6 @@ export interface AgentSessionInfo {
   completedAt?: string;
 }
 
-export interface CreateWorkflowRequest {
-  name: string;
-  description?: string;
-  yaml: string;
-}
-
-export interface RunWorkflowRequest {
-  input?: Record<string, unknown>;
-}
-
-export interface ApiError {
-  error: string;
-  message: string;
-  statusCode: number;
-}
-
 // Webhook types
 export type WebhookEventType =
   | 'execution.started'
@@ -67,12 +51,6 @@ export interface WebhookRegistration {
   secret?: string;
   createdAt: string;
   active: boolean;
-}
-
-export interface CreateWebhookRequest {
-  url: string;
-  events: WebhookEventType[];
-  secret?: string;
 }
 
 export interface WebhookPayload {

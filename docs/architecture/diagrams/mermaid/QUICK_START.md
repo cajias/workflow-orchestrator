@@ -1,8 +1,8 @@
 # Quick Start: Using Mermaid Diagrams in Notion
 
-Get your architecture diagrams into Notion in **5 minutes**.
+Get your architecture diagrams into Notion in 5 minutes.
 
-## 🚀 Step-by-Step Guide
+## Step-by-Step Guide
 
 ### Step 1: Open Notion and Create a Code Block
 
@@ -13,17 +13,19 @@ Get your architecture diagrams into Notion in **5 minutes**.
 ### Step 2: Change Language to Mermaid
 
 1. Click where it says "Plain Text" (language selector)
-2. Scroll down and select **"Mermaid"**
+2. Scroll down and select "Mermaid"
 3. The code block is now ready for Mermaid syntax
 
 ### Step 3: Copy a Diagram
 
-**Option A: Start with System Context** (recommended first diagram)
+#### Option A: Start with System Context
+
+Recommended first diagram:
 
 1. Open [01-system-context.mmd](./01-system-context.mmd)
 2. Copy the entire file contents (⌘+A, ⌘+C or Ctrl+A, Ctrl+C)
 
-**Option B: Choose any diagram**
+#### Option B: Choose any diagram
 
 Pick from available diagrams:
 
@@ -37,44 +39,44 @@ Pick from available diagrams:
 
 1. Click inside the Mermaid code block
 2. Paste the diagram code (⌘+V or Ctrl+V)
-3. Notion automatically renders the diagram! ✨
+3. Notion automatically renders the diagram
 
 ### Step 5: Choose Display Mode
 
-Click the `⋯` (three dots) in the top-right of the code block:
+Click the three dots in the top-right of the code block:
 
-- **Code** - Show only the code (for editing)
-- **Preview** - Show only the diagram (for presentations)
-- **Split** - Show both side-by-side (for understanding)
+- Code - Show only the code (for editing)
+- Preview - Show only the diagram (for presentations)
+- Split - Show both side-by-side (for understanding)
 
-**Recommendation**: Use **Preview** mode for clean documentation
+Recommendation: Use Preview mode for clean documentation
 
----
-
-## 📝 Example: Creating Your First Page
+## Example: Creating Your First Page
 
 ### Copy This Template Into Notion
 
-```
+```text
 # Workflow Orchestrator Architecture
 
 ## Overview
 
-The Workflow Orchestrator platform coordinates autonomous AI agents to execute coding tasks triggered by GitHub issues.
+The Workflow Orchestrator platform coordinates autonomous AI agents to execute coding tasks triggered
+by GitHub issues.
 
 ---
 
 ## System Context
 
-This diagram shows the big picture - who uses the system and what external services it integrates with.
+This diagram shows the big picture - who uses the system and what external services it integrates
+with.
 
 [Create code block → Select Mermaid → Paste 01-system-context.mmd → Set to Preview]
 
 **Key Components:**
-- 👤 Developers create GitHub issues labeled "agent-task"
-- ⚙️ Workflow Orchestrator coordinates everything
-- 🤖 Claude API powers the AI agents
-- 📦 GitHub hosts the code repositories
+- Developers create GitHub issues labeled "agent-task"
+- Workflow Orchestrator coordinates everything
+- Claude API powers the AI agents
+- GitHub hosts the code repositories
 
 ---
 
@@ -100,9 +102,9 @@ Our three-layer architecture:
 [Create code block → Select Mermaid → Paste 02-container-architecture.mmd → Set to Preview]
 
 **Layers:**
-- **Task Management**: GitHub integration, webhook handling
-- **Runtime/Agent**: Temporal workflows, Claude agent execution
-- **MCP Tools**: Tool discovery and execution
+- Task Management: GitHub integration, webhook handling
+- Runtime/Agent: Temporal workflows, Claude agent execution
+- MCP Tools: Tool discovery and execution
 
 ---
 
@@ -113,10 +115,10 @@ Kubernetes architecture with autoscaling:
 [Create code block → Select Mermaid → Paste 08-deployment-production.mmd → Set to Preview]
 
 **Infrastructure:**
-- ☁️ Temporal Cloud (managed orchestration)
-- ☸️ Kubernetes cluster
-- 📊 KEDA autoscaling (2-20 worker pods)
-- 💾 PostgreSQL RDS + Redis ElastiCache
+- Temporal Cloud (managed orchestration)
+- Kubernetes cluster
+- KEDA autoscaling (2-20 worker pods)
+- PostgreSQL RDS + Redis ElastiCache
 
 ---
 
@@ -125,15 +127,13 @@ Kubernetes architecture with autoscaling:
 **Diagrams:** Editable Mermaid (just edit the code blocks!)
 ```
 
----
-
-## 🎨 Tips for Better Notion Pages
+## Tips for Better Notion Pages
 
 ### 1. Add Descriptions Before Diagrams
 
 Good practice:
 
-```
+```text
 ## System Context Diagram
 
 This shows the external view of the platform...
@@ -149,7 +149,7 @@ This shows the external view of the platform...
 
 For detailed diagrams, use toggles to keep page clean:
 
-```
+```text
 ▶ Detailed Class Diagram (Click to expand)
     [Mermaid diagram here]
 ```
@@ -158,23 +158,23 @@ For detailed diagrams, use toggles to keep page clean:
 
 Create separate pages for different audiences:
 
-- **Overview Page** → System Context + Task Execution
-- **Technical Architecture** → Container + Class diagrams
-- **Operations Guide** → Deployment diagrams + State machine
+- Overview Page → System Context + Task Execution
+- Technical Architecture → Container + Class diagrams
+- Operations Guide → Deployment diagrams + State machine
 
 ### 4. Use Callouts
 
 Highlight important information:
 
-```
-💡 **Note**: This diagram is editable. Click "Split" mode to see the code.
+```text
+Note: This diagram is editable. Click "Split" mode to see the code.
 ```
 
 ### 5. Add Table of Contents
 
 For long pages, add a table of contents:
 
-```
+```text
 **On This Page:**
 - [System Overview](#system-overview)
 - [How It Works](#how-it-works)
@@ -182,15 +182,13 @@ For long pages, add a table of contents:
 - [Deployment](#deployment)
 ```
 
----
-
-## 🔧 Troubleshooting
+## Troubleshooting
 
 ### Diagram Not Rendering
 
-**Problem**: Code block shows code but no diagram
+Problem: Code block shows code but no diagram
 
-**Solutions**:
+Solutions:
 
 1. Verify language is set to "Mermaid" (not "Plain Text")
 2. Check for syntax errors (copy to <https://mermaid.live> to validate)
@@ -199,9 +197,9 @@ For long pages, add a table of contents:
 
 ### Diagram Looks Wrong
 
-**Problem**: Diagram renders but looks incorrect
+Problem: Diagram renders but looks incorrect
 
-**Solutions**:
+Solutions:
 
 1. Ensure you copied the entire file (including `%%` comments)
 2. Check for missing/extra characters
@@ -210,9 +208,9 @@ For long pages, add a table of contents:
 
 ### Performance Issues
 
-**Problem**: Diagram takes long to render or Notion slows down
+Problem: Diagram takes long to render or Notion slows down
 
-**Solutions**:
+Solutions:
 
 1. Use simpler diagrams on overview pages
 2. Put complex diagrams in toggle blocks
@@ -221,21 +219,19 @@ For long pages, add a table of contents:
 
 ### Can't Edit Code
 
-**Problem**: Code block is locked or won't edit
+Problem: Code block is locked or won't edit
 
-**Solutions**:
+Solutions:
 
 1. Click inside the code block first
 2. Change from Preview to Code or Split mode
 3. Ensure you have edit permissions on the page
 
----
-
-## 📚 Which Diagrams for Which Audience?
+## Which Diagrams for Which Audience?
 
 ### For Executives / Stakeholders
 
-**Use 2-3 simple diagrams**:
+Use 2-3 simple diagrams:
 
 1. System Context (01) - What it does
 2. Task Execution Sequence (04) - How it works
@@ -243,7 +239,7 @@ For long pages, add a table of contents:
 
 ### For Product Managers
 
-**Use 4-5 diagrams**:
+Use 4-5 diagrams:
 
 1. System Context (01)
 2. Container Architecture (02)
@@ -253,7 +249,7 @@ For long pages, add a table of contents:
 
 ### For Developers
 
-**Use 6-7 technical diagrams**:
+Use 6-7 technical diagrams:
 
 1. Container Architecture (02)
 2. Task Execution Sequence (04)
@@ -265,29 +261,27 @@ For long pages, add a table of contents:
 
 ### For DevOps/SRE
 
-**Use 3 operational diagrams**:
+Use 3 operational diagrams:
 
 1. Container Architecture (02)
 2. Development Deployment (07)
 3. Production Deployment (08)
 
----
-
-## ⚡ Pro Tips
+## Pro Tips
 
 ### 1. Create a Master Diagram Page
 
 Create one central page with all diagrams, then link to it:
 
-```
-📐 See full [Architecture Diagrams](link-to-diagrams-page)
+```text
+See full [Architecture Diagrams](link-to-diagrams-page)
 ```
 
 ### 2. Use Inline Mentions
 
 Reference diagrams in your docs:
 
-```
+```text
 As shown in the @System Context Diagram, we integrate with...
 ```
 
@@ -303,7 +297,7 @@ Save code blocks as templates for:
 
 Add dates/versions to track changes:
 
-```
+```text
 ## System Context
 **Version:** 1.0
 **Last Updated:** Nov 2025
@@ -315,9 +309,7 @@ Add dates/versions to track changes:
 
 Use Notion's PDF export to create presentation decks with diagrams
 
----
-
-## 🎯 Success Checklist
+## Success Checklist
 
 - [ ] Created Notion page for architecture
 - [ ] Pasted first diagram (System Context)
@@ -330,58 +322,58 @@ Use Notion's PDF export to create presentation decks with diagrams
 - [ ] Shared with team
 - [ ] Got feedback
 
----
+## Common Mistakes to Avoid
 
-## 🚨 Common Mistakes to Avoid
+Don't paste into a regular text block (use code block)
 
-❌ **Don't** paste into a regular text block (use code block)
-❌ **Don't** forget to select "Mermaid" language
-❌ **Don't** edit while in Preview mode (switch to Split/Code)
-❌ **Don't** copy partial diagrams (copy entire file)
-❌ **Don't** nest code blocks inside toggles (Notion bug)
+Don't forget to select "Mermaid" language
 
-✅ **Do** use code blocks with Mermaid language
-✅ **Do** test diagrams in mermaid.live first
-✅ **Do** add descriptions and context
-✅ **Do** use Preview mode for final view
-✅ **Do** organize with headings and sections
+Don't edit while in Preview mode (switch to Split/Code)
 
----
+Don't copy partial diagrams (copy entire file)
 
-## 📞 Need Help?
+Don't nest code blocks inside toggles (Notion bug)
 
-**Can't get it working?**
+Do use code blocks with Mermaid language
+
+Do test diagrams in mermaid.live first
+
+Do add descriptions and context
+
+Do use Preview mode for final view
+
+Do organize with headings and sections
+
+## Need Help?
+
+Can't get it working?
 
 1. Check the [main README](./README.md) for detailed documentation
 2. Visit <https://mermaid.live> to test your diagram
 3. See [Notion's Mermaid guide](https://www.notion.so/help/mermaid-diagrams)
 
-**Diagram syntax questions?**
+Diagram syntax questions?
 
 - [Mermaid Documentation](https://mermaid.js.org/)
 - [Mermaid Tutorial](https://mermaid.js.org/intro/)
 
-**Architecture questions?**
+Architecture questions?
 
 - See [Architecture Overview](../../temporal-orchestration-architecture.md)
 - Review [Executive Summary](../../../EXECUTIVE_SUMMARY.md)
 
----
-
-## ✨ You're Done
+## You're Done
 
 You now have beautiful, interactive architecture diagrams in Notion that:
 
-- ✅ Render natively (no image uploads)
-- ✅ Are editable (just edit the code block)
-- ✅ Stay in sync (easy to update)
-- ✅ Look professional (modern styling)
+- Render natively (no image uploads)
+- Are editable (just edit the code block)
+- Stay in sync (easy to update)
+- Look professional (modern styling)
 
-**Next**: Share your Notion page with the team and iterate based on feedback!
-
----
+Next: Share your Notion page with the team and iterate based on feedback!
 
 **Created**: November 2025
 **Format**: Mermaid.js
 **Platform**: Notion
-**Time to Complete**: 5 minutes ⚡
+**Time to Complete**: 5 minutes

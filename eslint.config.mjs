@@ -13,7 +13,7 @@ import jsxA11yPlugin from 'eslint-plugin-jsx-a11y';
 
 export default [
   {
-    ignores: ['node_modules/**', '.nx/**', 'dist/**', 'tmp/**'],
+    ignores: ['node_modules/**', '.nx/**', 'dist/**', '**/dist/**', 'tmp/**'],
   },
   {
     linterOptions: {
@@ -119,6 +119,8 @@ export default [
       'react-hooks/exhaustive-deps': 'warn',
       // Accessibility rules
       ...jsxA11yPlugin.configs.recommended.rules,
+      // Disable object-injection for typed theme/style objects (false positives)
+      'security/detect-object-injection': 'off',
       // Temporarily relaxed rules (to be re-enabled one by one)
       'max-lines-per-function': ['warn', { max: 50, skipBlankLines: true, skipComments: true }],
       'sonarjs/prefer-read-only-props': 'off',

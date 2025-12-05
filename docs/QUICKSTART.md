@@ -64,7 +64,7 @@ python worker.py
 
 You should see:
 
-```
+```text
 Worker started. Listening for workflows...
 Task queue: coding-agent-queue
 ```
@@ -223,7 +223,7 @@ curl http://localhost:8000/result/task-test-task-1
 
 ## Project Structure
 
-```
+```text
 workflow-orchestrator/
 ├── worker.py                    # Temporal worker entry point
 ├── src/

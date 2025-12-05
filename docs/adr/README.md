@@ -4,7 +4,8 @@ This directory contains Architecture Decision Records (ADRs) for the Workflow Or
 
 ## What is an ADR?
 
-An Architecture Decision Record (ADR) is a document that captures an important architectural decision made along with its context and consequences.
+An Architecture Decision Record (ADR) is a document that captures an important architectural decision made along with
+its context and consequences.
 
 ## Format
 

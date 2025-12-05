@@ -8,7 +8,7 @@ Use these prompts with Figma's First Draft (⌘+K) to generate the UI designs.
 
 ### Colors
 
-```
+```text
 Primary:      #2563EB (Blue 600)
 Primary Hover: #1D4ED8 (Blue 700)
 Secondary:    #6B7280 (Gray 500)
@@ -24,7 +24,7 @@ Text Secondary: #6B7280 (Gray 500)
 
 ### Typography
 
-```
+```text
 Font Family: Inter, system-ui, sans-serif
 Headings:
   - H1: 30px, Bold (Page titles)
@@ -37,13 +37,13 @@ Mono: JetBrains Mono (for code/IDs)
 
 ### Spacing Scale
 
-```
+```text
 4px, 8px, 12px, 16px, 24px, 32px, 48px, 64px
 ```
 
 ### Border Radius
 
-```
+```text
 Small: 4px (buttons, inputs)
 Medium: 8px (cards, modals)
 Large: 12px (panels)
@@ -53,7 +53,7 @@ Large: 12px (panels)
 
 ## Page 1: Dashboard
 
-```
+```text
 Design a workflow orchestrator dashboard with a clean, modern SaaS aesthetic.
 
 Header section:
@@ -87,7 +87,7 @@ Accent: Blue (#2563EB)
 
 ### Component Specs
 
-**Workflow Card Item**
+#### Workflow Card Item
 
 - Height: 80px
 - Padding: 16px
@@ -95,12 +95,12 @@ Accent: Blue (#2563EB)
 - Border radius: 8px
 - Hover: border-left 3px blue, box-shadow
 
-**Execution Card Item**
+#### Execution Card Item
 
 - Same as workflow but with status badge
 - Status badges: pill shape, 24px height, 12px font
 
-**Status Badge Colors**
+#### Status Badge Colors
 
 - Completed: bg #D1FAE5, text #065F46
 - Running: bg #DBEAFE, text #1E40AF
@@ -112,7 +112,7 @@ Accent: Blue (#2563EB)
 
 ## Page 2: Workflow Editor
 
-```
+```text
 Design a visual workflow editor for AI agent orchestration with a node-based interface.
 
 TOP BAR (sticky header):
@@ -151,25 +151,25 @@ Node design:
 
 ### Node Specs
 
-**Agent Task Node**
+#### Agent Task Node
 
 - Header: #3B82F6 (Blue)
 - Icon: Robot/AI icon
 - Fields: Name, Prompt
 
-**Sequence Node**
+#### Sequence Node
 
 - Header: #10B981 (Green)
 - Icon: Arrow down list
 - Shows child count
 
-**Parallel Node**
+#### Parallel Node
 
 - Header: #8B5CF6 (Purple)
 - Icon: Split arrows
 - Shows child count
 
-**Conditional Node**
+#### Conditional Node
 
 - Header: #F59E0B (Amber)
 - Icon: Diamond/branch
@@ -179,7 +179,7 @@ Node design:
 
 ## Page 3: Execution View
 
-```
+```text
 Design an execution details page for monitoring a running AI workflow.
 
 TOP SECTION:
@@ -220,7 +220,7 @@ MAIN CARD (white, shadowed):
 
 ## Page 4: Agent Terminal
 
-```
+```text
 Design a terminal interface for interacting with an AI agent during workflow execution.
 
 SPLIT LAYOUT:
@@ -258,7 +258,7 @@ BOTTOM BAR:
 
 ## Component Library
 
-```
+```text
 Create a component library for a workflow orchestrator SaaS application.
 
 BUTTONS:
@@ -313,7 +313,7 @@ TOASTS/ALERTS:
 
 ## Responsive Breakpoints
 
-```
+```text
 Mobile: 375px
 Tablet: 768px
 Desktop: 1024px
@@ -322,7 +322,7 @@ Wide: 1440px
 
 ## Design Files Structure
 
-```
+```text
 📁 Workflow Orchestrator
 ├── 📄 Cover
 ├── 📄 Design System

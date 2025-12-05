@@ -21,13 +21,6 @@ export async function getTemporalClient(): Promise<Client> {
   return client;
 }
 
-export async function closeTemporalClient(): Promise<void> {
-  if (client) {
-    await client.connection.close();
-    client = null;
-  }
-}
-
 export interface WorkflowExecutionInfo {
   workflowId: string;
   runId: string;

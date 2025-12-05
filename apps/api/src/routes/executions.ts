@@ -220,11 +220,18 @@ export async function handleExecutionRoute(req: Request, path: string): Promise<
     return null;
   }
 
-  const idMatch = /^\/executions\/([^/]+)(\/.*)?$/.exec(path);
-  if (!idMatch) return null;
+  // Match /executions/:id or /executions/:id/action
+  // Use simple pattern to avoid ReDoS with possessive quantifier
+  if (!path.startsWith('/executions/')) return null;
 
-  const id = idMatch[1];
-  const action = idMatch[2];
+  const parts = path.substring('/executions/'.length).split('/');
+  if (parts.length === 0 || parts.length > 2) return null;
+
+  const id = parts[0];
+  const action = parts[1] ? `/${parts[1]}` : undefined;
+
+  // Validate ID format (alphanumeric, hyphens, underscores only)
+  if (!id || !/^[\w-]{1,100}$/.test(id)) return null;
 
   if (!action && method === 'GET') return handleGetExecution(id);
   if (action === '/cancel' && method === 'POST') return handleCancelExecution(id, req);

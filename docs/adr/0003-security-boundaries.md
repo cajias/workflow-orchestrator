@@ -6,13 +6,15 @@ Proposed
 
 ## Context
 
-The Workflow Orchestrator executes autonomous agents that can access local files, run commands, and interact with external APIs. We need a robust security model to prevent:
+The Workflow Orchestrator executes autonomous agents that can access local files, run commands, and interact with
+external APIs. We need a robust security model to prevent:
 
 1. Accidental destruction of data (e.g., `rm -rf /`).
 2. Unauthorized exfiltration of secrets.
 3. Unintended side effects in production environments.
 
-We previously identified a need for a "Tool Registry" and "Hook Enforcement". We now need to formalize the permission logic, specifically adopting an "Antigravity-style" mode-based approach.
+We previously identified a need for a "Tool Registry" and "Hook Enforcement". We now need to formalize the permission
+logic, specifically adopting an "Antigravity-style" mode-based approach.
 
 ## Decision
 
@@ -82,4 +84,5 @@ deny:
 ## Implementation Notes
 
 - The **Tool Registry** will store the `Risk Level` metadata for every tool.
-- The **Orchestrator** (Temporal Worker) will perform the policy check _before_ sending the tool execution request to the actual tool implementation.
+- The **Orchestrator** (Temporal Worker) will perform the policy check _before_ sending the tool execution request to
+  the actual tool implementation.

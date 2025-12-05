@@ -9,7 +9,7 @@
  *   - In ./workflows/ directory for Zigflow to pick up
  */
 import { writeFile, unlink, mkdir } from 'fs/promises';
-import { join } from 'path';
+import { resolve, normalize } from 'path';
 
 import { parse as parseYaml } from 'yaml';
 
@@ -69,12 +69,42 @@ function validateWorkflowYaml(
 }
 
 /**
+ * Validate that the workflow file path is safe.
+ * Ensures the resolved path is within WORKFLOWS_DIR to prevent path traversal.
+ */
+function validateWorkflowPath(id: string): string | null {
+  // Only allow alphanumeric characters, hyphens, and underscores in workflow IDs
+  if (!/^[\w-]+$/.test(id)) {
+    return null;
+  }
+
+  const resolvedDir = resolve(WORKFLOWS_DIR);
+  const resolvedPath = resolve(WORKFLOWS_DIR, `${id}.yaml`);
+  const normalizedPath = normalize(resolvedPath);
+
+  // Ensure the resolved path is within WORKFLOWS_DIR
+  if (!normalizedPath.startsWith(resolvedDir + '/') && normalizedPath !== resolvedDir) {
+    return null;
+  }
+
+  return resolvedPath;
+}
+
+/**
  * Write workflow YAML to Zigflow directory for hot-reload.
  */
 async function writeWorkflowFile(id: string, yaml: string): Promise<void> {
   try {
+    const filePath = validateWorkflowPath(id);
+    if (!filePath) {
+      return; // Invalid path, skip silently
+    }
+
+    // Path has been validated to be within WORKFLOWS_DIR
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Path validated by validateWorkflowPath
     await mkdir(WORKFLOWS_DIR, { recursive: true });
-    await writeFile(join(WORKFLOWS_DIR, `${id}.yaml`), yaml, 'utf-8');
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Path validated by validateWorkflowPath
+    await writeFile(filePath, yaml, 'utf-8');
   } catch {
     // Ignore errors - Zigflow may not be running in dev mode
   }
@@ -85,7 +115,14 @@ async function writeWorkflowFile(id: string, yaml: string): Promise<void> {
  */
 async function deleteWorkflowFile(id: string): Promise<void> {
   try {
-    await unlink(join(WORKFLOWS_DIR, `${id}.yaml`));
+    const filePath = validateWorkflowPath(id);
+    if (!filePath) {
+      return; // Invalid path, skip silently
+    }
+
+    // Path has been validated to be within WORKFLOWS_DIR
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- Path validated by validateWorkflowPath
+    await unlink(filePath);
   } catch {
     // Ignore errors
   }
@@ -264,6 +301,26 @@ function handleWorkflowById(
 }
 
 /**
+ * Parse workflow path to extract ID and action.
+ * Returns null if path is invalid.
+ */
+function parseWorkflowPath(path: string): { id: string; action?: string } | null {
+  // Use simple parsing to avoid ReDoS
+  if (!path.startsWith('/workflows/')) return null;
+
+  const parts = path.substring('/workflows/'.length).split('/');
+  if (parts.length === 0 || parts.length > 2) return null;
+
+  const id = parts[0];
+  const action = parts[1] ? `/${parts[1]}` : undefined;
+
+  // Validate ID format (alphanumeric, hyphens, underscores only)
+  if (!id || !/^[\w-]{1,100}$/.test(id)) return null;
+
+  return { id, action };
+}
+
+/**
  * Handle workflow routes.
  */
 export async function handleWorkflowRoute(req: Request, path: string): Promise<Response | null> {
@@ -280,12 +337,11 @@ export async function handleWorkflowRoute(req: Request, path: string): Promise<R
     return handleValidateWorkflow(req);
   }
 
-  // Match /workflows/:id(/:action)?
-  const match = /^\/workflows\/([^/]+)(\/.*)?$/.exec(path);
-  if (!match) return null;
+  // Match /workflows/:id or /workflows/:id/action
+  const parsed = parseWorkflowPath(path);
+  if (!parsed) return null;
 
-  const id = match[1];
-  const action = match[2];
+  const { id, action } = parsed;
 
   if (!action) {
     return handleWorkflowById(id, method, req);

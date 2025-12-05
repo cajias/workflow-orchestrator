@@ -21,7 +21,6 @@ vi.mock('../temporal-client', () => {
         close: vi.fn(),
       },
     }),
-    closeTemporalClient: vi.fn().mockResolvedValue(undefined),
     listWorkflowExecutions: vi.fn().mockResolvedValue([]),
     getWorkflowHandle: vi.fn().mockImplementation((workflowId: string) => {
       const workflow = mockWorkflows.get(workflowId);

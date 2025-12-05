@@ -78,25 +78,3 @@ export async function sendAgentComplete(
     );
   }
 }
-
-/**
- * Check if Temporal is available
- */
-export async function isTemporalAvailable(): Promise<boolean> {
-  try {
-    await getClient();
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Close the Temporal connection
- */
-export async function closeTemporalConnection(): Promise<void> {
-  if (client) {
-    await client.connection.close();
-    client = null;
-  }
-}

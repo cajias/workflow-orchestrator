@@ -2,7 +2,8 @@
 
 ## Goal
 
-Initialize a robust **Nx Monorepo** for the Workflow Orchestrator, configured with strict linting, Docker-based local development, and a comprehensive CI pipeline.
+Initialize a robust **Nx Monorepo** for the Workflow Orchestrator, configured with strict linting, Docker-based local
+development, and a comprehensive CI pipeline.
 
 ## User Review Required
 
@@ -16,7 +17,7 @@ Initialize a robust **Nx Monorepo** for the Workflow Orchestrator, configured wi
 - **Command**: `npx create-nx-workspace@latest . --preset=ts --nxCloud=skip`
 - **Structure**:
 
-  ```
+  ```text
   apps/
     orchestrator/       # Node.js app (Temporal Worker)
     e2e/                # Cucumber E2E tests

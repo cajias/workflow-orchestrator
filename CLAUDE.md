@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Workflow Orchestrator is a platform for orchestrating autonomous AI agents (Claude Code/SDK) to execute coding tasks. It uses **Temporal.io** for durable workflow execution and integrates deeply with **Claude Code's hook lifecycle** for security and control.
+Workflow Orchestrator is a platform for orchestrating autonomous AI agents (Claude Code/SDK) to execute coding tasks.
+It uses **Temporal.io** for durable workflow execution and integrates deeply with **Claude Code's hook lifecycle**
+for security and control.
 
 **Key characteristics:**
 
@@ -90,7 +92,7 @@ See `docs/architecture/system-architecture-v2.md` for the current architecture.
 
 ## Documentation Structure
 
-```
+```text
 docs/
 ├── architecture/
 │   ├── system-architecture-v2.md    # Current architecture (start here)

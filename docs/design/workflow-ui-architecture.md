@@ -27,7 +27,7 @@ This document describes the architecture for a complete workflow orchestration p
 
 ## 2. System Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                              Frontend (apps/web)                             │
 ├─────────────────────────────────────────────────────────────────────────────┤
@@ -139,7 +139,7 @@ This document describes the architecture for a complete workflow orchestration p
 
 How the UI knows where to connect to a running agent:
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                                                                              │
 │  1. User clicks "View Agent" on execution dashboard                         │
@@ -157,7 +157,9 @@ How the UI knows where to connect to a running agent:
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Key insight**: The workflow stores the agent runtime URL and session ID in its state. The UI queries Temporal to discover this, then connects through the API (which proxies to the actual agent container).
+**Key insight**: The workflow stores the agent runtime URL and session ID in its state. The UI
+queries Temporal to discover this, then connects through the API (which proxies to the actual agent
+container).
 
 ---
 
@@ -347,7 +349,7 @@ We integrate it by:
 
 1. Create `apps/api` - Express/Fastify server
 
-   ```
+   ```text
    POST   /workflows              - Create workflow definition
    GET    /workflows              - List workflows
    GET    /workflows/:id          - Get workflow details
@@ -555,7 +557,7 @@ Feature: Multi-Agent Workflow
 
 ## 8. Project Structure
 
-```
+```text
 workflow-orchestrator/
 ├── apps/
 │   ├── api/                    # NEW: REST/WebSocket API

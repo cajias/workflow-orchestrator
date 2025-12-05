@@ -260,7 +260,7 @@ stateDiagram-v2
 
 ### 4.2 Cancellation Architecture
 
-**Strategy: Container Destruction**
+#### Strategy: Container Destruction
 
 Agents execute in isolated containers. Cancellation is achieved by terminating the container.
 
@@ -328,7 +328,8 @@ Leveraging Claude Code's native checkpointing for recovery:
 
 ### 5.1 Features We Leverage
 
-> **Note**: We primarily use Claude Code's native hooks. If these prove insufficient or unstable, we will fall back to the `anthropic-agent-sdk` for lower-level control.
+> **Note**: We primarily use Claude Code's native hooks. If these prove insufficient or unstable,
+> we will fall back to the `anthropic-agent-sdk` for lower-level control.
 
 | Feature             | How We Use It                                          |
 | ------------------- | ------------------------------------------------------ |

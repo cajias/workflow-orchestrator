@@ -51,15 +51,18 @@ function toWebRequest(req: IncomingMessage, body: string): Request {
   const host = req.headers.host || 'localhost';
   const url = `${protocol}://${host}${req.url}`;
 
+  // Convert headers safely without bracket notation
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(req.headers)) {
+    if (value) {
+      const headerValue = Array.isArray(value) ? value.join(', ') : value;
+      headers.set(key, headerValue);
+    }
+  }
+
   return new Request(url, {
     method: req.method,
-    headers: Object.entries(req.headers).reduce(
-      (acc, [key, value]) => {
-        if (value) acc[key] = Array.isArray(value) ? value.join(', ') : value;
-        return acc;
-      },
-      {} as Record<string, string>
-    ),
+    headers,
     body: ['GET', 'HEAD'].includes(req.method || '') ? undefined : body,
   });
 }

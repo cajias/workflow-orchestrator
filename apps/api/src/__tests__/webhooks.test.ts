@@ -399,10 +399,15 @@ describe('Webhook List Operation', () => {
     expect(webhooks.length).toBeGreaterThanOrEqual(3);
 
     // Verify sorted by createdAt (newest first)
+    // Using Array.at() to avoid object injection sink warnings
     for (let i = 1; i < webhooks.length; i++) {
-      const prev = new Date(webhooks[i - 1].createdAt).getTime();
-      const curr = new Date(webhooks[i].createdAt).getTime();
-      expect(prev).toBeGreaterThanOrEqual(curr);
+      const prevWebhook = webhooks.at(i - 1);
+      const currWebhook = webhooks.at(i);
+      if (prevWebhook && currWebhook) {
+        const prev = new Date(prevWebhook.createdAt).getTime();
+        const curr = new Date(currWebhook.createdAt).getTime();
+        expect(prev).toBeGreaterThanOrEqual(curr);
+      }
     }
   });
 });

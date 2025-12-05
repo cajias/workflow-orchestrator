@@ -10,7 +10,10 @@
 
 ## Executive Summary
 
-This document provides a comprehensive state-of-the-art review of using **Temporal.io** to orchestrate **Claude Code instances** and **Claude Agent SDK applications** for the Workflow Orchestrator platform. The analysis concludes that Temporal is exceptionally well-suited for this use case and provides a minimal, scalable architecture.
+This document provides a comprehensive state-of-the-art review of using **Temporal.io** to orchestrate
+**Claude Code instances** and **Claude Agent SDK applications** for the Workflow Orchestrator platform.
+The analysis concludes that Temporal is exceptionally well-suited for this use case and provides a minimal,
+scalable architecture.
 
 ### Key Findings
 
@@ -32,12 +35,12 @@ This document provides a comprehensive state-of-the-art review of using **Tempor
 
 ## Table of Contents
 
-1. [State of the Art Review](#state-of-the-art-review)
-2. [Architecture for Workflow Orchestrator](#architecture-for-workflow-orchestrator)
-3. [Minimal Implementation Roadmap](#minimal-implementation-roadmap)
-4. [Integration Patterns](#integration-patterns)
-5. [Scalability & Production](#scalability--production)
-6. [Decision Rationale](#decision-rationale)
+1. [State of the Art Review](#1-state-of-the-art-review)
+2. [Architecture for Workflow Orchestrator](#2-architecture-for-workflow-orchestrator)
+3. [Minimal Implementation Roadmap](#3-minimal-implementation-roadmap)
+4. [Integration Patterns](#4-integration-patterns)
+5. [Scalability & Production](#5-scalability--production)
+6. [Decision Rationale](#6-decision-rationale)
 
 ---
 
@@ -66,20 +69,20 @@ This document provides a comprehensive state-of-the-art review of using **Tempor
 
 #### Production Adoption Examples
 
-**1. OpenAI Internal Use**
+##### 1. OpenAI Internal Use
 
 - Asynchronous workflows and operations at scale
 - Image generation features powered by Temporal
 - Multi-step workflows with automatic recovery
 
-**2. Ambient Trading Agents** (Temporal Case Study)
+##### 2. Ambient Trading Agents (Temporal Case Study)
 
 - Three coordinated agents (Broker, Execution, Judge)
 - Temporal Schedules for proactive execution
 - Signals for inter-agent communication
 - Long-running workflows as "agent actors"
 
-**3. Anthropic Ecosystem**
+##### 3. Anthropic Ecosystem
 
 - `mcp-agent` framework implements "Building Effective Agents" patterns
 - Pause/resume/recovery for sophisticated workflows
@@ -98,28 +101,36 @@ This document provides a comprehensive state-of-the-art review of using **Tempor
 
 ### Comparison with Alternatives
 
-| Framework      | Durability | Human-in-Loop | State Management | Agent-Specific | Setup Complexity | CI/CD Integration | Caching    |
-| -------------- | ---------- | ------------- | ---------------- | -------------- | ---------------- | ----------------- | ---------- |
-| **Temporal**   | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐    | ⭐⭐⭐⭐⭐       | ⭐⭐⭐         | ⭐⭐⭐           | ⭐⭐⭐            | ⭐⭐⭐     |
-| **Dagger**     | ⭐⭐       | ⭐⭐          | ⭐⭐             | ⭐⭐⭐         | ⭐⭐⭐           | ⭐⭐⭐⭐⭐        | ⭐⭐⭐⭐⭐ |
-| **LangGraph**  | ⭐⭐⭐     | ⭐⭐          | ⭐⭐⭐⭐         | ⭐⭐⭐⭐⭐     | ⭐⭐⭐⭐         | ⭐⭐              | ⭐⭐⭐     |
-| **Dagster**    | ⭐⭐⭐⭐   | ⭐⭐⭐        | ⭐⭐⭐           | ⭐⭐           | ⭐⭐             | ⭐⭐⭐⭐          | ⭐⭐⭐⭐   |
-| **Airflow**    | ⭐⭐⭐     | ⭐⭐          | ⭐⭐             | ⭐             | ⭐⭐             | ⭐⭐⭐⭐          | ⭐⭐       |
-| **Plain Code** | ⭐         | ⭐⭐          | ⭐               | ⭐             | ⭐⭐⭐⭐⭐       | ⭐⭐              | ⭐         |
+| Framework      | Durability | Human-in-Loop | State Management | Agent-Specific | Setup Complexity | CI/CD Integration | Caching |
+| -------------- | ---------- | ------------- | ---------------- | -------------- | ---------------- | ----------------- | ------- |
+| **Temporal**   | 5/5        | 5/5           | 5/5              | 3/5            | 3/5              | 3/5               | 3/5     |
+| **Dagger**     | 2/5        | 2/5           | 2/5              | 3/5            | 3/5              | 5/5               | 5/5     |
+| **LangGraph**  | 3/5        | 2/5           | 4/5              | 5/5            | 4/5              | 2/5               | 3/5     |
+| **Dagster**    | 4/5        | 3/5           | 3/5              | 2/5            | 2/5              | 4/5               | 4/5     |
+| **Airflow**    | 3/5        | 2/5           | 2/5              | 1/5            | 2/5              | 4/5               | 2/5     |
+| **Plain Code** | 1/5        | 2/5           | 1/5              | 1/5            | 5/5              | 2/5               | 1/5     |
 
 #### Framework Descriptions
 
-**Temporal**: Durable execution platform with event sourcing, designed for long-running workflows that must survive failures. Excellent for human-in-the-loop and multi-agent coordination. Proven with OpenAI Agents SDK.
+**Temporal**: Durable execution platform with event sourcing, designed for long-running workflows
+that must survive failures. Excellent for human-in-the-loop and multi-agent coordination.
+Proven with OpenAI Agents SDK.
 
-**Dagger**: Container-native workflow runtime (by Docker creators) with native LLM integration. Excels at CI/CD, reproducible environments, and intelligent caching. Best for bounded workflows (minutes to hours) with strong CI/CD requirements.
+**Dagger**: Container-native workflow runtime (by Docker creators) with native LLM integration.
+Excels at CI/CD, reproducible environments, and intelligent caching. Best for bounded workflows
+(minutes to hours) with strong CI/CD requirements.
 
-**LangGraph**: Agent-specific graph framework with stateful execution. Purpose-built for LLM applications with complex agent reasoning patterns. Limited durability and human approval support.
+**LangGraph**: Agent-specific graph framework with stateful execution. Purpose-built for LLM
+applications with complex agent reasoning patterns. Limited durability and human approval support.
 
-**Dagster**: Data orchestration platform with software-defined assets. Strong for data pipelines and batch processing. Moderate agent support and human interaction capabilities.
+**Dagster**: Data orchestration platform with software-defined assets. Strong for data pipelines
+and batch processing. Moderate agent support and human interaction capabilities.
 
-**Airflow**: Battle-tested DAG-based scheduler for batch workflows. Primarily for data pipelines. Limited state management and human approval patterns.
+**Airflow**: Battle-tested DAG-based scheduler for batch workflows. Primarily for data pipelines.
+Limited state management and human approval patterns.
 
-**Plain Code**: Custom implementation. Maximum flexibility but requires building all orchestration primitives yourself.
+**Plain Code**: Custom implementation. Maximum flexibility but requires building all orchestration
+primitives yourself.
 
 #### Key Tradeoffs
 
@@ -134,17 +145,23 @@ This document provides a comprehensive state-of-the-art review of using **Tempor
 | **Agent-specific patterns**     | LangGraph       | Purpose-built for LLM agent reasoning graphs            |
 | **Data pipeline orchestration** | Dagster/Airflow | Mature platforms for batch data processing              |
 
-**Verdict**: Temporal provides the best balance of durability, human interaction, and production readiness for coding agents. **Dagger is strong alternative if CI/CD integration and containerization are primary requirements**, but lacks durability and human-in-the-loop support essential for long-running agent workflows.
+**Verdict**: Temporal provides the best balance of durability, human interaction, and production
+readiness for coding agents. **Dagger is strong alternative if CI/CD integration and
+containerization are primary requirements**, but lacks durability and human-in-the-loop support
+essential for long-running agent workflows.
 
-**Hybrid Approach**: Consider Temporal for orchestration with Dagger modules for containerized execution of specific activities - combining Temporal's durability with Dagger's reproducibility.
+**Hybrid Approach**: Consider Temporal for orchestration with Dagger modules for containerized
+execution of specific activities - combining Temporal's durability with Dagger's reproducibility.
 
 ### Deep Dive: Dagger for AI Agent Orchestration
 
-Dagger emerged as a workflow orchestration option in 2024 with native LLM integration. Here's a detailed evaluation:
+Dagger emerged as a workflow orchestration option in 2024 with native LLM integration.
+Here's a detailed evaluation:
 
 #### What is Dagger?
 
-Dagger is an open-source runtime for composable workflows, created by the founders of Docker. It transforms code into containerized operations that run in isolated, reproducible environments.
+Dagger is an open-source runtime for composable workflows, created by the founders of Docker.
+It transforms code into containerized operations that run in isolated, reproducible environments.
 
 **Core Philosophy**: "CI/CD as code that runs anywhere"
 **Latest Development**: Native LLM primitive (v0.18+, experimental)
@@ -235,7 +252,7 @@ Choose Temporal if:
 
 #### Hybrid Architecture Pattern
 
-```
+```text
 Temporal Workflow (Orchestration Layer)
 ├─ Activity 1: Analyze codebase
 │  └─ Calls Dagger module (containerized analysis)
@@ -260,7 +277,8 @@ Temporal Workflow (Orchestration Layer)
 
 ### Architecture Diagrams
 
-Complete architecture diagrams are embedded below. Each diagram is rendered natively in Notion using Mermaid.
+Complete architecture diagrams are embedded below. Each diagram is rendered natively in Notion
+using Mermaid.
 
 #### System Context Diagram
 
@@ -279,7 +297,8 @@ graph TB
     end
 
     subgraph System["Workflow Orchestrator Platform"]
-        Orchestrator["⚙️ Workflow Orchestrator<br/>Orchestrates autonomous AI agents<br/>to execute coding tasks"]
+        Orchestrator["⚙️ Workflow Orchestrator<br/>Orchestrates autonomous AI agents
+<br/>to execute coding tasks"]
     end
 
     User -->|Creates issues,<br/>reviews changes| GitHub
@@ -484,7 +503,8 @@ sequenceDiagram
     ProjectWF->>Agent: fetch_project_tasks(project_id)
     Agent-->>ProjectWF: List of tasks with dependencies
 
-    ProjectWF->>ProjectWF: Build dependency graph:<br/>Task 1 (independent)<br/>Task 2 (independent)<br/>Task 3 (depends on 1, 2)
+    ProjectWF->>ProjectWF: Build dependency graph:<br/>Task 1 (independent)<br/>
+Task 2 (independent)<br/>Task 3 (depends on 1, 2)
 
     Note over GitHub,Agent: Wave 1: Parallel Execution
     par Execute Tasks 1 & 2 in parallel
@@ -500,7 +520,8 @@ sequenceDiagram
     end
 
     Note over GitHub,Agent: Wave 2: Dependent Task
-    ProjectWF->>Task3: start_child_workflow<br/>(TaskExecutionWorkflow,<br/>context={depends_on: [1, 2]})
+    ProjectWF->>Task3: start_child_workflow<br/>(TaskExecutionWorkflow,
+<br/>context={depends_on: [1, 2]})
     Task3->>Agent: Execute agent for Task 3<br/>(with Task 1 & 2 results)
     Agent-->>Task3: Result 3
     Task3-->>ProjectWF: Completed
@@ -1113,7 +1134,8 @@ flowchart TD
     classDef errorStyle fill:#ffebee,stroke:#c62828,stroke-width:2px
 
     class Phase1,Phase2,Phase3,Phase4,Phase5,Phase6 phaseStyle
-    class ValidateEvent,NeedTool,AgentLoop,HasChanges,ApprovalReceived,IsApproved,ApplyLoop,WereChangesApplied decisionStyle
+    class ValidateEvent,NeedTool,AgentLoop,HasChanges,ApprovalReceived,IsApproved decisionStyle
+    class ApplyLoop,WereChangesApplied decisionStyle
     class LogInvalid,LogTimeout,LogReject,UpdateTimeout,UpdateReject errorStyle
 ```
 
@@ -1141,7 +1163,7 @@ flowchart TD
 
 **Code Structure**:
 
-```
+```text
 workflow-orchestrator/
 ├── pyproject.toml
 ├── .env.example
@@ -1246,7 +1268,7 @@ workflow-orchestrator/
 
 ### GitHub Issues → Temporal Workflows
 
-```
+```text
 GitHub Issue Lifecycle:
 
 Created → Labeled "agent-task" → Webhook → Start Workflow
@@ -1322,7 +1344,7 @@ def execute_agent_with_mcp_tools(task, context, tools):
 
 ### Human Approval Flow
 
-```
+```text
 Agent Proposes Changes:
     │
     ▼
@@ -1425,7 +1447,7 @@ spec:
 
 ### Cost Optimization
 
-**Temporal Cloud vs Self-Hosted**
+#### Temporal Cloud vs Self-Hosted
 
 | Factor                 | Temporal Cloud | Self-Hosted (K8s)            |
 | ---------------------- | -------------- | ---------------------------- |
@@ -1436,7 +1458,8 @@ spec:
 | **Scaling**            | Automatic      | Manual/KEDA                  |
 | **Reliability**        | 99.99% SLA     | Self-managed                 |
 
-**Recommendation**: Start with Temporal Cloud for fastest time-to-value. Consider self-hosted if cost becomes significant at scale.
+**Recommendation**: Start with Temporal Cloud for fastest time-to-value. Consider self-hosted if
+cost becomes significant at scale.
 
 ### Monitoring & Observability
 

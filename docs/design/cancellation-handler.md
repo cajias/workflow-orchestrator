@@ -75,7 +75,8 @@ def send_control_signal(session_id: str, signal_type: str):
 
 After an **Abort**:
 
-1. **Inspect**: Admin can `docker exec` into the stopped container (if we just killed the process, the container might exit, so we restart it with `sleep infinity` for inspection).
+1. **Inspect**: Admin can `docker exec` into the stopped container (if we just killed the process, the
+   container might exit, so we restart it with `sleep infinity` for inspection).
 2. **Resume**: Start a new agent process attached to the _same_ workspace volume.
 
 ## API Interface

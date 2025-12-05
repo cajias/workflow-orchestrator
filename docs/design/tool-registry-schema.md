@@ -2,7 +2,9 @@
 
 ## Overview
 
-The **Tool Registry** is the central authority for what tools are available to agents and what permissions are required to use them. It implements the security model defined in [ADR-0003](../adr/0003-security-boundaries.md).
+The **Tool Registry** is the central authority for what tools are available to agents and what
+permissions are required to use them. It implements the security model defined in
+[ADR-0003](../adr/0003-security-boundaries.md).
 
 ## Data Models
 
@@ -82,7 +84,8 @@ Returns the list of tools visible to the agent.
   - `context.role`: Role name (e.g., "CodeImplementer")
 - **Logic**:
   - Filter tools based on `DENY` rules in the role.
-  - (Optional) Filter tools based on capability availability (e.g., don't show `git` tools if no repo is mounted).
+  - (Optional) Filter tools based on capability availability (e.g., don't show `git` tools if no
+    repo is mounted).
 
 ### `check_permission(tool_name: str, context: AgentContext) -> PermissionResult`
 

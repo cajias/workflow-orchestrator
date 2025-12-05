@@ -146,7 +146,7 @@ The system cleanly separates concerns:
 
 ### 2. Event-Driven Flow
 
-```
+```text
 GitHub Event → Webhook → Temporal Workflow → Agent Activities → MCP Tools
 ```
 

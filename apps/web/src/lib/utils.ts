@@ -4,6 +4,8 @@
 
 import type { ExecutionStatus } from './types';
 
+export type { ExecutionStatus };
+
 export function getStatusColor(status: ExecutionStatus): string {
   switch (status) {
     case 'completed':
