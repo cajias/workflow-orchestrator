@@ -2,6 +2,9 @@ import { useParams } from 'react-router-dom';
 import styled from 'styled-components';
 
 import { EditorHeader, FlowCanvas, NodeToolbar } from '../components/editor';
+import { AgentTaskModal } from '../components/editor/AgentTaskModal';
+import { EdgePermissionModal } from '../components/editor/EdgePermissionModal';
+import { ToolModal } from '../components/editor/ToolModal';
 import { useWorkflowEditor } from '../hooks/useWorkflowEditor';
 
 const PageWrapper = styled.div`
@@ -44,10 +47,51 @@ export function WorkflowEditor() {
           onNodesChange={editor.onNodesChange}
           onEdgesChange={editor.onEdgesChange}
           onConnect={editor.onConnect}
+          onNodeClick={editor.onNodeClick}
           showJson={editor.showJson}
           dsl={editor.getDsl()}
         />
       </EditorContent>
+
+      <AgentTaskModal
+        isOpen={editor.isModalOpen}
+        onClose={editor.handleModalClose}
+        onSave={editor.handleModalSave}
+        initialData={
+          editor.editingNode?.data
+            ? {
+                name: editor.editingNode.data.name || '',
+                prompt: editor.editingNode.data.prompt || '',
+                agentType: editor.editingNode.data.agentType || 'claude',
+                model: editor.editingNode.data.model || 'claude-sonnet-4',
+                timeout: editor.editingNode.data.timeout,
+              }
+            : undefined
+        }
+      />
+
+      <ToolModal
+        isOpen={editor.isToolModalOpen}
+        onClose={editor.handleToolModalClose}
+        onSave={editor.handleToolModalSave}
+        initialData={
+          editor.editingToolNode?.data
+            ? {
+                name: editor.editingToolNode.data.name || '',
+                toolType: editor.editingToolNode.data.toolType || 'Read',
+                description: editor.editingToolNode.data.description,
+              }
+            : undefined
+        }
+      />
+
+      <EdgePermissionModal
+        isOpen={editor.isEdgePermissionModalOpen}
+        onClose={editor.handleEdgePermissionClose}
+        onSave={editor.handleEdgePermissionSave}
+        agentName={editor.agentNodeName}
+        toolName={editor.toolNodeName}
+      />
     </PageWrapper>
   );
 }

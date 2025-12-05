@@ -1,0 +1,183 @@
+import { useState, useEffect } from 'react';
+import styled from 'styled-components';
+import { toast } from 'sonner';
+
+import { Button, Input, Stack, Text } from '../../design-system';
+import {
+  ModalBody,
+  ModalCloseButton,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  ModalOverlay,
+  ModalTitle,
+} from '../../design-system/complex/Modal';
+
+interface ToolModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSave: (data: ToolData) => void;
+  initialData?: ToolData;
+}
+
+export interface ToolData {
+  name: string;
+  toolType: string;
+  description?: string;
+}
+
+// Common Claude Code tools
+const TOOL_TYPES = [
+  { value: 'Read', label: 'Read', description: 'Read files from the filesystem' },
+  { value: 'Write', label: 'Write', description: 'Write files to the filesystem' },
+  { value: 'Edit', label: 'Edit', description: 'Edit existing files' },
+  { value: 'Bash', label: 'Bash', description: 'Execute bash commands' },
+  { value: 'Grep', label: 'Grep', description: 'Search file contents with regex' },
+  { value: 'Glob', label: 'Glob', description: 'Find files by pattern' },
+  { value: 'WebSearch', label: 'Web Search', description: 'Search the web' },
+  { value: 'WebFetch', label: 'Web Fetch', description: 'Fetch web content' },
+  { value: 'Task', label: 'Task', description: 'Spawn sub-agents' },
+];
+
+const Label = styled.label`
+  display: block;
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+  font-weight: ${({ theme }) => theme.fontWeights.medium};
+  color: ${({ theme }) => theme.colors.textPrimary};
+  margin-bottom: ${({ theme }) => theme.spacing.xs};
+`;
+
+const Select = styled.select`
+  width: 100%;
+  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+  color: ${({ theme }) => theme.colors.textPrimary};
+  background-color: ${({ theme }) => theme.colors.background};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.radii.md};
+  outline: none;
+  transition: all ${({ theme }) => theme.transitions.fast};
+
+  &:focus {
+    border-color: ${({ theme }) => theme.colors.primary};
+    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.primary}20;
+  }
+
+  &:disabled {
+    background-color: ${({ theme }) => theme.colors.surface};
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+`;
+
+const TextArea = styled.textarea`
+  width: 100%;
+  min-height: 80px;
+  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+  font-family: ${({ theme }) => theme.fonts.body};
+  color: ${({ theme }) => theme.colors.textPrimary};
+  background-color: ${({ theme }) => theme.colors.background};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.radii.md};
+  outline: none;
+  resize: vertical;
+  transition: all ${({ theme }) => theme.transitions.fast};
+
+  &:focus {
+    border-color: ${({ theme }) => theme.colors.primary};
+    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.primary}20;
+  }
+`;
+
+export function ToolModal({ isOpen, onClose, onSave, initialData }: ToolModalProps) {
+  const [name, setName] = useState(initialData?.name || '');
+  const [toolType, setToolType] = useState(initialData?.toolType || 'Read');
+  const [description, setDescription] = useState(initialData?.description || '');
+
+  useEffect(() => {
+    if (initialData) {
+      setName(initialData.name);
+      setToolType(initialData.toolType);
+      setDescription(initialData.description || '');
+    }
+  }, [initialData]);
+
+  const handleSave = () => {
+    if (!name || !toolType) {
+      toast.error('Name and tool type are required');
+      return;
+    }
+
+    onSave({
+      name,
+      toolType,
+      description: description || undefined,
+    });
+    onClose();
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <ModalOverlay onClick={onClose}>
+      <ModalContent width="lg" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+        <ModalHeader>
+          <ModalTitle>Configure Tool</ModalTitle>
+          <ModalCloseButton onClick={onClose}>✕</ModalCloseButton>
+        </ModalHeader>
+
+        <ModalBody>
+          <Stack gap="md">
+            <div>
+              <Label htmlFor="toolType">Tool Type *</Label>
+              <Select id="toolType" value={toolType} onChange={(e) => setToolType(e.target.value)}>
+                {TOOL_TYPES.map((tool) => (
+                  <option key={tool.value} value={tool.value}>
+                    {tool.label}
+                  </option>
+                ))}
+              </Select>
+              <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+                {TOOL_TYPES.find((t) => t.value === toolType)?.description}
+              </Text>
+            </div>
+
+            <div>
+              <Label htmlFor="name">Tool Name *</Label>
+              <Input
+                id="name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g., read-config, search-logs"
+              />
+              <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+                A unique identifier for this tool instance
+              </Text>
+            </div>
+
+            <div>
+              <Label htmlFor="description">Description (optional)</Label>
+              <TextArea
+                id="description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Additional context about how this tool will be used..."
+              />
+            </div>
+          </Stack>
+        </ModalBody>
+
+        <ModalFooter>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={handleSave}>
+            Save Tool
+          </Button>
+        </ModalFooter>
+      </ModalContent>
+    </ModalOverlay>
+  );
+}

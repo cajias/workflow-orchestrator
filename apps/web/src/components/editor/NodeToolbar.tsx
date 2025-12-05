@@ -6,13 +6,23 @@ interface NodeToolbarProps {
   onAddNode: (type: string) => void;
 }
 
-type NodeType = 'agent' | 'sequence' | 'parallel' | 'conditional';
+type NodeType =
+  | 'agent'
+  | 'sequence'
+  | 'parallel'
+  | 'conditional'
+  | 'tool'
+  | 'sequenceContainer'
+  | 'parallelContainer';
 
 const NODE_TYPES: { type: NodeType; label: string }[] = [
   { type: 'agent', label: '+ Agent Task' },
+  { type: 'tool', label: '+ Tool' },
   { type: 'sequence', label: '+ Sequence' },
   { type: 'parallel', label: '+ Parallel' },
   { type: 'conditional', label: '+ Conditional' },
+  { type: 'sequenceContainer', label: '+ Sequence Container' },
+  { type: 'parallelContainer', label: '+ Parallel Container' },
 ];
 
 const Sidebar = styled.aside`
@@ -30,6 +40,13 @@ const nodeColors = {
       background-color: #3b82f655;
     }
   `,
+  tool: css`
+    background-color: #f59e0b33;
+    color: #f59e0b;
+    &:hover {
+      background-color: #f59e0b55;
+    }
+  `,
   sequence: css`
     background-color: #10b98133;
     color: #34d399;
@@ -45,10 +62,24 @@ const nodeColors = {
     }
   `,
   conditional: css`
-    background-color: #f59e0b33;
+    background-color: #fbbf2433;
     color: #fbbf24;
     &:hover {
-      background-color: #f59e0b55;
+      background-color: #fbbf2455;
+    }
+  `,
+  sequenceContainer: css`
+    background-color: #10b98133;
+    color: #10b981;
+    &:hover {
+      background-color: #10b98155;
+    }
+  `,
+  parallelContainer: css`
+    background-color: #8b5cf633;
+    color: #8b5cf6;
+    &:hover {
+      background-color: #8b5cf655;
     }
   `,
 };

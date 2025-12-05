@@ -13,13 +13,28 @@ import styled from 'styled-components';
 
 import 'reactflow/dist/style.css';
 import type { WorkflowDSL } from '../../lib/types';
-import { AgentTaskNode, ConditionalTaskNode, ParallelTaskNode, SequenceTaskNode } from '../nodes';
+import {
+  AgentTaskNode,
+  ConditionalTaskNode,
+  ParallelContainerNode,
+  ParallelTaskNode,
+  SequenceContainerNode,
+  SequenceTaskNode,
+  ToolNode,
+} from '../nodes';
+import { ToolAgentEdge } from '../edges';
 
 export interface NodeData {
   name?: string;
   prompt?: string;
   condition?: string;
   taskCount?: number;
+  agentType?: string;
+  model?: string;
+  allowedTools?: string;
+  timeout?: string;
+  toolType?: string;
+  description?: string;
 }
 
 const nodeTypes = {
@@ -27,6 +42,13 @@ const nodeTypes = {
   sequence: SequenceTaskNode,
   parallel: ParallelTaskNode,
   conditional: ConditionalTaskNode,
+  tool: ToolNode,
+  sequenceContainer: SequenceContainerNode,
+  parallelContainer: ParallelContainerNode,
+};
+
+const edgeTypes = {
+  toolAgent: ToolAgentEdge,
 };
 
 interface FlowCanvasProps {
@@ -35,6 +57,7 @@ interface FlowCanvasProps {
   onNodesChange: (changes: NodeChange[]) => void;
   onEdgesChange: (changes: EdgeChange[]) => void;
   onConnect: (connection: Connection) => void;
+  onNodeClick?: (event: React.MouseEvent, node: Node<NodeData>) => void;
   showJson: boolean;
   dsl: WorkflowDSL;
 }
@@ -65,6 +88,7 @@ export function FlowCanvas({
   onNodesChange,
   onEdgesChange,
   onConnect,
+  onNodeClick,
   showJson,
   dsl,
 }: FlowCanvasProps) {
@@ -81,7 +105,9 @@ export function FlowCanvas({
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
+          onNodeClick={onNodeClick}
           nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
           fitView
         >
           <Background variant={BackgroundVariant.Dots} />

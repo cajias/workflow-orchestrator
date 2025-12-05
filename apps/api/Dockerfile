@@ -1,12 +1,12 @@
-FROM oven/bun:1
+FROM node:20-alpine
 
 WORKDIR /app
 
 # Copy package files
-COPY package.json bun.lockb* ./
+COPY package.json package-lock.json* ./
 
 # Install dependencies
-RUN bun install --frozen-lockfile
+RUN npm ci
 
 # Copy source code
 COPY src/ ./src/
@@ -16,4 +16,4 @@ COPY tsconfig.json ./
 EXPOSE 3002
 
 # Run the server
-CMD ["bun", "run", "src/server.ts"]
+CMD ["npx", "tsx", "src/server.ts"]

@@ -83,7 +83,7 @@ services:
   #
   zigflow:
     image: ghcr.io/mrsimonemms/zigflow:latest
-    command: ['-f', '/workflows']
+    command: ['-f', '/workflows/agent-task.yaml', '-f', '/workflows/code-review.yaml']
     volumes:
       - ./workflows:/workflows:ro
     environment:

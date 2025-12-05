@@ -74,3 +74,20 @@ export const executionApi = {
       method: 'POST',
     }),
 };
+
+// Agent Runtime APIs
+export interface AgentInfo {
+  name: string;
+  description: string;
+  selected: boolean;
+}
+
+export interface AgentListResponse {
+  agents: AgentInfo[];
+}
+
+const AGENT_RUNTIME_BASE_URL = '/agent-runtime';
+
+export const agentApi = {
+  list: () => fetchJson<AgentListResponse>(`${AGENT_RUNTIME_BASE_URL}/agents`),
+};

@@ -36,6 +36,7 @@ import {
   type ProxyWebSocket,
 } from './routes/agent-proxy';
 import { handleExecutionRoute } from './routes/executions';
+import { handleMCPRoute } from './routes/mcp';
 import { handleWebhookRoute } from './routes/webhooks';
 import { handleWorkflowRoute } from './routes/workflows';
 import { CORS_HEADERS, jsonResponse } from './utils';
@@ -95,6 +96,9 @@ async function handleApiRoutes(req: Request, path: string): Promise<Response | n
   }
   if (path.startsWith('/webhooks')) {
     return handleWebhookRoute(req, path);
+  }
+  if (path.startsWith('/mcp')) {
+    return handleMCPRoute(req, path);
   }
   return null;
 }
@@ -231,5 +235,8 @@ server.listen(PORT, () => {
   logger.info('  POST /executions          - Start execution');
   logger.info('  GET  /webhooks            - List webhooks');
   logger.info('  POST /webhooks            - Register webhook');
+  logger.info('  GET  /mcp/servers         - List MCP servers');
+  logger.info('  GET  /mcp/tools           - List MCP tools');
+  logger.info('  GET  /mcp/tools/:name     - Get tool details');
   logger.info('  WS   /agent/:id/ws        - Agent proxy');
 });

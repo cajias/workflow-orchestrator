@@ -9,8 +9,16 @@ export interface WorkflowDSL {
     properties?: Record<string, { type: string; description?: string }>;
     required?: string[];
   };
+  tools?: ToolDefinition[];
   tasks: TaskDefinition[];
   timeout?: string;
+}
+
+export interface ToolDefinition {
+  name: string;
+  type: string;
+  description?: string;
+  requiresPermission?: boolean;
 }
 
 export type TaskDefinition = AgentTask | SequenceTask | ParallelTask | ConditionalTask;
@@ -18,6 +26,7 @@ export type TaskDefinition = AgentTask | SequenceTask | ParallelTask | Condition
 export interface AgentTask {
   name: string;
   type: 'agent';
+  agentType?: string;
   prompt: string;
   runtimeUrl?: string;
   config?: {
