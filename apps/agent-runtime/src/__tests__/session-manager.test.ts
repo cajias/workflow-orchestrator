@@ -4,8 +4,8 @@
  * Integration tests for session lifecycle management
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import type { SDKMessage, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
 
+import type { SDKMessage, SDKUserMessage } from '../agent-sdk-types';
 import { sessionManager } from '../session-manager';
 
 // Mock WebSocket for observer tests

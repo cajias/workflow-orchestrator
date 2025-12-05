@@ -45,7 +45,7 @@ export function getSelectedAgentName(): AgentName {
 
 /**
  * Dynamically load the Claude agent.
- * This allows running without @anthropic-ai/claude-agent-sdk installed.
+ * Requires `claude` CLI to be installed and authenticated.
  */
 async function loadClaudeAgent(): Promise<Agent> {
   try {
@@ -53,7 +53,7 @@ async function loadClaudeAgent(): Promise<Agent> {
     return new ClaudeAgent();
   } catch (error) {
     throw new Error(
-      `Failed to load Claude agent. Is @anthropic-ai/claude-agent-sdk installed? ${error}`
+      `Failed to load Claude agent. Is 'claude' CLI installed and authenticated? ${error}`
     );
   }
 }

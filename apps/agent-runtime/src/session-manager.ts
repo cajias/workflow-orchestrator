@@ -6,9 +6,9 @@
  * - Multiple WebSocket observers per session
  * - Session lifecycle tracking
  */
-import type { query, SDKMessage, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
 import type { ServerWebSocket } from 'bun';
 
+import type { AgentStream, SDKMessage, SDKUserMessage } from './agent-sdk-types';
 import type { WSOutputMessage } from './message-types';
 
 export type SessionStatus = 'starting' | 'running' | 'waiting_input' | 'completed' | 'failed';
@@ -24,8 +24,7 @@ export interface AgentSession {
   messageQueue: SDKUserMessage[];
 
   // Active stream reference for interrupts
-  // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
-  activeStream: ReturnType<typeof query> | null;
+  activeStream: AgentStream | null;
 
   // WebSocket observers (multiple allowed)
   observers: Set<ServerWebSocket>;

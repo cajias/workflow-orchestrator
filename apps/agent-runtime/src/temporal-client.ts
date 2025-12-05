@@ -4,8 +4,8 @@
  * Sends signals to Temporal workflows to report agent output and completion.
  */
 import { Client, Connection } from '@temporalio/client';
-import type { SDKMessage } from '@anthropic-ai/claude-agent-sdk';
 
+import type { SDKMessage } from './agent-sdk-types';
 import { env } from './config/env';
 import { logger } from './logger';
 
