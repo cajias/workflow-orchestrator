@@ -3,14 +3,16 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Copy package files
+# Copy workspace config files
+COPY tsconfig.base.json ./
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci
+# Copy web app
+COPY apps/web ./apps/web
 
-# Copy source code
-COPY . .
+# Install dependencies
+WORKDIR /app/apps/web
+RUN npm ci
 
 # Build the application
 RUN npm run build
@@ -19,10 +21,10 @@ RUN npm run build
 FROM nginx:alpine
 
 # Copy built assets from builder
-COPY --from=builder /app/dist /usr/share/nginx/html
+COPY --from=builder /app/apps/web/dist /usr/share/nginx/html
 
 # Copy nginx configuration
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
 
