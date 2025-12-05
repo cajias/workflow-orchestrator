@@ -43,7 +43,10 @@ interface UseNodeOperationsParams {
   openEdgePermissionModal: (connection: PendingConnection) => void;
 }
 
-function validateConnection(sourceNode: Node | undefined, targetNode: Node | undefined): boolean {
+function validateConnection(
+  sourceNode: Node<NodeData> | undefined,
+  targetNode: Node<NodeData> | undefined
+): boolean {
   if (!sourceNode || !targetNode) {
     return false;
   }
@@ -66,7 +69,7 @@ function validateConnection(sourceNode: Node | undefined, targetNode: Node | und
   return true;
 }
 
-function isAgentToolConnection(sourceNode: Node, targetNode: Node): boolean {
+function isAgentToolConnection(sourceNode: Node<NodeData>, targetNode: Node<NodeData>): boolean {
   return (
     (sourceNode.type === 'agent' && targetNode.type === 'tool') ||
     (sourceNode.type === 'tool' && targetNode.type === 'agent')
