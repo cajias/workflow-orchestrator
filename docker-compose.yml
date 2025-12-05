@@ -27,10 +27,12 @@ services:
 
   # Agent Runtime - runs Claude Code agents in isolated containers
   #
-  # To login:
-  #   1. Start container: docker-compose up agent-runtime
-  #   2. Login: docker exec -it workflow-orchestrator-agent-runtime-1 claude
-  #   3. Open the URL in your browser and complete OAuth
+  # Authentication options (in priority order):
+  #   1. CLAUDE_CODE_OAUTH_TOKEN env var (recommended for remote/CI)
+  #      - Generate token: claude setup-token
+  #      - Set in .env file: CLAUDE_CODE_OAUTH_TOKEN=claude-code-token-xxx
+  #   2. Mounted ~/.claude credentials (for local development)
+  #      - Login: docker exec -it workflow-orchestrator-agent-runtime-1 claude login
   #
   agent-runtime:
     build:
@@ -43,11 +45,12 @@ services:
       - PORT=3000
       - WORKSPACE_DIR=agent-workspace
       - TEMPORAL_ADDRESS=temporal:7233
+      - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-} # From .env or host env
     depends_on:
       - temporal
     volumes:
       - agent-workspaces:/root/agent-workspace
-      - agent-credentials:/root/.claude
+      - agent-credentials:/root/.claude # Fallback for local dev
     healthcheck:
       test: ['CMD', 'curl', '-f', 'http://localhost:3000/health']
       interval: 30s
