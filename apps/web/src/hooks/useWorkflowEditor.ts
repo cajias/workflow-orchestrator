@@ -100,10 +100,10 @@ export function useWorkflowEditor(id: string | undefined) {
             y: node.position.y - containerNode.position.y,
           },
         };
-        // eslint-disable-next-line sonarjs/deprecation
+        // Note: parentNode is React Flow's current API for parent-child relationships (not deprecated)
+        // See: https://reactflow.dev/learn/customization/custom-nodes#parent-child-relationships
       } else if (node.parentNode) {
         // Node was in a container but is no longer - remove parent relationship
-        // eslint-disable-next-line sonarjs/deprecation
         const oldParent = allNodes.find((n) => n.id === node.parentNode);
         return {
           ...node,

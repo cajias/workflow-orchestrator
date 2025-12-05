@@ -65,7 +65,8 @@ export function ToolAgentEdge({
   const handleLabelClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
     event.stopPropagation();
-    // Edge clicking will be handled by EdgePermissionDropdown
+    // Prevent click from bubbling to canvas (which would deselect the edge)
+    // Edge permission editing is handled via the permission modal in useWorkflowEditor
   }, []);
 
   // Color based on permission state

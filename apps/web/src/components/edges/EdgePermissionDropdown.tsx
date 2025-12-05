@@ -71,9 +71,10 @@ const OptionDescription = styled.div`
 function useClickOutside(ref: React.RefObject<HTMLDivElement>, onClose: () => void) {
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target;
+      // Type guard: MouseEvent.target is EventTarget, but we know it's a Node in the DOM
+      if (!(event.target instanceof Node)) return;
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
-      if (ref.current && target && !ref.current.contains(target as globalThis.Node)) {
+      if (ref.current && !ref.current.contains(event.target)) {
         onClose();
       }
     };
