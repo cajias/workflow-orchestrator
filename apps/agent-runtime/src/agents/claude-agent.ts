@@ -1,17 +1,18 @@
 /**
  * Claude Agent
  *
- * Real Claude Code agent implementation using the Claude Agent SDK.
+ * Real Claude Code agent implementation using the Claude Code CLI.
+ * Spawns `claude` process and communicates via stdin/stdout streaming.
+ *
+ * Authentication is handled via:
+ * 1. CLAUDE_CODE_OAUTH_TOKEN environment variable (subscription, remote containers)
+ * 2. ~/.claude credentials directory (subscription, local development)
+ * 3. ANTHROPIC_API_KEY environment variable (pay-per-token fallback)
  */
+import { spawn, type ChildProcess } from 'child_process';
 import { homedir } from 'os';
 import { join } from 'path';
-
-import {
-  query,
-  type Options,
-  type SDKUserMessage,
-  type SDKMessage,
-} from '@anthropic-ai/claude-agent-sdk';
+import { createInterface } from 'readline';
 
 import { WORKSPACE_DIR_NAME } from '../const';
 import type { QueryConfig } from '../message-types';
@@ -23,61 +24,123 @@ import type { Agent } from './types';
 const workspaceDirectory = join(homedir(), WORKSPACE_DIR_NAME);
 
 /**
- * Async generator that yields messages from a session's queue
+ * Message types from Claude Code CLI stream-json output
  */
-async function* generateMessages(
-  session: AgentSession,
-  signal?: AbortSignal
-): AsyncGenerator<SDKUserMessage> {
-  while (session.status === 'running' || session.status === 'starting') {
-    // Check if aborted
-    if (signal?.aborted) {
-      return;
-    }
+interface CLIMessage {
+  type: string;
+  [key: string]: unknown;
+}
 
-    while (session.messageQueue.length > 0) {
-      const message = session.messageQueue.shift();
-      if (message) yield message;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 10));
+/**
+ * Build CLI arguments for the `claude` command
+ */
+function buildClaudeArgs(config: QueryConfig): string[] {
+  const args = [
+    '--output-format',
+    'stream-json',
+    '--permission-mode',
+    'bypassPermissions',
+    '--dangerously-skip-permissions',
+  ];
+
+  // Add allowed tools if specified
+  if (config.allowedTools && config.allowedTools.length > 0) {
+    args.push('--allowedTools', ...config.allowedTools);
   }
+
+  return args;
 }
 
 /**
- * Create query options for the agent
+ * Spawn the `claude` CLI process
  */
-function createQueryOptions(session: AgentSession, config: QueryConfig): Options {
-  return {
-    permissionMode: 'bypassPermissions',
-    allowDangerouslySkipPermissions: true,
-    settingSources: ['local'],
+function spawnClaudeProcess(
+  prompt: string,
+  config: QueryConfig,
+  env: Record<string, string | undefined>
+): ChildProcess {
+  const args = buildClaudeArgs(config);
+
+  // eslint-disable-next-line sonarjs/no-os-command-from-path
+  return spawn('claude', ['-p', prompt, ...args], {
     cwd: workspaceDirectory,
-    stderr: (data: string) => {
-      sessionManager.broadcast(session.sessionId, { type: 'info', data });
-      if (session.workflowId) {
-        void sendAgentOutput(session.workflowId, session.sessionId, data);
-      }
+    env: {
+      ...process.env,
+      ...env,
+      // Environment variables are checked in priority order by Claude CLI:
+      // 1. CLAUDE_CODE_OAUTH_TOKEN (subscription)
+      // 2. ANTHROPIC_API_KEY (pay-per-token)
+      // 3. ~/.claude/ credentials (subscription)
     },
-    ...config,
-  };
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
 }
 
 /**
- * Handle a message from the agent stream
+ * Handle a message from the CLI stream
  */
-function handleAgentMessage(session: AgentSession, message: SDKMessage): ExecuteResult | null {
+function handleCLIMessage(session: AgentSession, message: CLIMessage): ExecuteResult | null {
   sessionManager.addOutput(session.sessionId, message);
 
+  // Broadcast to WebSocket clients
+  sessionManager.broadcast(session.sessionId, { type: 'agent_message', data: message });
+
+  // Send to Temporal workflow
   if (session.workflowId) {
     const chunk = JSON.stringify(message);
     void sendAgentOutput(session.workflowId, session.sessionId, chunk);
   }
 
+  // Check for completion
   if (message.type === 'result') {
     return { status: 'completed', output: session.output };
   }
 
   return null;
+}
+
+/**
+ * Setup stdout reader for CLI process
+ */
+function setupStdoutReader(
+  claude: ChildProcess,
+  session: AgentSession,
+  onResult: (result: ExecuteResult) => void
+): void {
+  if (!claude.stdout) return;
+
+  const stdoutReader = createInterface({ input: claude.stdout });
+  stdoutReader.on('line', (line) => {
+    try {
+      const message: CLIMessage = JSON.parse(line);
+      const messageResult = handleCLIMessage(session, message);
+      if (messageResult) {
+        onResult(messageResult);
+      }
+    } catch (parseError) {
+      // Invalid JSON, log as raw output
+      const errorMsg = parseError instanceof Error ? parseError.message : 'JSON parse error';
+      sessionManager.broadcast(session.sessionId, {
+        type: 'raw_output',
+        data: `${line} (parse error: ${errorMsg})`,
+      });
+    }
+  });
+}
+
+/**
+ * Setup stderr reader for CLI process
+ */
+function setupStderrReader(claude: ChildProcess, session: AgentSession): void {
+  if (!claude.stderr) return;
+
+  const stderrReader = createInterface({ input: claude.stderr });
+  stderrReader.on('line', (line) => {
+    sessionManager.broadcast(session.sessionId, { type: 'error', data: line });
+    if (session.workflowId) {
+      void sendAgentOutput(session.workflowId, session.sessionId, `[stderr] ${line}`);
+    }
+  });
 }
 
 /**
@@ -97,11 +160,60 @@ function completeSession(session: AgentSession, result: ExecuteResult): void {
 }
 
 /**
- * Claude Agent - uses the Claude Agent SDK to run Claude Code.
+ * Setup process exit handler
+ */
+function setupExitHandler(
+  claude: ChildProcess,
+  session: AgentSession,
+  resultRef: { current: ExecuteResult | null },
+  resolve: (result: ExecuteResult) => void
+): void {
+  claude.on('exit', (code, signal) => {
+    // Determine final result
+    if (resultRef.current) {
+      completeSession(session, resultRef.current);
+      resolve(resultRef.current);
+    } else if (code === 0) {
+      const finalResult: ExecuteResult = { status: 'completed', output: session.output };
+      completeSession(session, finalResult);
+      resolve(finalResult);
+    } else {
+      const errorResult: ExecuteResult = {
+        status: 'failed',
+        output: session.output,
+        error: signal ? `Killed by signal ${signal}` : `Exited with code ${code}`,
+      };
+      completeSession(session, errorResult);
+      resolve(errorResult);
+    }
+  });
+}
+
+/**
+ * Setup error handler
+ */
+function setupErrorHandler(
+  claude: ChildProcess,
+  session: AgentSession,
+  resolve: (result: ExecuteResult) => void
+): void {
+  claude.on('error', (error) => {
+    const errorResult: ExecuteResult = {
+      status: 'failed',
+      output: session.output,
+      error: `Failed to spawn claude CLI: ${error.message}`,
+    };
+    completeSession(session, errorResult);
+    resolve(errorResult);
+  });
+}
+
+/**
+ * Claude Agent - spawns the Claude Code CLI and communicates via stdin/stdout.
  */
 export class ClaudeAgent implements Agent {
   readonly name = 'claude';
-  readonly description = 'Real Claude Code agent using Claude Agent SDK';
+  readonly description = 'Real Claude Code agent using Claude Code CLI';
 
   async run(
     session: AgentSession,
@@ -111,46 +223,27 @@ export class ClaudeAgent implements Agent {
   ): Promise<ExecuteResult> {
     sessionManager.updateStatus(session.sessionId, 'running');
 
-    session.messageQueue.push({
-      type: 'user',
-      session_id: session.sessionId,
-      message: { role: 'user', content: prompt },
-    });
+    return new Promise<ExecuteResult>((resolve) => {
+      const resultRef = { current: null as ExecuteResult | null };
 
-    try {
-      const options = createQueryOptions(session, config);
-      session.activeStream = query({ prompt: generateMessages(session, signal), options });
+      // Spawn the Claude CLI process
+      const claude = spawnClaudeProcess(prompt, config, process.env);
 
-      for await (const message of session.activeStream) {
-        // Check if aborted between messages
-        if (signal?.aborted) {
-          const result: ExecuteResult = { status: 'interrupted', output: session.output };
-          sessionManager.complete(session.sessionId, result);
-          return result;
-        }
-
-        const result = handleAgentMessage(session, message);
-        if (result) {
-          completeSession(session, result);
-          return result;
-        }
+      // Handle abort signal
+      if (signal) {
+        signal.addEventListener('abort', () => {
+          claude.kill('SIGTERM');
+          resultRef.current = { status: 'interrupted', output: session.output };
+        });
       }
 
-      // Stream ended without result (interrupted)
-      const result: ExecuteResult = { status: 'interrupted', output: session.output };
-      sessionManager.complete(session.sessionId, result);
-      return result;
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      const result: ExecuteResult = {
-        status: 'failed',
-        output: session.output,
-        error: errorMessage,
-      };
-      completeSession(session, result);
-      return result;
-    } finally {
-      session.activeStream = null;
-    }
+      // Setup stream readers and handlers
+      setupStdoutReader(claude, session, (result) => {
+        resultRef.current = result;
+      });
+      setupStderrReader(claude, session);
+      setupExitHandler(claude, session, resultRef, resolve);
+      setupErrorHandler(claude, session, resolve);
+    });
   }
 }

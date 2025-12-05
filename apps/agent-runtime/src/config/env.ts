@@ -11,6 +11,9 @@ const envSchema = z.object({
   TEMPORAL_ADDRESS: z.string().default('localhost:7233'),
   TEMPORAL_NAMESPACE: z.string().default('default'),
   WORKSPACE_DIR: z.string().default('agent-workspace'),
+  // Authentication (optional - Claude CLI checks these in priority order)
+  CLAUDE_CODE_OAUTH_TOKEN: z.string().optional(), // Subscription (remote containers)
+  ANTHROPIC_API_KEY: z.string().optional(), // Pay-per-token (fallback)
 });
 
 export const env = envSchema.parse(process.env);
