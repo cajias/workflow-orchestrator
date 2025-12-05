@@ -5,7 +5,7 @@
 #
 # Authentication:
 #   For local dev: Mount ~/.claude from host
-#   For remote: Use port forwarding for OAuth login (see scripts/remote-login.sh)
+#   For remote: Use CLAUDE_CODE_OAUTH_TOKEN environment variable (see ADR-0004)
 
 FROM node:20-alpine AS base
 
