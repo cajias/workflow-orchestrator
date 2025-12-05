@@ -30,13 +30,17 @@ function createNode(type: string): Node<NodeData> {
   };
 }
 
+interface PendingConnection extends Connection {
+  type?: string;
+}
+
 interface UseNodeOperationsParams {
   nodes: Node<NodeData>[];
   setNodes: React.Dispatch<React.SetStateAction<Node<NodeData>[]>>;
   setEdges: React.Dispatch<React.SetStateAction<Edge[]>>;
   openAgentModal: (nodeId: string) => void;
   openToolModal: (nodeId: string) => void;
-  openEdgePermissionModal: (connection: Connection & { type?: string }) => void;
+  openEdgePermissionModal: (connection: PendingConnection) => void;
 }
 
 function validateConnection(sourceNode: Node | undefined, targetNode: Node | undefined): boolean {

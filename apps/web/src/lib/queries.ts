@@ -35,7 +35,7 @@ export function useCreateWorkflow() {
   return useMutation({
     mutationFn: (data: CreateWorkflowRequest) => workflowApi.create(data),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.workflows });
+      queryClient.invalidateQueries({ queryKey: queryKeys.workflows });
     },
   });
 }
@@ -46,8 +46,8 @@ export function useUpdateWorkflow() {
     mutationFn: ({ id, data }: { id: string; data: CreateWorkflowRequest }) =>
       workflowApi.update(id, data),
     onSuccess: (_, { id }) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.workflow(id) });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.workflows });
+      queryClient.invalidateQueries({ queryKey: queryKeys.workflow(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.workflows });
     },
   });
 }
@@ -57,7 +57,7 @@ export function useDeleteWorkflow() {
   return useMutation({
     mutationFn: (id: string) => workflowApi.delete(id),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.workflows });
+      queryClient.invalidateQueries({ queryKey: queryKeys.workflows });
     },
   });
 }
@@ -93,7 +93,7 @@ export function useRunWorkflow() {
     mutationFn: ({ workflowId, data }: { workflowId: string; data: RunWorkflowRequest }) =>
       executionApi.run(workflowId, data),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.executions });
+      queryClient.invalidateQueries({ queryKey: queryKeys.executions });
     },
   });
 }
@@ -103,8 +103,8 @@ export function useCancelExecution() {
   return useMutation({
     mutationFn: (id: string) => executionApi.cancel(id),
     onSuccess: (_, id) => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.execution(id) });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.executions });
+      queryClient.invalidateQueries({ queryKey: queryKeys.execution(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.executions });
     },
   });
 }

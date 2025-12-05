@@ -4,10 +4,11 @@ import type { Edge } from 'reactflow';
 
 import type { NodeData } from '../components/editor';
 
-function getNodesByType(
-  nodes: Node<NodeData>[],
-  connection: (Connection & { type?: string }) | null
-) {
+interface PendingConnection extends Connection {
+  type?: string;
+}
+
+function getNodesByType(nodes: Node<NodeData>[], connection: PendingConnection | null) {
   if (!connection) return { sourceNode: null, targetNode: null, agentNode: null, toolNode: null };
 
   const sourceNode = nodes.find((n) => n.id === connection.source) ?? null;
@@ -25,11 +26,9 @@ export function useEdgePermissionModal(
   setEdges: React.Dispatch<React.SetStateAction<Edge[]>>
 ) {
   const [isEdgePermissionModalOpen, setIsEdgePermissionModalOpen] = useState(false);
-  const [pendingConnection, setPendingConnection] = useState<
-    (Connection & { type?: string }) | null
-  >(null);
+  const [pendingConnection, setPendingConnection] = useState<PendingConnection | null>(null);
 
-  const openEdgePermissionModal = useCallback((connection: Connection & { type?: string }) => {
+  const openEdgePermissionModal = useCallback((connection: PendingConnection) => {
     setPendingConnection(connection);
     setIsEdgePermissionModalOpen(true);
   }, []);
