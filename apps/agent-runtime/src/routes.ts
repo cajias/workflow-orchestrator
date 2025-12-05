@@ -4,7 +4,7 @@
  * Extracted handlers for each HTTP endpoint to reduce complexity.
  */
 import type { QueryConfig, WSOutputMessage } from './message-types';
-import { sessionManager, type AgentSession, type ExecuteResult } from './session-manager';
+import { sessionManager } from './session-manager';
 import { runAgentSession, getCurrentAgentName } from './agent-runner';
 import { getAgentInfo, MockAgent } from './agents';
 
@@ -172,42 +172,41 @@ export async function handleExecute(req: Request): Promise<Response> {
   // Create session
   const session = sessionManager.create(sessionId, body.workflowId);
 
-  // Set up timeout
-  const timeoutPromise = createTimeoutPromise(session, sessionId, timeoutMs);
+  // Set up abort controller for timeout
+  const controller = new AbortController();
+  const { signal } = controller;
 
-  // Run session with timeout
-  const config = { ...defaultConfig, ...body.config };
-  const result = await Promise.race([
-    runAgentSession(session, body.prompt, config),
-    timeoutPromise,
-  ]);
+  const timeoutId = setTimeout(() => {
+    controller.abort();
+    sessionManager.interrupt(sessionId);
+  }, timeoutMs);
 
-  const response: ExecuteResponse = {
-    sessionId,
-    status: result.status,
-    error: result.error,
-  };
+  try {
+    // Run session with abort signal
+    const config = { ...defaultConfig, ...body.config };
+    const result = await runAgentSession(session, body.prompt, config, signal);
 
-  return Response.json(response);
-}
+    const response: ExecuteResponse = {
+      sessionId,
+      status: result.status,
+      error: result.error,
+    };
 
-function createTimeoutPromise(
-  session: AgentSession,
-  sessionId: string,
-  timeoutMs: number
-): Promise<ExecuteResult> {
-  return new Promise<ExecuteResult>((resolve) => {
-    setTimeout(() => {
-      if (session.status === 'running' || session.status === 'starting') {
-        sessionManager.interrupt(sessionId);
-        resolve({
-          status: 'failed',
-          output: session.output,
-          error: `Timeout after ${timeoutMs}ms`,
-        });
-      }
-    }, timeoutMs);
-  });
+    return Response.json(response);
+  } catch (error) {
+    // Handle any unexpected errors
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    return Response.json(
+      {
+        sessionId,
+        status: 'failed' as const,
+        error: errorMessage,
+      },
+      { status: 500 }
+    );
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 /**

@@ -14,10 +14,11 @@ import { getSelectedAgent, getSelectedAgentName } from './agents';
 export async function runAgentSession(
   session: AgentSession,
   initialPrompt: string,
-  config: QueryConfig
+  config: QueryConfig,
+  signal?: AbortSignal
 ): Promise<ExecuteResult> {
   const agent = await getSelectedAgent();
-  return agent.run(session, initialPrompt, config);
+  return agent.run(session, initialPrompt, config, signal);
 }
 
 /**

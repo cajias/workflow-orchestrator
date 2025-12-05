@@ -6,8 +6,9 @@
 
 export { jsonResponse, CORS_HEADERS } from './response';
 export {
-  generateId,
   generateWorkflowId,
+  generateExecutionId,
+  generateSessionId,
   generateWebhookId,
   generateRandomSuffix,
   generatePayloadId,

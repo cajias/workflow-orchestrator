@@ -9,6 +9,8 @@
   },
   "dependencies": {
     "@temporalio/client": "^1.13.2",
+    "pino": "^9.0.0",
+    "pino-pretty": "^11.0.0",
     "ws": "^8.18.0",
     "yaml": "^2.7.0",
     "zod": "^4.1.13"

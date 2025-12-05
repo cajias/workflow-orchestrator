@@ -4,6 +4,7 @@
  * REST endpoints for managing webhook registrations.
  * Webhooks are called when workflow execution events occur.
  */
+import { createChildLogger } from '../logger';
 import type {
   ExecutionStatus,
   WebhookEventType,
@@ -12,6 +13,8 @@ import type {
 } from '../types';
 import { CreateWebhookSchema, UpdateWebhookSchema, validateRequest } from '../schemas';
 import { generatePayloadId, generateWebhookId, jsonResponse } from '../utils';
+
+const logger = createChildLogger('webhooks');
 
 // In-memory storage (data resets on restart)
 const webhookStore = new Map<string, WebhookRegistration>();
@@ -181,8 +184,10 @@ export async function dispatchWebhook(
     try {
       await sendWebhookRequest(webhook, payload);
     } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error(`Failed to dispatch webhook ${webhook.id} to ${webhook.url}:`, err);
+      logger.error(
+        { err, webhookId: webhook.id, webhookUrl: webhook.url, event },
+        'Failed to dispatch webhook'
+      );
     }
   });
 

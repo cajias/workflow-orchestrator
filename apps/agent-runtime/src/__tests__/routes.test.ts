@@ -351,6 +351,74 @@ describe('Route Handlers', () => {
       const response = await handleExecute(request);
       expect(response.status).toBe(200);
     });
+
+    it('should handle timeout with abort controller', async () => {
+      const { runAgentSession } = await import('../agent-runner');
+
+      // Mock runAgentSession to simulate a long-running operation
+      (runAgentSession as ReturnType<typeof vi.fn>).mockImplementationOnce(
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
+        (session, _prompt, _config, signal) => {
+          return new Promise<{ status: 'completed' | 'failed' | 'interrupted'; output: never[] }>(
+            (resolve) => {
+              // Simulate work that checks abort signal
+              const checkInterval = setInterval(() => {
+                if (signal?.aborted) {
+                  clearInterval(checkInterval);
+                  resolve({ status: 'interrupted', output: session.output });
+                }
+              }, 10);
+
+              // This would complete after 1 second if not aborted
+              setTimeout(() => {
+                clearInterval(checkInterval);
+                resolve({ status: 'completed', output: session.output });
+              }, 1000);
+            }
+          );
+        }
+      );
+
+      const request = new Request('http://localhost/execute', {
+        method: 'POST',
+        body: JSON.stringify({
+          prompt: 'Test prompt',
+          timeoutMs: 100, // Will timeout before completion
+        }),
+      });
+
+      const response = await handleExecute(request);
+      expect(response.status).toBe(200);
+
+      const json = await response.json();
+      expect(json.status).toBe('interrupted');
+    });
+
+    it('should complete successfully before timeout', async () => {
+      const { runAgentSession } = await import('../agent-runner');
+
+      // Mock runAgentSession to complete quickly
+      (runAgentSession as ReturnType<typeof vi.fn>).mockImplementationOnce(
+        // eslint-disable-next-line @typescript-eslint/no-misused-promises
+        (session) => {
+          return Promise.resolve({ status: 'completed', output: session.output });
+        }
+      );
+
+      const request = new Request('http://localhost/execute', {
+        method: 'POST',
+        body: JSON.stringify({
+          prompt: 'Test prompt',
+          timeoutMs: 2000, // Long timeout, won't be reached
+        }),
+      });
+
+      const response = await handleExecute(request);
+      expect(response.status).toBe(200);
+
+      const json = await response.json();
+      expect(json.status).toBe('completed');
+    });
   });
 
   describe('WebSocket /ws', () => {

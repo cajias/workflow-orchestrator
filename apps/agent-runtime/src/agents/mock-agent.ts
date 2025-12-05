@@ -95,14 +95,33 @@ export class MockAgent implements Agent {
     }
   }
 
-  async run(session: AgentSession, prompt: string, _config: QueryConfig): Promise<ExecuteResult> {
+  async run(
+    session: AgentSession,
+    prompt: string,
+    _config: QueryConfig,
+    signal?: AbortSignal
+  ): Promise<ExecuteResult> {
     sessionManager.updateStatus(session.sessionId, 'running');
 
     // Simulate processing delay
     await new Promise((r) => setTimeout(r, mockConfig.delayMs));
 
+    // Check if aborted after delay
+    if (signal?.aborted) {
+      const result: ExecuteResult = { status: 'interrupted', output: session.output };
+      sessionManager.complete(session.sessionId, result);
+      return result;
+    }
+
     // Broadcast simulated output messages
     for (const message of mockConfig.outputMessages) {
+      // Check if aborted before each message
+      if (signal?.aborted) {
+        const result: ExecuteResult = { status: 'interrupted', output: session.output };
+        sessionManager.complete(session.sessionId, result);
+        return result;
+      }
+
       const output = {
         type: 'assistant' as const,
         message: { role: 'assistant' as const, content: message },

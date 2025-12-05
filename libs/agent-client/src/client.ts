@@ -42,54 +42,105 @@ export class AgentClient {
 
   /**
    * Connect to the agent runtime
+   * @param timeoutMs Connection timeout in milliseconds (default: 30000)
    */
-  async connect(): Promise<void> {
+  async connect(timeoutMs = 30000): Promise<void> {
     if (this.ws?.readyState === WebSocket.OPEN) {
       return;
     }
 
     return new Promise((resolve, reject) => {
       const wsUrl = this.options.url.replace(/^http/, 'ws') + '/ws';
+      this.ws = this.createWebSocket(wsUrl);
 
-      this.ws = new ReconnectingWebSocket(wsUrl, [], {
-        WebSocket: WebSocket as unknown as new (
-          url: string,
-          protocols?: string | string[]
-        ) => globalThis.WebSocket,
-        maxRetries: this.options.autoReconnect ? this.options.maxReconnectAttempts : 0,
-        minReconnectionDelay: this.options.reconnectDelay,
-        maxReconnectionDelay: this.options.reconnectDelay * 10,
-        reconnectionDelayGrowFactor: 1.5,
-        connectionTimeout: 5000,
-      });
+      const connectionState = { isResolved: false };
+      const timeoutId = this.setupConnectionTimeout(timeoutMs, connectionState, reject);
+      const cleanup = this.createCleanupHandler(timeoutId);
 
-      const onOpen = () => {
-        // Wait for connected message before resolving
-      };
+      this.attachEventListeners(this.ws, connectionState, cleanup, resolve, reject);
+    });
+  }
 
-      const onMessage = (event: MessageEvent) => {
-        try {
-          const message = JSON.parse(event.data as string) as WSOutputMessage;
-          this.handleMessage(message, resolve);
-        } catch {
-          this.emitter.emit('error', 'Failed to parse message');
-        }
-      };
+  private createWebSocket(wsUrl: string): ReconnectingWebSocket {
+    return new ReconnectingWebSocket(wsUrl, [], {
+      WebSocket: WebSocket as unknown as new (
+        url: string,
+        protocols?: string | string[]
+      ) => globalThis.WebSocket,
+      maxRetries: this.options.autoReconnect ? this.options.maxReconnectAttempts : 0,
+      minReconnectionDelay: this.options.reconnectDelay,
+      maxReconnectionDelay: this.options.reconnectDelay * 10,
+      reconnectionDelayGrowFactor: 1.5,
+      connectionTimeout: 5000,
+    });
+  }
 
-      const onClose = () => {
-        this.emitter.emit('disconnected');
-      };
+  private setupConnectionTimeout(
+    timeoutMs: number,
+    state: { isResolved: boolean },
+    reject: (reason: Error) => void
+  ): ReturnType<typeof setTimeout> {
+    return setTimeout(() => {
+      if (!state.isResolved) {
+        state.isResolved = true;
+        this.cleanupConnectionError();
+        reject(new Error('Connection timeout'));
+      }
+    }, timeoutMs);
+  }
 
-      const onError = (event: ErrorEvent) => {
+  private createCleanupHandler(timeoutId: ReturnType<typeof setTimeout>): () => void {
+    return () => {
+      clearTimeout(timeoutId);
+      this.cleanupConnectionError();
+    };
+  }
+
+  private cleanupConnectionError(): void {
+    // Placeholder for cleanup - actual listener removed in attachEventListeners
+  }
+
+  private attachEventListeners(
+    ws: ReconnectingWebSocket,
+    state: { isResolved: boolean },
+    cleanup: () => void,
+    resolve: () => void,
+    reject: (reason: Error) => void
+  ): void {
+    const onMessage = (event: MessageEvent) => {
+      try {
+        const message = JSON.parse(event.data as string) as WSOutputMessage;
+        this.handleMessage(message, () => {
+          if (!state.isResolved) {
+            state.isResolved = true;
+            cleanup();
+            resolve();
+          }
+        });
+      } catch {
+        this.emitter.emit('error', 'Failed to parse message');
+      }
+    };
+
+    const onClose = () => this.emitter.emit('disconnected');
+    const onError = (event: ErrorEvent) => {
+      this.emitter.emit('error', event.message || 'Connection error');
+    };
+
+    const onConnectionError = (event: ErrorEvent) => {
+      if (!state.isResolved) {
+        state.isResolved = true;
+        cleanup();
+        ws.removeEventListener('error', onConnectionError);
         this.emitter.emit('error', event.message || 'Connection error');
         reject(new Error(event.message || 'Connection error'));
-      };
+      }
+    };
 
-      this.ws.addEventListener('open', onOpen);
-      this.ws.addEventListener('message', onMessage);
-      this.ws.addEventListener('close', onClose);
-      this.ws.addEventListener('error', onError);
-    });
+    ws.addEventListener('message', onMessage);
+    ws.addEventListener('close', onClose);
+    ws.addEventListener('error', onError);
+    ws.addEventListener('error', onConnectionError);
   }
 
   /**

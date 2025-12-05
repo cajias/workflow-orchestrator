@@ -19,8 +19,14 @@ export interface Agent {
   /**
    * Run the agent with the given session and prompt.
    * The agent should update the session status and broadcast messages to observers.
+   * @param signal Optional AbortSignal to cancel the execution
    */
-  run(session: AgentSession, prompt: string, config: QueryConfig): Promise<ExecuteResult>;
+  run(
+    session: AgentSession,
+    prompt: string,
+    config: QueryConfig,
+    signal?: AbortSignal
+  ): Promise<ExecuteResult>;
 }
 
 /**

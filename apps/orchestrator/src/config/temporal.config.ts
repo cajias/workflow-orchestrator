@@ -1,6 +1,8 @@
 /**
  * Temporal configuration
  */
+import { env } from './env';
+
 export interface TemporalConfig {
   address: string;
   namespace: string;
@@ -9,8 +11,8 @@ export interface TemporalConfig {
 
 export function getTemporalConfig(): TemporalConfig {
   return {
-    address: process.env['TEMPORAL_ADDRESS'] || 'localhost:7233',
-    namespace: process.env['TEMPORAL_NAMESPACE'] || 'default',
-    taskQueue: process.env['TEMPORAL_TASK_QUEUE'] || 'workflow-orchestrator-queue',
+    address: env.TEMPORAL_ADDRESS,
+    namespace: env.TEMPORAL_NAMESPACE,
+    taskQueue: env.TEMPORAL_TASK_QUEUE,
   };
 }

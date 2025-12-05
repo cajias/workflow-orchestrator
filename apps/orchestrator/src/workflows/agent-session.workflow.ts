@@ -6,6 +6,7 @@
  * session info and observe output.
  */
 import { proxyActivities, defineSignal, defineQuery, setHandler } from '@temporalio/workflow';
+import { nanoid } from 'nanoid';
 
 import type * as activities from '../activities';
 
@@ -202,5 +203,5 @@ function updateStateOnComplete(
 }
 
 function generateSessionId(): string {
-  return `sess-${globalThis.crypto.randomUUID().slice(0, 8)}`;
+  return `sess-${nanoid(12)}`;
 }

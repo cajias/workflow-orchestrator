@@ -6,6 +6,7 @@
 import { Client, Connection } from '@temporalio/client';
 import type { SDKMessage } from '@anthropic-ai/claude-agent-sdk';
 
+import { env } from './config/env';
 import { logger } from './logger';
 
 // Signal names (must match workflow definitions)
@@ -27,8 +28,8 @@ let client: Client | null = null;
 async function getClient(): Promise<Client> {
   if (client) return client;
 
-  const address = process.env['TEMPORAL_ADDRESS'] || 'localhost:7233';
-  const namespace = process.env['TEMPORAL_NAMESPACE'] || 'default';
+  const address = env.TEMPORAL_ADDRESS;
+  const namespace = env.TEMPORAL_NAMESPACE;
 
   try {
     const connection = await Connection.connect({ address });

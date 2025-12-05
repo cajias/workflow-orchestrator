@@ -1,9 +1,10 @@
 /**
  * Application constants
  */
+import { env } from './config/env';
 
 // Server configuration
-export const SERVER_PORT = process.env['PORT'] ? parseInt(process.env['PORT'], 10) : 3000;
+export const SERVER_PORT = env.PORT;
 
 // Workspace configuration
-export const WORKSPACE_DIR_NAME = process.env['WORKSPACE_DIR'] || 'agent-workspace';
+export const WORKSPACE_DIR_NAME = env.WORKSPACE_DIR;

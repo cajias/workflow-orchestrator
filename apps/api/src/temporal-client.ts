@@ -5,13 +5,15 @@
  */
 import { Client, Connection } from '@temporalio/client';
 
+import { env } from './config/env';
+
 let client: Client | null = null;
 
 export async function getTemporalClient(): Promise<Client> {
   if (client) return client;
 
-  const address = process.env['TEMPORAL_ADDRESS'] ?? 'localhost:7233';
-  const namespace = process.env['TEMPORAL_NAMESPACE'] ?? 'default';
+  const address = env.TEMPORAL_ADDRESS;
+  const namespace = env.TEMPORAL_NAMESPACE;
 
   const connection = await Connection.connect({ address });
   client = new Client({ connection, namespace });

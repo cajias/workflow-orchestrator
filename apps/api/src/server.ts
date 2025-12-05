@@ -25,6 +25,8 @@ import { parse as parseUrl } from 'url';
 
 import { WebSocketServer, WebSocket } from 'ws';
 
+import { env } from './config/env';
+import { logger } from './logger';
 import {
   handleAgentProxyClose,
   handleAgentProxyMessage,
@@ -39,7 +41,7 @@ import { handleWorkflowRoute } from './routes/workflows';
 import { CORS_HEADERS, jsonResponse } from './utils';
 
 // Server configuration
-const PORT = parseInt(process.env['PORT'] ?? '3002', 10);
+const PORT = env.PORT;
 
 /**
  * Convert Node.js IncomingMessage to Web Request
@@ -138,8 +140,7 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
 // Create HTTP server
 const server = createServer((req, res) => {
   handleRequest(req, res).catch((err) => {
-    // eslint-disable-next-line no-console
-    console.error('Request error:', err);
+    logger.error({ err, url: req.url, method: req.method }, 'Request error');
     res.statusCode = 500;
     res.end('Internal Server Error');
   });
@@ -187,8 +188,7 @@ async function handleUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer)
 // Handle HTTP upgrade for WebSocket
 server.on('upgrade', (req, socket, head) => {
   handleUpgrade(req, socket, head).catch((err) => {
-    // eslint-disable-next-line no-console
-    console.error('Upgrade error:', err);
+    logger.error({ err, url: req.url }, 'Upgrade error');
     socket.destroy();
   });
 });
@@ -219,17 +219,14 @@ wss.on('connection', (ws: ExtendedWebSocket) => {
 
 // Start server
 server.listen(PORT, () => {
-  /* eslint-disable no-console */
-  console.log(`API Server started`);
-  console.log(`  Port: ${PORT}`);
-  console.log(`  Endpoints:`);
-  console.log(`    GET  /health              - Health check`);
-  console.log(`    GET  /workflows           - List workflows`);
-  console.log(`    POST /workflows           - Create workflow`);
-  console.log(`    GET  /executions          - List executions`);
-  console.log(`    POST /executions          - Start execution`);
-  console.log(`    GET  /webhooks            - List webhooks`);
-  console.log(`    POST /webhooks            - Register webhook`);
-  console.log(`    WS   /agent/:id/ws        - Agent proxy`);
-  /* eslint-enable no-console */
+  logger.info({ port: PORT }, 'API Server started');
+  logger.info('Available endpoints:');
+  logger.info('  GET  /health              - Health check');
+  logger.info('  GET  /workflows           - List workflows');
+  logger.info('  POST /workflows           - Create workflow');
+  logger.info('  GET  /executions          - List executions');
+  logger.info('  POST /executions          - Start execution');
+  logger.info('  GET  /webhooks            - List webhooks');
+  logger.info('  POST /webhooks            - Register webhook');
+  logger.info('  WS   /agent/:id/ws        - Agent proxy');
 });

@@ -16,11 +16,23 @@ export class EchoAgent implements Agent {
   readonly name = 'echo';
   readonly description = 'Echo agent that returns the prompt (for debugging)';
 
-  async run(session: AgentSession, prompt: string, _config: QueryConfig): Promise<ExecuteResult> {
+  async run(
+    session: AgentSession,
+    prompt: string,
+    _config: QueryConfig,
+    signal?: AbortSignal
+  ): Promise<ExecuteResult> {
     sessionManager.updateStatus(session.sessionId, 'running');
 
     // Small delay to simulate processing
     await new Promise((r) => setTimeout(r, 50));
+
+    // Check if aborted after delay
+    if (signal?.aborted) {
+      const result: ExecuteResult = { status: 'interrupted', output: session.output };
+      sessionManager.complete(session.sessionId, result);
+      return result;
+    }
 
     // Echo the prompt
     const output = {

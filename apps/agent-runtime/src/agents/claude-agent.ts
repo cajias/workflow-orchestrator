@@ -25,8 +25,16 @@ const workspaceDirectory = join(homedir(), WORKSPACE_DIR_NAME);
 /**
  * Async generator that yields messages from a session's queue
  */
-async function* generateMessages(session: AgentSession): AsyncGenerator<SDKUserMessage> {
+async function* generateMessages(
+  session: AgentSession,
+  signal?: AbortSignal
+): AsyncGenerator<SDKUserMessage> {
   while (session.status === 'running' || session.status === 'starting') {
+    // Check if aborted
+    if (signal?.aborted) {
+      return;
+    }
+
     while (session.messageQueue.length > 0) {
       const message = session.messageQueue.shift();
       if (message) yield message;
@@ -95,7 +103,12 @@ export class ClaudeAgent implements Agent {
   readonly name = 'claude';
   readonly description = 'Real Claude Code agent using Claude Agent SDK';
 
-  async run(session: AgentSession, prompt: string, config: QueryConfig): Promise<ExecuteResult> {
+  async run(
+    session: AgentSession,
+    prompt: string,
+    config: QueryConfig,
+    signal?: AbortSignal
+  ): Promise<ExecuteResult> {
     sessionManager.updateStatus(session.sessionId, 'running');
 
     session.messageQueue.push({
@@ -106,9 +119,16 @@ export class ClaudeAgent implements Agent {
 
     try {
       const options = createQueryOptions(session, config);
-      session.activeStream = query({ prompt: generateMessages(session), options });
+      session.activeStream = query({ prompt: generateMessages(session, signal), options });
 
       for await (const message of session.activeStream) {
+        // Check if aborted between messages
+        if (signal?.aborted) {
+          const result: ExecuteResult = { status: 'interrupted', output: session.output };
+          sessionManager.complete(session.sessionId, result);
+          return result;
+        }
+
         const result = handleAgentMessage(session, message);
         if (result) {
           completeSession(session, result);
