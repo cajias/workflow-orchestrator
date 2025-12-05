@@ -78,35 +78,73 @@ We will use **Claude Code CLI with OAuth authentication** instead of the Agent S
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Three-Legged OAuth (3LO) for Headless Environments
+### Remote/Cloud Container Authentication
 
-For CI/CD or fully automated environments where browser-based OAuth isn't possible:
+For remote containers (ECS, Kubernetes, cloud VMs) where you can't mount local `~/.claude`:
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                      3LO Headless Authentication                             │
+│                      Remote Container Authentication                         │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
-│  Option A: Pre-authenticated Volume                                         │
-│  ─────────────────────────────────────                                      │
-│  1. Authenticate locally: claude login                                      │
-│  2. Copy ~/.claude to secure storage (e.g., AWS Secrets Manager)           │
-│  3. Mount credentials into container at runtime                             │
-│                                                                              │
-│  Option B: OAuth Device Flow (if supported)                                 │
-│  ───────────────────────────────────────────                                │
-│  1. Container starts and requests device code                               │
-│  2. User visits URL and enters code                                         │
-│  3. Container polls for token completion                                    │
-│  4. Credentials saved to container's ~/.claude                              │
-│                                                                              │
-│  Option C: Service Account (future)                                         │
+│  RECOMMENDED: Long-lived OAuth Token                                        │
 │  ────────────────────────────────────                                       │
-│  1. Anthropic provides service account credentials                          │
-│  2. No user interaction required                                            │
-│  3. Tied to organization's Claude subscription                              │
+│  1. On any machine with browser (once):                                     │
+│     $ claude setup-token                                                    │
+│     Output: claude-code-token-abc123...                                     │
+│                                                                              │
+│  2. Store token in secrets manager (AWS Secrets Manager, K8s Secret, etc)   │
+│                                                                              │
+│  3. Inject into container as environment variable:                          │
+│     CLAUDE_CODE_OAUTH_TOKEN=claude-code-token-abc123...                     │
+│                                                                              │
+│  Benefits:                                                                  │
+│  - Uses subscription (no API key billing)                                   │
+│  - Long-lived (doesn't expire every 6 hours like auth.json)                │
+│  - Works in any remote environment                                          │
 │                                                                              │
 └─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      Alternative: API Key Fallback                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  If OAuth token doesn't work, fall back to API key:                         │
+│  ANTHROPIC_API_KEY=sk-ant-...                                               │
+│                                                                              │
+│  Note: This uses pay-per-token billing, not subscription.                   │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Authentication Priority
+
+Claude Code checks credentials in this order:
+
+1. `CLAUDE_CODE_OAUTH_TOKEN` environment variable (subscription)
+2. `ANTHROPIC_API_KEY` environment variable (pay-per-token)
+3. `~/.claude/` credentials directory (subscription)
+
+### Container Setup for Remote Deployment
+
+```bash
+# Step 1: Generate token (one-time, on any machine with browser)
+claude setup-token
+# Copy the output token
+
+# Step 2: Store in secrets manager
+aws secretsmanager create-secret \
+  --name orchestrator/claude-oauth-token \
+  --secret-string "claude-code-token-abc123..."
+
+# Step 3: Pre-configure container to skip onboarding
+mkdir -p ~/.config/claude-code
+cat > ~/.claude.json << 'EOF'
+{
+  "hasCompletedOnboarding": true,
+  "shiftEnterKeyBindingInstalled": true
+}
+EOF
 ```
 
 ### Credential Storage
@@ -154,7 +192,8 @@ function startClaudeSession(prompt: string, sessionId: string) {
     {
       env: {
         ...process.env,
-        // No ANTHROPIC_API_KEY needed - uses ~/.claude credentials
+        // Remote: CLAUDE_CODE_OAUTH_TOKEN from secrets manager
+        // Local: Uses ~/.claude credentials automatically
       },
     }
   );
@@ -182,6 +221,18 @@ services:
       # No ANTHROPIC_API_KEY - uses mounted credentials
 ```
 
+**Kubernetes/ECS (remote deployment):**
+
+```yaml
+# Inject OAuth token from secrets manager
+env:
+  - name: CLAUDE_CODE_OAUTH_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: claude-oauth
+        key: token
+```
+
 ## Consequences
 
 ### Positive
@@ -206,11 +257,13 @@ services:
 1. Remove `ANTHROPIC_API_KEY` references from documentation
 2. Update QUICKSTART.md with `claude login` instructions
 3. Update docker-compose.yml to mount credentials volume
-4. Update AWS infrastructure to handle credential volumes instead of API key secrets
+4. For remote deployment:
+   - Generate OAuth token via `claude setup-token`
+   - Store in secrets manager (AWS Secrets Manager, K8s Secret)
+   - Inject as `CLAUDE_CODE_OAUTH_TOKEN` environment variable
 
 ## References
 
 - [Claude Code Documentation](https://docs.anthropic.com/en/docs/claude-code)
-- [OAuth 2.0 Device Authorization Grant](https://datatracker.ietf.org/doc/html/rfc8628)
 - [ADR-0003: Security Boundaries](./0003-security-boundaries.md)
 - [Workflow UI Architecture](../design/workflow-ui-architecture.md)
