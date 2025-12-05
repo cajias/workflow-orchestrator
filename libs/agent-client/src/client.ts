@@ -27,11 +27,13 @@ type ClientEvents = {
 };
 
 export class AgentClient {
-  private ws: ReconnectingWebSocket | null = null;
+  private ws: ReconnectingWebSocket | null;
   private options: Required<AgentClientOptions>;
-  private emitter: Emitter<ClientEvents> = mitt<ClientEvents>();
+  private emitter: Emitter<ClientEvents>;
 
   constructor(options: AgentClientOptions) {
+    this.ws = null;
+    this.emitter = mitt<ClientEvents>();
     this.options = {
       url: options.url,
       autoReconnect: options.autoReconnect ?? false,
@@ -62,11 +64,13 @@ export class AgentClient {
   }
 
   private createWebSocket(wsUrl: string): ReconnectingWebSocket {
+    type WebSocketConstructor = new (
+      url: string,
+      protocols?: string | string[]
+    ) => globalThis.WebSocket;
+
     return new ReconnectingWebSocket(wsUrl, [], {
-      WebSocket: WebSocket as unknown as new (
-        url: string,
-        protocols?: string | string[]
-      ) => globalThis.WebSocket,
+      WebSocket: WebSocket as unknown as WebSocketConstructor,
       maxRetries: this.options.autoReconnect ? this.options.maxReconnectAttempts : 0,
       minReconnectionDelay: this.options.reconnectDelay,
       maxReconnectionDelay: this.options.reconnectDelay * 10,
@@ -107,7 +111,7 @@ export class AgentClient {
     resolve: () => void,
     reject: (reason: Error) => void
   ): void {
-    const onMessage = (event: MessageEvent) => {
+    const onMessage = (event: MessageEvent): void => {
       try {
         const message = JSON.parse(event.data as string) as WSOutputMessage;
         this.handleMessage(message, () => {
@@ -122,8 +126,10 @@ export class AgentClient {
       }
     };
 
-    const onClose = () => this.emitter.emit('disconnected');
-    const onError = (event: ErrorEvent) => {
+    const onClose = (): void => {
+      this.emitter.emit('disconnected');
+    };
+    const onError = (event: ErrorEvent): void => {
       this.emitter.emit('error', event.message || 'Connection error');
     };
 
