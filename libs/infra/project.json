@@ -21,6 +21,14 @@
         "format": ["cjs"],
         "bundle": false
       }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/infra/jest.config.js",
+        "passWithNoTests": false
+      }
     }
   }
 }

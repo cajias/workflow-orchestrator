@@ -202,11 +202,5 @@ function updateStateOnComplete(
 }
 
 function generateSessionId(): string {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  let result = 'sess-';
-  for (let i = 0; i < 8; i++) {
-    // eslint-disable-next-line sonarjs/pseudo-random -- Not security critical, just for session identification
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return result;
+  return `sess-${globalThis.crypto.randomUUID().slice(0, 8)}`;
 }

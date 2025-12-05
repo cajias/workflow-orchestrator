@@ -7,7 +7,7 @@ services:
       - '7233:7233' # Temporal gRPC
       - '8233:8233' # Temporal Web UI
     environment:
-      - DB=postgresql
+      - DB=postgres12
       - DB_PORT=5432
       - POSTGRES_USER=temporal
       - POSTGRES_PWD=temporal
@@ -72,6 +72,24 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+
+  # Zigflow - YAML-based workflow engine (CNCF Serverless Workflow spec)
+  #
+  # Workflows are defined in ./workflows/*.yaml
+  # Zigflow runs as a Temporal worker and executes HTTP calls to agent-runtime
+  #
+  zigflow:
+    image: ghcr.io/mrsimonemms/zigflow:latest
+    command: ['-f', '/workflows']
+    volumes:
+      - ./workflows:/workflows:ro
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_NAMESPACE=default
+    depends_on:
+      - temporal
+      - agent-runtime
+    restart: unless-stopped
 
   # Web Frontend - React dashboard
   web:

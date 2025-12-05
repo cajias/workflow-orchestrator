@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 
 import { Badge } from '../../design-system';
+import { formatRelativeTime } from '../../lib/date';
 import type { WorkflowExecution } from '../../lib/types';
 
 interface ExecutionCardProps {
@@ -57,7 +58,7 @@ export function ExecutionCard({ execution }: ExecutionCardProps) {
       <CardHeader>
         <div>
           <Title>{execution.workflowName}</Title>
-          <Metadata>Started: {new Date(execution.startedAt).toLocaleString()}</Metadata>
+          <Metadata>Started: {formatRelativeTime(execution.startedAt)}</Metadata>
         </div>
         <Badge status={mapStatus(execution.status)}>{execution.status}</Badge>
       </CardHeader>

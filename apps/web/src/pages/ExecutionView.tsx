@@ -1,4 +1,5 @@
 import { useParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import styled from 'styled-components';
 
 import { ExecutionDetails, ExecutionHeader, LoadingState } from '../components/execution';
@@ -28,8 +29,9 @@ export function ExecutionView() {
     if (id && confirm('Are you sure you want to cancel this execution?')) {
       try {
         await cancelExecution.mutateAsync(id);
-      } catch (error) {
-        console.error('Failed to cancel execution:', error);
+        toast.success('Execution cancelled successfully');
+      } catch {
+        toast.error('Failed to cancel execution');
       }
     }
   };

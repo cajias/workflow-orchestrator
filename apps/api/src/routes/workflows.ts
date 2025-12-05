@@ -2,29 +2,93 @@
  * Workflow Routes
  *
  * REST endpoints for managing workflow definitions.
- * Includes DSL validation and execution.
+ * Workflows are executed via Zigflow (CNCF Serverless Workflow spec).
+ *
+ * Workflow YAML files are stored:
+ *   - In-memory for API CRUD operations
+ *   - In ./workflows/ directory for Zigflow to pick up
  */
-import { parseWorkflow, compileWorkflow, executeWorkflow } from '../dsl';
-import type { CreateWorkflowRequest, WorkflowDefinition } from '../types';
+import { writeFile, unlink, mkdir } from 'fs/promises';
+import { join } from 'path';
 
-// In-memory storage (TODO: add database persistence)
+import { parse as parseYaml } from 'yaml';
+
+import {
+  CreateWorkflowSchema,
+  UpdateWorkflowSchema,
+  RunWorkflowSchema,
+  validateRequest,
+} from '../schemas';
+import { startWorkflow } from '../temporal-client';
+import type { WorkflowDefinition } from '../types';
+import { generateWorkflowId, jsonResponse } from '../utils';
+
+// Zigflow task queue (matches namespace in YAML)
+const ZIGFLOW_TASK_QUEUE = 'zigflow';
+
+// Directory where Zigflow reads workflow definitions
+const WORKFLOWS_DIR = process.env['WORKFLOWS_DIR'] ?? '/workflows';
+
+// In-memory storage (data resets on restart)
 const workflowStore = new Map<string, WorkflowDefinition>();
 
-function jsonResponse(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
+/**
+ * Validate workflow YAML syntax and extract workflow name.
+ * Returns the workflow type name from the document.name field.
+ */
+function validateWorkflowYaml(
+  yaml: string
+): { valid: true; workflowType: string } | { valid: false; error: string } {
+  try {
+    const doc = parseYaml(yaml) as {
+      document?: { name?: string; namespace?: string; dsl?: string };
+      do?: unknown[];
+    };
+
+    if (!doc.document) {
+      return { valid: false, error: 'Missing "document" section' };
+    }
+
+    if (!doc.document.dsl) {
+      return { valid: false, error: 'Missing "document.dsl" version' };
+    }
+
+    if (!doc.document.name) {
+      return { valid: false, error: 'Missing "document.name" (workflow type)' };
+    }
+
+    if (!doc.do || !Array.isArray(doc.do)) {
+      return { valid: false, error: 'Missing "do" section (workflow steps)' };
+    }
+
+    return { valid: true, workflowType: doc.document.name };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Invalid YAML syntax';
+    return { valid: false, error: message };
+  }
 }
 
-function generateWorkflowId(): string {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  let result = 'wf-';
-  for (let i = 0; i < 8; i++) {
-    // eslint-disable-next-line sonarjs/pseudo-random -- Not security critical
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
+/**
+ * Write workflow YAML to Zigflow directory for hot-reload.
+ */
+async function writeWorkflowFile(id: string, yaml: string): Promise<void> {
+  try {
+    await mkdir(WORKFLOWS_DIR, { recursive: true });
+    await writeFile(join(WORKFLOWS_DIR, `${id}.yaml`), yaml, 'utf-8');
+  } catch {
+    // Ignore errors - Zigflow may not be running in dev mode
   }
-  return result;
+}
+
+/**
+ * Delete workflow YAML from Zigflow directory.
+ */
+async function deleteWorkflowFile(id: string): Promise<void> {
+  try {
+    await unlink(join(WORKFLOWS_DIR, `${id}.yaml`));
+  } catch {
+    // Ignore errors
+  }
 }
 
 function handleListWorkflows(): Response {
@@ -35,18 +99,16 @@ function handleListWorkflows(): Response {
 }
 
 async function handleCreateWorkflow(req: Request): Promise<Response> {
-  const body = (await req.json()) as CreateWorkflowRequest;
-
-  if (!body.name || !body.yaml) {
-    return jsonResponse({ error: 'validation_error', message: 'name and yaml are required' }, 400);
+  const result = validateRequest(CreateWorkflowSchema, await req.json());
+  if (!result.success) {
+    return jsonResponse({ error: 'validation_error', message: result.error }, 400);
   }
+  const body = result.data;
 
-  // Validate DSL
-  try {
-    parseWorkflow(body.yaml);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Invalid workflow definition';
-    return jsonResponse({ error: 'validation_error', message }, 400);
+  // Validate YAML structure
+  const validation = validateWorkflowYaml(body.yaml);
+  if (!validation.valid) {
+    return jsonResponse({ error: 'validation_error', message: validation.error }, 400);
   }
 
   const id = generateWorkflowId();
@@ -57,11 +119,16 @@ async function handleCreateWorkflow(req: Request): Promise<Response> {
     name: body.name,
     description: body.description,
     yaml: body.yaml,
+    workflowType: validation.workflowType,
     createdAt: now,
     updatedAt: now,
   };
 
   workflowStore.set(id, workflow);
+
+  // Write to Zigflow directory
+  await writeWorkflowFile(id, body.yaml);
+
   return jsonResponse(workflow, 201);
 }
 
@@ -79,16 +146,20 @@ async function handleUpdateWorkflow(id: string, req: Request): Promise<Response>
     return jsonResponse({ error: 'not_found', message: 'Workflow not found' }, 404);
   }
 
-  const body = (await req.json()) as Partial<CreateWorkflowRequest>;
+  const result = validateRequest(UpdateWorkflowSchema, await req.json());
+  if (!result.success) {
+    return jsonResponse({ error: 'validation_error', message: result.error }, 400);
+  }
+  const body = result.data;
 
-  // Validate DSL if yaml is being updated
+  // Validate YAML if being updated
+  let workflowType = existing.workflowType;
   if (body.yaml) {
-    try {
-      parseWorkflow(body.yaml);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Invalid workflow definition';
-      return jsonResponse({ error: 'validation_error', message }, 400);
+    const validation = validateWorkflowYaml(body.yaml);
+    if (!validation.valid) {
+      return jsonResponse({ error: 'validation_error', message: validation.error }, 400);
     }
+    workflowType = validation.workflowType;
   }
 
   const updated: WorkflowDefinition = {
@@ -96,18 +167,27 @@ async function handleUpdateWorkflow(id: string, req: Request): Promise<Response>
     name: body.name ?? existing.name,
     description: body.description ?? existing.description,
     yaml: body.yaml ?? existing.yaml,
+    workflowType,
     updatedAt: new Date().toISOString(),
   };
 
   workflowStore.set(id, updated);
+
+  // Update Zigflow file
+  await writeWorkflowFile(id, updated.yaml);
+
   return jsonResponse(updated);
 }
 
-function handleDeleteWorkflow(id: string): Response {
+async function handleDeleteWorkflow(id: string): Promise<Response> {
   const existed = workflowStore.delete(id);
   if (!existed) {
     return jsonResponse({ error: 'not_found', message: 'Workflow not found' }, 404);
   }
+
+  // Remove from Zigflow directory
+  await deleteWorkflowFile(id);
+
   return jsonResponse({ success: true });
 }
 
@@ -118,14 +198,12 @@ async function handleValidateWorkflow(req: Request): Promise<Response> {
     return jsonResponse({ error: 'validation_error', message: 'yaml is required' }, 400);
   }
 
-  try {
-    const parsed = parseWorkflow(body.yaml);
-    const compiled = compileWorkflow(parsed);
-    return jsonResponse({ valid: true, workflow: compiled });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Invalid workflow definition';
-    return jsonResponse({ valid: false, error: message });
+  const validation = validateWorkflowYaml(body.yaml);
+  if (!validation.valid) {
+    return jsonResponse({ valid: false, error: validation.error });
   }
+
+  return jsonResponse({ valid: true, workflowType: validation.workflowType });
 }
 
 async function handleRunWorkflow(id: string, req: Request): Promise<Response> {
@@ -134,21 +212,37 @@ async function handleRunWorkflow(id: string, req: Request): Promise<Response> {
     return jsonResponse({ error: 'not_found', message: 'Workflow not found' }, 404);
   }
 
-  const body = (await req.json().catch(() => ({}))) as { input?: Record<string, unknown> };
+  const result = validateRequest(RunWorkflowSchema, await req.json().catch(() => ({})));
+  if (!result.success) {
+    return jsonResponse({ error: 'validation_error', message: result.error }, 400);
+  }
+  const body = result.data;
+
+  if (!workflow.workflowType) {
+    return jsonResponse(
+      { error: 'invalid_workflow', message: 'Workflow missing workflowType' },
+      400
+    );
+  }
 
   try {
-    // Parse and compile the workflow
-    const parsed = parseWorkflow(workflow.yaml);
-    const compiled = compileWorkflow(parsed);
+    // Generate execution ID
+    const executionId = `${id}-${Date.now()}`;
 
-    // Execute the workflow
-    const result = await executeWorkflow(compiled, body.input);
+    // Start Zigflow workflow via Temporal
+    const workflowResult = await startWorkflow(
+      executionId,
+      ZIGFLOW_TASK_QUEUE,
+      workflow.workflowType,
+      [body.input ?? {}]
+    );
 
     return jsonResponse(
       {
         success: true,
-        executionId: result.executionId,
-        taskWorkflows: result.taskWorkflows,
+        executionId: workflowResult.workflowId,
+        runId: workflowResult.runId,
+        workflowType: workflow.workflowType,
       },
       201
     );

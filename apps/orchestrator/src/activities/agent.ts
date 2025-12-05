@@ -70,6 +70,20 @@ function createEventHandler(ctx: ExecutionContext) {
 }
 
 /**
+ * Convert an HTTP URL to a WebSocket URL with the specified path.
+ *
+ * @param httpUrl - HTTP or HTTPS URL
+ * @param path - Path to append (default: '/ws')
+ * @returns WebSocket URL (ws:// or wss://)
+ */
+function getWebSocketUrl(httpUrl: string, path = '/ws'): string {
+  const url = new URL(httpUrl);
+  url.protocol = url.protocol.replace('http', 'ws');
+  url.pathname = path;
+  return url.toString();
+}
+
+/**
  * Execute an agent with the given prompt and wait for completion.
  */
 // eslint-disable-next-line max-lines-per-function
@@ -84,7 +98,7 @@ export async function executeAgent(input: AgentExecutionInput): Promise<AgentExe
   // Register the session for interactive attach
   agentRegistry.register({
     sessionId: effectiveSessionId,
-    wsUrl: runtimeUrl.replace(/^http/, 'ws') + '/ws',
+    wsUrl: getWebSocketUrl(runtimeUrl),
     httpUrl: runtimeUrl,
     taskId,
     createdAt: new Date(),

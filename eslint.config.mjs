@@ -160,4 +160,32 @@ export default [
       '@typescript-eslint/no-unsafe-call': 'off',
     },
   },
+  // Test files - relax rules for test patterns
+  {
+    files: ['**/*.test.ts', '**/*.test.tsx', '**/__tests__/**/*.ts', '**/__tests__/**/*.tsx'],
+    languageOptions: {
+      globals: {
+        describe: 'readonly',
+        it: 'readonly',
+        expect: 'readonly',
+        beforeEach: 'readonly',
+        afterEach: 'readonly',
+        beforeAll: 'readonly',
+        afterAll: 'readonly',
+        vi: 'readonly',
+        jest: 'readonly',
+        globalThis: 'readonly',
+      },
+    },
+    rules: {
+      // Disable nested functions rule - describe/it nesting is standard in tests
+      'sonarjs/no-nested-functions': 'off',
+      // Disable max lines per function for tests
+      'max-lines-per-function': 'off',
+      // Allow unbound methods in test assertions
+      '@typescript-eslint/unbound-method': 'off',
+      // Allow require-await for mock functions
+      '@typescript-eslint/require-await': 'off',
+    },
+  },
 ];

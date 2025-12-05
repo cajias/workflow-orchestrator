@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 import { useCreateWorkflow, useRunWorkflow, useUpdateWorkflow } from '../lib/queries';
 
@@ -30,11 +31,13 @@ export function useWorkflowActions({
       if (isNew) {
         const result = await createWorkflow.mutateAsync({ name: workflowName, description, yaml });
         navigate(`/workflows/${result.id}`);
+        toast.success('Workflow created successfully');
       } else if (id) {
         await updateWorkflow.mutateAsync({ id, data: { name: workflowName, description, yaml } });
+        toast.success('Workflow saved successfully');
       }
-    } catch (error) {
-      console.error('Failed to save workflow:', error);
+    } catch {
+      toast.error('Failed to save workflow');
     }
   }, [getDsl, isNew, id, name, description, createWorkflow, updateWorkflow, navigate]);
 
@@ -43,8 +46,9 @@ export function useWorkflowActions({
       try {
         const execution = await runWorkflow.mutateAsync({ workflowId: id, data: {} });
         navigate(`/executions/${execution.id}`);
-      } catch (error) {
-        console.error('Failed to run workflow:', error);
+        toast.success('Workflow started successfully');
+      } catch {
+        toast.error('Failed to run workflow');
       }
     }
   }, [isNew, id, runWorkflow, navigate]);

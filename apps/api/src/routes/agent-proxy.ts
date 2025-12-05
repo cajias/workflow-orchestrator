@@ -5,72 +5,58 @@
  * The UI queries Temporal to get the agent's runtimeUrl, then connects
  * through this proxy.
  */
-import type { ServerWebSocket } from 'bun';
+import { WebSocket as WsWebSocket } from 'ws';
 
 import { getWorkflowHandle } from '../temporal-client';
 import type { AgentSessionInfo } from '../types';
+import { jsonResponse } from '../utils';
 
 export interface ProxyWSData {
   workflowId: string;
-  targetWs?: WebSocket;
+  targetWs?: WsWebSocket;
 }
 
-interface BunServer {
-  upgrade: (req: Request, options: { data: ProxyWSData }) => boolean;
-}
-
-function jsonResponse(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
+export interface ProxyWebSocket {
+  send: (data: string) => void;
+  close: () => void;
+  data: ProxyWSData;
 }
 
 /**
- * Handle WebSocket upgrade for agent proxy.
- * URL: /agent/:workflowId/ws
- *
- * This proxy allows UI clients to connect to a running agent session
- * by providing the workflowId. We query Temporal to get the runtime URL.
+ * Check if a workflow has an active agent session that can be proxied.
+ * Returns the agent session info or an error response.
  */
-export async function handleAgentProxyUpgrade(
-  req: Request,
-  server: BunServer,
+export async function getAgentSessionForProxy(
   workflowId: string
-): Promise<Response | undefined> {
-  // Query Temporal to get the agent session info
+): Promise<{ session: AgentSessionInfo } | { error: Response }> {
   try {
     const handle = await getWorkflowHandle(workflowId);
     const agentSession = await handle.query<AgentSessionInfo | null>('getAgentSession');
 
     if (!agentSession) {
-      return jsonResponse({ error: 'Agent session not found' }, 404);
+      return { error: jsonResponse({ error: 'Agent session not found' }, 404) };
     }
 
     if (agentSession.status !== 'running') {
-      return jsonResponse({ error: 'Agent session not running', status: agentSession.status }, 400);
+      return {
+        error: jsonResponse(
+          { error: 'Agent session not running', status: agentSession.status },
+          400
+        ),
+      };
     }
 
-    // Upgrade the connection
-    const success = server.upgrade(req, {
-      data: { workflowId },
-    });
-
-    if (!success) {
-      return new Response('WebSocket upgrade failed', { status: 500 });
-    }
-
-    return undefined;
+    return { session: agentSession };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
-    return jsonResponse({ error: 'Failed to lookup session', message }, 500);
+    return { error: jsonResponse({ error: 'Failed to lookup session', message }, 500) };
   }
 }
 
 /**
  * Handle WebSocket open - establish connection to agent runtime.
  */
-export async function handleAgentProxyOpen(ws: ServerWebSocket<ProxyWSData>): Promise<void> {
+export async function handleAgentProxyOpen(ws: ProxyWebSocket): Promise<void> {
   const { workflowId } = ws.data;
 
   try {
@@ -89,27 +75,29 @@ export async function handleAgentProxyOpen(ws: ServerWebSocket<ProxyWSData>): Pr
     const sessionParam = `?session=${agentSession.sessionId}`;
 
     // Connect to the agent runtime
-    const targetWs = new WebSocket(wsUrl + sessionParam);
+    const targetWs = new WsWebSocket(wsUrl + sessionParam);
 
-    targetWs.onopen = () => {
+    targetWs.on('open', () => {
       ws.send(JSON.stringify({ type: 'connected', sessionId: agentSession.sessionId }));
-    };
+    });
 
-    targetWs.onmessage = (event) => {
+    targetWs.on('message', (data: Buffer | string) => {
       // Forward messages from agent runtime to UI
-      if (typeof event.data === 'string') {
-        ws.send(event.data);
+      if (typeof data === 'string') {
+        ws.send(data);
+      } else {
+        ws.send(data.toString());
       }
-    };
+    });
 
-    targetWs.onerror = () => {
+    targetWs.on('error', () => {
       ws.send(JSON.stringify({ type: 'error', error: 'Agent connection error' }));
-    };
+    });
 
-    targetWs.onclose = () => {
+    targetWs.on('close', () => {
       ws.send(JSON.stringify({ type: 'disconnected' }));
       ws.close();
-    };
+    });
 
     ws.data.targetWs = targetWs;
   } catch (error) {
@@ -122,13 +110,10 @@ export async function handleAgentProxyOpen(ws: ServerWebSocket<ProxyWSData>): Pr
 /**
  * Handle WebSocket message - forward to agent runtime.
  */
-export function handleAgentProxyMessage(
-  ws: ServerWebSocket<ProxyWSData>,
-  message: string | Buffer
-): void {
+export function handleAgentProxyMessage(ws: ProxyWebSocket, message: string | Buffer): void {
   const { targetWs } = ws.data;
 
-  if (!targetWs || targetWs.readyState !== WebSocket.OPEN) {
+  if (!targetWs || targetWs.readyState !== WsWebSocket.OPEN) {
     ws.send(JSON.stringify({ type: 'error', error: 'Not connected to agent' }));
     return;
   }
@@ -144,10 +129,10 @@ export function handleAgentProxyMessage(
 /**
  * Handle WebSocket close - cleanup connection.
  */
-export function handleAgentProxyClose(ws: ServerWebSocket<ProxyWSData>): void {
+export function handleAgentProxyClose(ws: ProxyWebSocket): void {
   const { targetWs } = ws.data;
 
-  if (targetWs && targetWs.readyState === WebSocket.OPEN) {
+  if (targetWs && targetWs.readyState === WsWebSocket.OPEN) {
     targetWs.close();
   }
 }

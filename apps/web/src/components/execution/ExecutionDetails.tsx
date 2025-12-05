@@ -1,6 +1,7 @@
 import styled from 'styled-components';
 
 import { Card, CardHeader, CardTitle, Label, Row, Spinner, Stack, Text } from '../../design-system';
+import { formatDateTime } from '../../lib/date';
 import type { WorkflowExecution } from '../../lib/types';
 
 import { InfoField } from './InfoField';
@@ -93,12 +94,9 @@ export function ExecutionDetails({ execution }: ExecutionDetailsProps) {
           </InfoGrid>
 
           <InfoGrid>
-            <InfoField label="Started At" value={new Date(execution.startedAt).toLocaleString()} />
+            <InfoField label="Started At" value={formatDateTime(execution.startedAt)} />
             {execution.completedAt && (
-              <InfoField
-                label="Completed At"
-                value={new Date(execution.completedAt).toLocaleString()}
-              />
+              <InfoField label="Completed At" value={formatDateTime(execution.completedAt)} />
             )}
           </InfoGrid>
 

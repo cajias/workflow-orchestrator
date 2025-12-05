@@ -6,6 +6,8 @@
 import { Client, Connection } from '@temporalio/client';
 import type { SDKMessage } from '@anthropic-ai/claude-agent-sdk';
 
+import { logger } from './logger';
+
 // Signal names (must match workflow definitions)
 const AGENT_OUTPUT_SIGNAL = 'agentOutput';
 const AGENT_COMPLETE_SIGNAL = 'agentComplete';
@@ -31,12 +33,10 @@ async function getClient(): Promise<Client> {
   try {
     const connection = await Connection.connect({ address });
     client = new Client({ connection, namespace });
-    // eslint-disable-next-line no-console
-    console.log(`Connected to Temporal at ${address}`);
+    logger.info({ address, namespace }, 'Connected to Temporal');
     return client;
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.warn(`Failed to connect to Temporal at ${address}:`, error);
+    logger.warn({ address, namespace, error }, 'Failed to connect to Temporal');
     throw error;
   }
 }
@@ -55,8 +55,7 @@ export async function sendAgentOutput(
     await handle.signal(AGENT_OUTPUT_SIGNAL, { sessionId, chunk });
   } catch (error) {
     // Log but don't throw - we don't want to fail the agent if Temporal is unavailable
-    // eslint-disable-next-line no-console
-    console.warn(`Failed to send output signal to workflow ${workflowId}:`, error);
+    logger.warn({ workflowId, sessionId, error }, 'Failed to send output signal to workflow');
   }
 }
 
@@ -72,8 +71,10 @@ export async function sendAgentComplete(
     const handle = c.workflow.getHandle(workflowId);
     await handle.signal(AGENT_COMPLETE_SIGNAL, payload);
   } catch (error) {
-    // eslint-disable-next-line no-console
-    console.warn(`Failed to send complete signal to workflow ${workflowId}:`, error);
+    logger.warn(
+      { workflowId, sessionId: payload.sessionId, status: payload.status, error },
+      'Failed to send complete signal to workflow'
+    );
   }
 }
 

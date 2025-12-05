@@ -9,6 +9,8 @@ export interface WorkflowDefinition {
   name: string;
   description?: string;
   yaml: string;
+  /** Zigflow workflow type name (from document.name in YAML) */
+  workflowType?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -49,4 +51,39 @@ export interface ApiError {
   error: string;
   message: string;
   statusCode: number;
+}
+
+// Webhook types
+export type WebhookEventType =
+  | 'execution.started'
+  | 'execution.completed'
+  | 'execution.failed'
+  | 'execution.cancelled';
+
+export interface WebhookRegistration {
+  id: string;
+  url: string;
+  events: WebhookEventType[];
+  secret?: string;
+  createdAt: string;
+  active: boolean;
+}
+
+export interface CreateWebhookRequest {
+  url: string;
+  events: WebhookEventType[];
+  secret?: string;
+}
+
+export interface WebhookPayload {
+  id: string;
+  event: WebhookEventType;
+  timestamp: string;
+  data: {
+    executionId: string;
+    workflowId: string;
+    status: ExecutionStatus;
+    error?: string;
+    output?: Record<string, unknown>;
+  };
 }

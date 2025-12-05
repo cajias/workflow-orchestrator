@@ -1,13 +1,8 @@
-export {
-  taskExecutionWorkflow,
-  approveChangesSignal,
-  cancelExecutionSignal,
-  getStatusQuery,
-  getProposedChangesQuery,
-  type TaskExecutionInput,
-  type TaskExecutionResult,
-  type WorkflowStatus,
-} from './task-execution.workflow';
+/**
+ * Workflow Exports
+ *
+ * The agentSessionWorkflow is the primary workflow for executing Claude Code agents.
+ */
 
 export {
   agentSessionWorkflow,
@@ -15,7 +10,7 @@ export {
   agentCompleteSignal,
   userInputSignal,
   cancelSignal,
-  getStatusQuery as getAgentStatusQuery,
+  getStatusQuery,
   getAgentSessionQuery,
   getAgentOutputQuery,
   type AgentSessionInput,

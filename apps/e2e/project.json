@@ -13,6 +13,44 @@
       },
       "dependsOn": ["^build"]
     },
+    "e2e:ci": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "docker compose up -d temporal postgresql",
+          "sleep 20",
+          "TEMPORAL_ADDRESS=localhost:7233 AGENT_TYPE=mock npx nx e2e e2e || EXIT_CODE=$?",
+          "docker compose down",
+          "exit ${EXIT_CODE:-0}"
+        ],
+        "parallel": false
+      },
+      "dependsOn": ["^build"]
+    },
+    "infra:up": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker compose up -d temporal postgresql"
+      }
+    },
+    "infra:down": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker compose down"
+      }
+    },
+    "infra:logs": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker compose logs -f temporal"
+      }
+    },
+    "infra:status": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker compose ps"
+      }
+    },
     "lint": {
       "executor": "@nx/eslint:lint",
       "options": {

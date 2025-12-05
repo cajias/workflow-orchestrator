@@ -235,6 +235,13 @@ class SessionManager {
   }
 
   /**
+   * Clear all sessions (for testing)
+   */
+  clear(): void {
+    this.sessions.clear();
+  }
+
+  /**
    * Clean up old completed sessions (older than maxAge)
    */
   cleanup(maxAgeMs: number = 3600000): number {

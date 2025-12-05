@@ -4,21 +4,21 @@
  * REST endpoints for managing workflow executions.
  * Interacts with Temporal to start, query, and cancel workflows.
  */
+import { CreateExecutionSchema, SendMessageSchema, validateRequest } from '../schemas';
 import { getWorkflowHandle, listWorkflowExecutions, startWorkflow } from '../temporal-client';
-import type { AgentSessionInfo, RunWorkflowRequest, WorkflowExecution } from '../types';
+import type { AgentSessionInfo, WorkflowExecution } from '../types';
+import { generateRandomSuffix, jsonResponse } from '../utils';
 
-const TASK_QUEUE = 'orchestrator';
+import { dispatchWebhook } from './webhooks';
 
-function jsonResponse(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
+const TASK_QUEUE = 'workflow-orchestrator-queue';
 
-function mapTemporalStatus(
-  status: string
-): 'pending' | 'running' | 'completed' | 'failed' | 'cancelled' {
+// Track which executions have had completion webhooks dispatched
+const dispatchedCompletions = new Set<string>();
+
+type MappedStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
+
+function mapTemporalStatus(status: string): MappedStatus {
   switch (status) {
     case 'RUNNING':
       return 'running';
@@ -35,14 +35,30 @@ function mapTemporalStatus(
   }
 }
 
-function generateRandomSuffix(): string {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  let result = '';
-  for (let i = 0; i < 6; i++) {
-    // eslint-disable-next-line sonarjs/pseudo-random -- Not security critical
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
+function isTerminalStatus(status: MappedStatus): boolean {
+  return status === 'completed' || status === 'failed' || status === 'cancelled';
+}
+
+function dispatchCompletionWebhook(
+  executionId: string,
+  status: MappedStatus,
+  error?: string
+): void {
+  if (dispatchedCompletions.has(executionId)) return;
+  if (!isTerminalStatus(status)) return;
+
+  dispatchedCompletions.add(executionId);
+
+  let eventType: 'execution.completed' | 'execution.cancelled' | 'execution.failed';
+  if (status === 'completed') {
+    eventType = 'execution.completed';
+  } else if (status === 'cancelled') {
+    eventType = 'execution.cancelled';
+  } else {
+    eventType = 'execution.failed';
   }
-  return result;
+
+  void dispatchWebhook(eventType, executionId, executionId, status, error);
 }
 
 async function handleListExecutions(): Promise<Response> {
@@ -66,28 +82,33 @@ async function handleListExecutions(): Promise<Response> {
 }
 
 async function handleStartExecution(req: Request): Promise<Response> {
-  const body = (await req.json()) as RunWorkflowRequest & {
-    prompt: string;
-    runtimeUrl?: string;
-  };
-
-  if (!body.prompt) {
-    return jsonResponse({ error: 'validation_error', message: 'prompt is required' }, 400);
+  const result = validateRequest(CreateExecutionSchema, await req.json());
+  if (!result.success) {
+    return jsonResponse({ error: 'validation_error', message: result.error }, 400);
   }
+  const body = result.data;
 
   const workflowId = `exec-${Date.now()}-${generateRandomSuffix()}`;
   // eslint-disable-next-line sonarjs/no-clear-text-protocols -- Internal docker network
   const runtimeUrl = body.runtimeUrl ?? 'http://agent-runtime:3000';
 
   try {
-    const result = await startWorkflow(workflowId, TASK_QUEUE, 'agentSessionWorkflow', [
+    const workflowResult = await startWorkflow(workflowId, TASK_QUEUE, 'agentSessionWorkflow', [
       { prompt: body.prompt, runtimeUrl, sessionId: workflowId },
     ]);
 
+    // Dispatch webhook for execution started
+    void dispatchWebhook(
+      'execution.started',
+      workflowResult.workflowId,
+      workflowResult.workflowId,
+      'pending'
+    );
+
     return jsonResponse(
       {
-        id: result.workflowId,
-        runId: result.runId,
+        id: workflowResult.workflowId,
+        runId: workflowResult.runId,
         status: 'pending',
         startedAt: new Date().toISOString(),
       },
@@ -116,6 +137,8 @@ async function handleGetExecution(id: string): Promise<Response> {
       }
     }
 
+    const status = mapTemporalStatus(describe.status.name);
+
     const execution: WorkflowExecution & {
       agentSession?: AgentSessionInfo | null;
       output?: string[];
@@ -123,12 +146,15 @@ async function handleGetExecution(id: string): Promise<Response> {
       id,
       workflowId: id,
       workflowName: describe.type,
-      status: mapTemporalStatus(describe.status.name),
+      status,
       startedAt: describe.startTime.toISOString(),
       completedAt: describe.closeTime?.toISOString(),
       agentSession,
       output,
     };
+
+    // Dispatch completion webhook if terminal
+    dispatchCompletionWebhook(id, status);
 
     return jsonResponse(execution);
   } catch (error) {
@@ -158,11 +184,11 @@ async function handleCancelExecution(id: string, req: Request): Promise<Response
 }
 
 async function handleSendInput(id: string, req: Request): Promise<Response> {
-  const body = (await req.json()) as { message: string };
-
-  if (!body.message) {
-    return jsonResponse({ error: 'validation_error', message: 'message is required' }, 400);
+  const result = validateRequest(SendMessageSchema, await req.json());
+  if (!result.success) {
+    return jsonResponse({ error: 'validation_error', message: result.error }, 400);
   }
+  const body = result.data;
 
   try {
     const handle = await getWorkflowHandle(id);

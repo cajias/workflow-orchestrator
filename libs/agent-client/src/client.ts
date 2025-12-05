@@ -4,24 +4,32 @@
  * TypeScript client for connecting to the agent runtime via WebSocket.
  * Provides methods for sending messages, receiving responses, and interrupting.
  */
-import { WebSocket, type RawData } from 'ws';
+import ReconnectingWebSocket, { ErrorEvent } from 'reconnecting-websocket';
+import mitt, { Emitter, WildcardHandler } from 'mitt';
+import { WebSocket } from 'ws';
 
 import type {
-  AgentClientEvent,
   AgentClientEventHandler,
   AgentClientOptions,
   AgentConfig,
+  SDKMessage,
   SDKUserMessage,
   WSInputMessage,
   WSOutputMessage,
 } from './types';
 
+type ClientEvents = {
+  connected: undefined;
+  disconnected: undefined;
+  message: SDKMessage;
+  info: string;
+  error: string;
+};
+
 export class AgentClient {
-  private ws: WebSocket | null = null;
+  private ws: ReconnectingWebSocket | null = null;
   private options: Required<AgentClientOptions>;
-  private handlers: Set<AgentClientEventHandler> = new Set();
-  private reconnectAttempts = 0;
-  private isConnecting = false;
+  private emitter: Emitter<ClientEvents> = mitt<ClientEvents>();
 
   constructor(options: AgentClientOptions) {
     this.options = {
@@ -36,48 +44,51 @@ export class AgentClient {
    * Connect to the agent runtime
    */
   async connect(): Promise<void> {
-    if (this.ws !== null && this.ws.readyState === WebSocket.OPEN) {
+    if (this.ws?.readyState === WebSocket.OPEN) {
       return;
     }
-
-    if (this.isConnecting) {
-      return;
-    }
-
-    this.isConnecting = true;
 
     return new Promise((resolve, reject) => {
       const wsUrl = this.options.url.replace(/^http/, 'ws') + '/ws';
-      const socket = new WebSocket(wsUrl);
-      this.ws = socket;
 
-      socket.on('open', () => {
-        this.isConnecting = false;
-        this.reconnectAttempts = 0;
+      this.ws = new ReconnectingWebSocket(wsUrl, [], {
+        WebSocket: WebSocket as unknown as new (
+          url: string,
+          protocols?: string | string[]
+        ) => globalThis.WebSocket,
+        maxRetries: this.options.autoReconnect ? this.options.maxReconnectAttempts : 0,
+        minReconnectionDelay: this.options.reconnectDelay,
+        maxReconnectionDelay: this.options.reconnectDelay * 10,
+        reconnectionDelayGrowFactor: 1.5,
+        connectionTimeout: 5000,
       });
 
-      socket.on('message', (data: RawData) => {
+      const onOpen = () => {
+        // Wait for connected message before resolving
+      };
+
+      const onMessage = (event: MessageEvent) => {
         try {
-          const stringData = Buffer.isBuffer(data) ? data.toString('utf-8') : String(data);
-          const message = JSON.parse(stringData) as WSOutputMessage;
+          const message = JSON.parse(event.data as string) as WSOutputMessage;
           this.handleMessage(message, resolve);
         } catch {
-          this.emit({ type: 'error', error: 'Failed to parse message' });
+          this.emitter.emit('error', 'Failed to parse message');
         }
-      });
+      };
 
-      socket.on('close', () => {
-        this.isConnecting = false;
-        this.emit({ type: 'disconnected' });
-        this.maybeReconnect();
-      });
+      const onClose = () => {
+        this.emitter.emit('disconnected');
+      };
 
-      socket.on('error', (err: Error) => {
-        this.isConnecting = false;
-        const error = err.message;
-        this.emit({ type: 'error', error });
-        reject(new Error(error));
-      });
+      const onError = (event: ErrorEvent) => {
+        this.emitter.emit('error', event.message || 'Connection error');
+        reject(new Error(event.message || 'Connection error'));
+      };
+
+      this.ws.addEventListener('open', onOpen);
+      this.ws.addEventListener('message', onMessage);
+      this.ws.addEventListener('close', onClose);
+      this.ws.addEventListener('error', onError);
     });
   }
 
@@ -85,8 +96,7 @@ export class AgentClient {
    * Disconnect from the agent runtime
    */
   disconnect(): void {
-    this.options.autoReconnect = false;
-    if (this.ws !== null) {
+    if (this.ws) {
       this.ws.close();
       this.ws = null;
     }
@@ -112,7 +122,7 @@ export class AgentClient {
    * Send a user message to the agent
    */
   send(content: string, sessionId?: string): void {
-    if (this.ws === null || this.ws.readyState !== WebSocket.OPEN) {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
       throw new Error('Not connected');
     }
 
@@ -137,7 +147,7 @@ export class AgentClient {
    * Interrupt the current agent execution
    */
   interrupt(): void {
-    if (this.ws === null || this.ws.readyState !== WebSocket.OPEN) {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
       throw new Error('Not connected');
     }
 
@@ -149,10 +159,29 @@ export class AgentClient {
    * Subscribe to agent events
    */
   onEvent(handler: AgentClientEventHandler): () => void {
-    this.handlers.add(handler);
-    return () => {
-      this.handlers.delete(handler);
+    const wrappedHandler: WildcardHandler<ClientEvents> = (
+      type: keyof ClientEvents,
+      data?: ClientEvents[keyof ClientEvents]
+    ) => {
+      try {
+        if (type === 'connected') {
+          handler({ type: 'connected' });
+        } else if (type === 'disconnected') {
+          handler({ type: 'disconnected' });
+        } else if (type === 'message') {
+          handler({ type: 'message', data: data as SDKMessage });
+        } else if (type === 'info') {
+          handler({ type: 'info', data: data as string });
+        } else if (type === 'error') {
+          handler({ type: 'error', error: data as string });
+        }
+      } catch {
+        // Ignore handler errors to prevent propagation
+      }
     };
+
+    this.emitter.on('*', wrappedHandler);
+    return () => this.emitter.off('*', wrappedHandler);
   }
 
   /**
@@ -165,40 +194,18 @@ export class AgentClient {
   private handleMessage(message: WSOutputMessage, onConnected?: () => void): void {
     switch (message.type) {
       case 'connected':
-        this.emit({ type: 'connected' });
+        this.emitter.emit('connected');
         onConnected?.();
         break;
       case 'sdk_message':
-        this.emit({ type: 'message', data: message.data });
+        this.emitter.emit('message', message.data);
         break;
       case 'info':
-        this.emit({ type: 'info', data: message.data });
+        this.emitter.emit('info', message.data);
         break;
       case 'error':
-        this.emit({ type: 'error', error: message.error });
+        this.emitter.emit('error', message.error);
         break;
     }
-  }
-
-  private emit(event: AgentClientEvent): void {
-    for (const handler of this.handlers) {
-      try {
-        handler(event);
-      } catch {
-        // Ignore handler errors
-      }
-    }
-  }
-
-  private maybeReconnect(): void {
-    if (!this.options.autoReconnect) return;
-    if (this.reconnectAttempts >= this.options.maxReconnectAttempts) return;
-
-    this.reconnectAttempts++;
-    setTimeout(() => {
-      this.connect().catch(() => {
-        // Reconnect failed, will try again
-      });
-    }, this.options.reconnectDelay);
   }
 }

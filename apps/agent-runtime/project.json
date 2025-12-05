@@ -29,6 +29,27 @@
       "options": {
         "lintFilePatterns": ["apps/agent-runtime/**/*.ts"]
       }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/agent-runtime",
+        "command": "npx vitest run"
+      }
+    },
+    "test:watch": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/agent-runtime",
+        "command": "npx vitest watch"
+      }
+    },
+    "test:coverage": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/agent-runtime",
+        "command": "npx vitest run --coverage"
+      }
     }
   }
 }

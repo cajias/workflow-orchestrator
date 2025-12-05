@@ -4,13 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun run --hot src/server.ts",
-    "start": "bun run src/server.ts"
+    "dev": "npx tsx --watch src/server.ts",
+    "start": "npx tsx src/server.ts"
   },
   "dependencies": {
-    "@temporalio/client": "^1.13.2"
+    "@temporalio/client": "^1.13.2",
+    "ws": "^8.18.0",
+    "yaml": "^2.7.0",
+    "zod": "^4.1.13"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/ws": "^8.5.13"
   }
 }

@@ -2,7 +2,7 @@
  * Shared utility functions
  */
 
-export type ExecutionStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
+import type { ExecutionStatus } from './types';
 
 export function getStatusColor(status: ExecutionStatus): string {
   switch (status) {

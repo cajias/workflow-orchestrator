@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 
+import { formatDate } from '../../lib/date';
 import type { WorkflowDefinition } from '../../lib/types';
 
 interface WorkflowCardProps {
@@ -46,7 +47,7 @@ export function WorkflowCard({ workflow }: WorkflowCardProps) {
     <CardLink to={`/workflows/${workflow.id}`}>
       <Title>{workflow.name}</Title>
       {workflow.description && <Description>{workflow.description}</Description>}
-      <Metadata>Updated: {new Date(workflow.updatedAt).toLocaleDateString()}</Metadata>
+      <Metadata>Updated: {formatDate(workflow.updatedAt)}</Metadata>
     </CardLink>
   );
 }

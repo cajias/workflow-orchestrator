@@ -4,14 +4,15 @@
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
-    "start": "bun run src/server.ts",
-    "dev": "bun run --watch src/server.ts"
+    "start": "npx tsx src/server.ts",
+    "dev": "LOG_LEVEL=debug npx tsx --watch src/server.ts"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.1.44",
-    "@temporalio/client": "^1.11.7"
+    "@temporalio/client": "^1.11.7",
+    "ws": "^8.18.0"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/ws": "^8.5.13"
   }
 }

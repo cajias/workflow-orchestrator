@@ -5,7 +5,8 @@
  */
 import type { QueryConfig, WSOutputMessage } from './message-types';
 import { sessionManager, type AgentSession, type ExecuteResult } from './session-manager';
-import { runAgentSession } from './agent-runner';
+import { runAgentSession, getCurrentAgentName } from './agent-runner';
+import { getAgentInfo, MockAgent } from './agents';
 
 // Default query configuration
 let defaultConfig: QueryConfig = {};
@@ -42,9 +43,53 @@ export function handleHealth(): Response {
   const sessions = sessionManager.listAll();
   return Response.json({
     status: 'healthy',
+    agent: getCurrentAgentName(),
     activeSessions: sessions.filter((s) => s.status === 'running').length,
     totalSessions: sessions.length,
   });
+}
+
+/**
+ * GET /agents
+ */
+export function handleListAgents(): Response {
+  return Response.json({ agents: getAgentInfo() });
+}
+
+/**
+ * POST /mock/config - Configure mock agent behavior
+ */
+export async function handleMockConfig(req: Request): Promise<Response> {
+  if (getCurrentAgentName() !== 'mock') {
+    return Response.json(
+      { error: 'Mock config only available when AGENT_TYPE=mock' },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const config = await req.json();
+    MockAgent.configure(config);
+    return Response.json({ success: true, config: MockAgent.getConfig() });
+  } catch {
+    return Response.json({ error: 'Invalid JSON' }, { status: 400 });
+  }
+}
+
+/**
+ * POST /mock/reset - Reset mock agent to defaults
+ */
+export function handleMockReset(): Response {
+  if (getCurrentAgentName() !== 'mock') {
+    return Response.json(
+      { error: 'Mock reset only available when AGENT_TYPE=mock' },
+      { status: 400 }
+    );
+  }
+
+  MockAgent.reset();
+  sessionManager.clear();
+  return Response.json({ success: true, config: MockAgent.getConfig() });
 }
 
 /**
@@ -237,11 +282,14 @@ interface Route {
 
 const routes: Route[] = [
   { method: 'GET', path: '/health', handler: () => handleHealth() },
+  { method: 'GET', path: '/agents', handler: () => handleListAgents() },
   { method: 'POST', path: '/execute', handler: (req) => handleExecute(req) },
   { method: 'POST', path: '/config', handler: (req) => handlePostConfig(req) },
   { method: 'GET', path: '/config', handler: () => handleGetConfig() },
   { method: 'GET', path: '/sessions', handler: () => handleListSessions() },
   { method: 'GET', path: '/ws', handler: (req, server) => handleWebSocketUpgrade(req, server) },
+  { method: 'POST', path: '/mock/config', handler: (req) => handleMockConfig(req) },
+  { method: 'POST', path: '/mock/reset', handler: () => handleMockReset() },
 ];
 
 /**
