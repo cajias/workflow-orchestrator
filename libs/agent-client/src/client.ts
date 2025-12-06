@@ -5,7 +5,6 @@
  * Provides methods for sending messages, receiving responses, and interrupting.
  */
 import ReconnectingWebSocket, { ErrorEvent } from 'reconnecting-websocket';
-import mitt, { Emitter, WildcardHandler } from 'mitt';
 import { WebSocket } from 'ws';
 
 import type {
@@ -26,14 +25,51 @@ type ClientEvents = {
   error: string;
 };
 
+type EventListener<T> = (data: T) => void;
+
+class TypedEventEmitter<Events extends Record<string, unknown>> {
+  private listeners: Map<keyof Events, Set<EventListener<unknown>>> = new Map();
+  private wildcardListeners: Set<(type: keyof Events, data: unknown) => void> = new Set();
+
+  on<K extends keyof Events>(event: K, listener: EventListener<Events[K]>): void {
+    if (!this.listeners.has(event)) {
+      this.listeners.set(event, new Set());
+    }
+    const eventListeners = this.listeners.get(event);
+    if (eventListeners) {
+      eventListeners.add(listener as unknown as EventListener<unknown>);
+    }
+  }
+
+  onAny(listener: (type: keyof Events, data: unknown) => void): void {
+    this.wildcardListeners.add(listener);
+  }
+
+  off<K extends keyof Events>(event: K, listener: EventListener<Events[K]>): void {
+    const eventListeners = this.listeners.get(event);
+    if (eventListeners) {
+      eventListeners.delete(listener as unknown as EventListener<unknown>);
+    }
+  }
+
+  offAny(listener: (type: keyof Events, data: unknown) => void): void {
+    this.wildcardListeners.delete(listener);
+  }
+
+  emit<K extends keyof Events>(event: K, data: Events[K]): void {
+    this.listeners.get(event)?.forEach((listener) => listener(data));
+    this.wildcardListeners.forEach((listener) => listener(event, data));
+  }
+}
+
 export class AgentClient {
   private ws: ReconnectingWebSocket | null;
   private options: Required<AgentClientOptions>;
-  private emitter: Emitter<ClientEvents>;
+  private emitter: TypedEventEmitter<ClientEvents>;
 
   constructor(options: AgentClientOptions) {
     this.ws = null;
-    this.emitter = mitt<ClientEvents>();
+    this.emitter = new TypedEventEmitter<ClientEvents>();
     this.options = {
       url: options.url,
       autoReconnect: options.autoReconnect ?? false,
@@ -216,10 +252,7 @@ export class AgentClient {
    * Subscribe to agent events
    */
   onEvent(handler: AgentClientEventHandler): () => void {
-    const wrappedHandler: WildcardHandler<ClientEvents> = (
-      type: keyof ClientEvents,
-      data?: ClientEvents[keyof ClientEvents]
-    ) => {
+    const wrappedHandler = (type: keyof ClientEvents, data: unknown): void => {
       try {
         if (type === 'connected') {
           handler({ type: 'connected' });
@@ -237,8 +270,8 @@ export class AgentClient {
       }
     };
 
-    this.emitter.on('*', wrappedHandler);
-    return () => this.emitter.off('*', wrappedHandler);
+    this.emitter.onAny(wrappedHandler);
+    return () => this.emitter.offAny(wrappedHandler);
   }
 
   /**
