@@ -2,6 +2,10 @@
   "name": "@temp-workspace/source",
   "version": "0.0.0",
   "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "libs/*"
+  ],
   "scripts": {
     "lint": "eslint . && markdownlint-cli2 '**/*.md' '!**/node_modules/**' && yamllint '**/*.{yml,yaml}' --ignore '**/node_modules/**'",
     "lint:fix": "eslint . --fix && markdownlint-cli2 --fix '**/*.md' '!**/node_modules/**' && prettier --write .",
