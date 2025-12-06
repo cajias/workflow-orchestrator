@@ -2,26 +2,36 @@
 
 ## Overview
 
-This document details how the **Workflow Orchestrator** integrates with the agent's execution lifecycle to enforce security policies and manage state.
+This document details how the **Workflow Orchestrator** integrates with the agent's execution
+lifecycle to enforce security policies and manage state.
 
-We primarily target **Claude Code's Native Hooks**, with a fallback design for the **Anthropic Agent SDK**.
+We primarily target **Claude Code's Native Hooks**, with a fallback design for the **Anthropic
+Agent SDK**.
 
 ## Hook Points
 
 We utilize the following hook points to inject control logic:
 
-| Hook Name     | Trigger                         | Orchestrator Action                                                                                           |
-| ------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `PreToolUse`  | Before any tool is executed.    | **Enforce Policy**: Call `ToolRegistry.check_permission`. Block if `DENY`. Prompt if `ASK`.                   |
-| `PostToolUse` | After tool execution completes. | **Audit**: Log result to Temporal history. **Checkpoint**: Trigger auto-save if tool was a "write" operation. |
-| `UserPrompt`  | When agent requests user input. | **Intercept**: If in `Agent Driven` mode, pause workflow and send notification.                               |
-| `Stop`        | When agent decides to stop.     | **Capture**: Save final artifacts. **Signal**: Notify Temporal workflow of completion.                        |
+| Hook Name     | Trigger                         | Orchestrator Action                        |
+| ------------- | ------------------------------- | ------------------------------------------ |
+| `PreToolUse`  | Before any tool is executed.    | **Enforce Policy**: Call                   |
+|               |                                 | `ToolRegistry.check_permission`. Block if  |
+|               |                                 | `DENY`. Prompt if `ASK`.                   |
+| `PostToolUse` | After tool execution completes. | **Audit**: Log result to Temporal history. |
+|               |                                 | **Checkpoint**: Trigger auto-save if tool  |
+|               |                                 | was a "write" operation.                   |
+| `UserPrompt`  | When agent requests user input. | **Intercept**: If in `Agent Driven` mode,  |
+|               |                                 | pause workflow and send notification.      |
+| `Stop`        | When agent decides to stop.     | **Capture**: Save final artifacts.         |
+|               |                                 | **Signal**: Notify Temporal workflow of    |
+|               |                                 | completion.                                |
 
 ## Implementation Design
 
 ### 1. The "Sidecar" Interceptor
 
-Since Claude Code runs as a subprocess (or in a container), we inject a lightweight "Sidecar" script that acts as the hook handler.
+Since Claude Code runs as a subprocess (or in a container), we inject a lightweight "Sidecar"
+script that acts as the hook handler.
 
 ```python
 # hook_handler.py (Pseudo-code)
@@ -63,7 +73,8 @@ When spawning the agent container, we mount a dynamic configuration file:
 
 The most complex flow is the `ASK` permission.
 
-1. **Hook Pauses**: The `PreToolUse` hook sends a "Need Approval" signal to Temporal and enters a polling loop (or waits on a local socket).
+1. **Hook Pauses**: The `PreToolUse` hook sends a "Need Approval" signal to Temporal and enters a
+   polling loop (or waits on a local socket).
 2. **Temporal Notifies**: The Workflow sends a notification to the user.
 3. **User Approves**: User clicks "Approve" in the UI/Slack.
 4. **Temporal Signals**: The Workflow writes to the agent's socket (or updates a shared state).
@@ -71,7 +82,8 @@ The most complex flow is the `ASK` permission.
 
 ## Fallback: Agent SDK
 
-If native hooks prove too brittle (e.g., difficult to pause execution), we will wrap the agent using the `anthropic-agent-sdk`.
+If native hooks prove too brittle (e.g., difficult to pause execution), we will wrap the agent
+using the `anthropic-agent-sdk`.
 
 ```python
 # sdk_wrapper.py
@@ -86,4 +98,5 @@ async def run_agent_step(agent):
     result = await action.execute()
 ```
 
-**Decision**: We will prototype with **Native Hooks** first (for "black box" agent support), but keep the **SDK Wrapper** as the robust backup plan.
+**Decision**: We will prototype with **Native Hooks** first (for "black box" agent support), but
+keep the **SDK Wrapper** as the robust backup plan.

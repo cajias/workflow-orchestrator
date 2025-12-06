@@ -7,14 +7,14 @@ import { Worker, NativeConnection } from '@temporalio/worker';
 
 import * as activities from './activities';
 import { getTemporalConfig } from './config';
+import { createChildLogger } from './logger';
+
+const log = createChildLogger('worker');
 
 async function run(): Promise<void> {
   const config = getTemporalConfig();
 
-  console.log('Starting Temporal worker...');
-  console.log(`  Address: ${config.address}`);
-  console.log(`  Namespace: ${config.namespace}`);
-  console.log(`  Task Queue: ${config.taskQueue}`);
+  log.info({ config }, 'Starting Temporal worker');
 
   // Create connection to Temporal server
   const connection = await NativeConnection.connect({
@@ -30,13 +30,13 @@ async function run(): Promise<void> {
     activities,
   });
 
-  console.log('Worker started. Listening for tasks...');
+  log.info('Worker started, listening for tasks');
 
   // Start the worker (blocks until shutdown signal)
   await worker.run();
 }
 
-run().catch((err) => {
-  console.error('Worker failed:', err);
+run().catch((err: unknown) => {
+  log.fatal({ err }, 'Worker failed');
   process.exit(1);
 });

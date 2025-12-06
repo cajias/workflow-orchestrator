@@ -1,0 +1,22 @@
+{
+  "ignorePatterns": ["dist", "node_modules", ".nx"],
+  "ignoreMatches": [
+    "@types/*",
+    "eslint-*",
+    "prettier",
+    "lint-staged",
+    "husky",
+    "tsx",
+    "@nx/*",
+    "nx",
+    "@testing-library/*",
+    "@vitest/*",
+    "jsdom",
+    "pino-pretty",
+    "markdownlint-cli2",
+    "knip",
+    "depcheck",
+    "madge"
+  ],
+  "specials": ["eslint", "jest", "vitest"]
+}

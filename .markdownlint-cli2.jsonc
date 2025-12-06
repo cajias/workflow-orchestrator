@@ -1,0 +1,18 @@
+{
+  // markdownlint-cli2 configuration
+  "config": {
+    "extends": ".markdownlint.json"
+  },
+  "globs": [
+    "**/*.md",
+    "!node_modules/**",
+    "!dist/**",
+    "!.nx/**",
+    "!**/CHANGELOG.md"
+  ],
+  "ignores": [
+    "node_modules",
+    "dist",
+    ".nx"
+  ]
+}

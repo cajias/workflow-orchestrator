@@ -7,7 +7,7 @@ Get your first autonomous agent workflow running in **30 minutes**.
 - Python 3.9+
 - Docker (optional, for full stack)
 - GitHub account (for webhook testing)
-- Anthropic API key
+- Claude Pro or Max subscription (for OAuth authentication)
 
 ## Installation
 
@@ -37,14 +37,30 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -e ".[dev]"
 ```
 
-### 3. Configure Environment
+### 3. Authenticate with Claude
+
+Claude Code uses OAuth authentication with your Claude Pro/Max subscription (no API key needed):
+
+```bash
+# Login to Claude (opens browser for OAuth)
+claude login
+
+# Verify authentication
+claude --version
+```
+
+Your credentials are stored in `~/.claude/` and refresh automatically.
+
+### 4. Configure Environment
 
 ```bash
 cp .env.example .env
-# Edit .env with your API keys:
-# - ANTHROPIC_API_KEY=sk-ant-...
+# Edit .env with your GitHub token:
 # - GITHUB_TOKEN=ghp_...
 ```
+
+> **Note**: No `ANTHROPIC_API_KEY` needed. Claude Code uses your subscription via OAuth.
+> See [ADR-0004](./adr/0004-claude-code-authentication.md) for details.
 
 ## Running Locally
 
@@ -64,7 +80,7 @@ python worker.py
 
 You should see:
 
-```
+```text
 Worker started. Listening for workflows...
 Task queue: coding-agent-queue
 ```
@@ -202,11 +218,12 @@ curl http://localhost:8000/result/task-test-task-1
 - Verify Temporal server is running (<http://localhost:8080>)
 - Check worker logs for errors
 
-### API key errors
+### Authentication errors
 
-- Verify `ANTHROPIC_API_KEY` in `.env`
-- Check API key has proper permissions
-- Test key with: `curl https://api.anthropic.com/v1/messages -H "x-api-key: $ANTHROPIC_API_KEY"`
+- Run `claude login` to re-authenticate
+- Verify credentials exist: `ls ~/.claude/`
+- Check Claude subscription is active (Pro or Max required)
+- For Docker: ensure `~/.claude` is mounted into container
 
 ### Workflow timeout
 
@@ -223,7 +240,7 @@ curl http://localhost:8000/result/task-test-task-1
 
 ## Project Structure
 
-```
+```text
 workflow-orchestrator/
 ├── worker.py                    # Temporal worker entry point
 ├── src/

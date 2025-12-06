@@ -171,7 +171,7 @@ This research produced:
 
 ### High-Level Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                  TASK MANAGEMENT LAYER                       │
 │  (GitHub Issues, Task Metadata, Dependencies)                │
@@ -204,7 +204,7 @@ This research produced:
 
 ### Workflow Execution Flow
 
-```
+```text
 GitHub Event → Temporal Workflow → Agent Activities → MCP Tools
       │              │                    │                │
       │              │                    │                │
@@ -233,7 +233,8 @@ GitHub Event → Temporal Workflow → Agent Activities → MCP Tools
 ### Common Questions
 
 **Q: Is this overkill?**
-A: No. Your requirements (durability, human-in-loop, multi-agent) are exactly what Temporal solves. Simpler solutions would require rebuilding these capabilities.
+A: No. Your requirements (durability, human-in-loop, multi-agent) are exactly what Temporal solves.
+Simpler solutions would require rebuilding these capabilities.
 
 **Q: What if the spike fails?**
 A: We pivot to alternatives. But confidence is high given OpenAI's adoption for agents.

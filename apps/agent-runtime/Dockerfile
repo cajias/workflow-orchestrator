@@ -5,16 +5,16 @@
 #
 # Authentication:
 #   For local dev: Mount ~/.claude from host
-#   For remote: Use port forwarding for OAuth login (see scripts/remote-login.sh)
+#   For remote: Use CLAUDE_CODE_OAUTH_TOKEN environment variable (see ADR-0004)
 
-FROM oven/bun:1.1-debian AS base
+FROM node:20-alpine AS base
 
 # Install system dependencies and Claude Code
-RUN apt-get update && apt-get install -y \
+RUN apk add --no-cache \
     git \
     curl \
     ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+    bash
 
 # Install Claude Code CLI
 RUN curl -fsSL https://claude.ai/install.sh | bash
@@ -28,10 +28,10 @@ RUN mkdir -p /root/agent-workspace /root/.claude
 WORKDIR /app
 
 # Copy package files
-COPY package.json bun.lock* ./
+COPY package.json package-lock.json* ./
 
 # Install dependencies
-RUN bun install --frozen-lockfile
+RUN npm ci
 
 # Copy source code
 COPY src ./src
@@ -56,4 +56,4 @@ ENV PORT=3000
 ENV WORKSPACE_DIR=agent-workspace
 
 # Run the server
-CMD ["bun", "run", "src/server.ts"]
+CMD ["npx", "tsx", "src/server.ts"]

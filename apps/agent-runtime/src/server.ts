@@ -1,189 +1,186 @@
 /**
- * Agent Runtime WebSocket Server
+ * Agent Runtime Server
  *
- * Provides a WebSocket interface for running Claude Code agents in containers.
- * Based on claude-agent-server by dzhng (https://github.com/dzhng/claude-agent-server)
+ * Provides HTTP and WebSocket interfaces for running agents.
+ * Agent selection via AGENT_TYPE env var: claude (default), mock, echo
  *
  * Endpoints:
- *   POST /config - Set agent configuration
- *   GET  /config - Get current configuration
- *   GET  /health - Health check
- *   WS   /ws     - WebSocket connection for agent communication
+ *   POST /execute        - Execute agent synchronously (blocks until done)
+ *   POST /config         - Set default agent configuration
+ *   GET  /config         - Get current configuration
+ *   GET  /health         - Health check (includes current agent)
+ *   GET  /agents         - List available agents
+ *   GET  /sessions       - List active sessions
+ *   GET  /sessions/:id   - Get session details
+ *   POST /mock/config    - Configure mock agent (when AGENT_TYPE=mock)
+ *   POST /mock/reset     - Reset mock agent state
+ *   WS   /ws?session=<id> - Connect to observe/interact with a session
  */
-import { homedir } from 'os';
-import { join } from 'path';
+import { createServer, type IncomingMessage, type ServerResponse } from 'http';
+import { parse as parseUrl } from 'url';
 
-import { query, type Options, type SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
-import type { ServerWebSocket } from 'bun';
+import { WebSocketServer, WebSocket } from 'ws';
 
 import { SERVER_PORT, WORKSPACE_DIR_NAME } from './const';
 import { handleMessage } from './message-handler';
-import type { QueryConfig, WSOutputMessage } from './message-types';
-
-const workspaceDirectory = join(homedir(), WORKSPACE_DIR_NAME);
-
-// Single WebSocket connection (only one allowed per container)
-let activeConnection: ServerWebSocket | null = null;
-
-// Message queue for user inputs
-const messageQueue: SDKUserMessage[] = [];
-
-// Active stream reference for interrupts
-// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
-let activeStream: ReturnType<typeof query> | null = null;
-
-// Stored query configuration
-let queryConfig: QueryConfig = {};
+import { sessionManager } from './session-manager';
+import { routeRequest, handleWsOpen, handleWsClose, type WSData } from './routes';
+import { getSelectedAgentName } from './agents';
+import { logger } from './logger';
 
 /**
- * Async generator that yields messages from the queue
+ * Convert Node.js IncomingMessage to Web Request
  */
-async function* generateMessages(): AsyncGenerator<SDKUserMessage> {
-  while (true) {
-    while (messageQueue.length > 0) {
-      const message = messageQueue.shift();
-      if (message) yield message;
-    }
-    // Small delay to prevent tight loop
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
-}
+function toWebRequest(req: IncomingMessage, body: string): Request {
+  const protocol = 'http';
+  const host = req.headers.host || 'localhost';
+  const url = `${protocol}://${host}${req.url}`;
 
-/**
- * Process messages from the SDK and send to WebSocket client
- */
-async function processMessages(): Promise<void> {
-  try {
-    const options: Options = {
-      permissionMode: 'bypassPermissions',
-      allowDangerouslySkipPermissions: true,
-      settingSources: ['local'],
-      cwd: workspaceDirectory,
-      stderr: (data: string) => {
-        if (activeConnection) {
-          const output: WSOutputMessage = { type: 'info', data };
-          activeConnection.send(JSON.stringify(output));
-        }
+  return new Request(url, {
+    method: req.method,
+    headers: Object.entries(req.headers).reduce(
+      (acc, [key, value]) => {
+        if (value) acc[key] = Array.isArray(value) ? value.join(', ') : value;
+        return acc;
       },
-      ...queryConfig,
-      // Use mounted ~/.claude credentials for OAuth authentication
-      // No API key needed - credentials are mounted from host
-    };
+      {} as Record<string, string>
+    ),
+    body: ['GET', 'HEAD'].includes(req.method || '') ? undefined : body,
+  });
+}
 
-    // eslint-disable-next-line no-console
-    console.info('Starting query with options:', JSON.stringify(options, null, 2));
+/**
+ * Send Web Response to Node.js ServerResponse
+ */
+async function sendWebResponse(webRes: Response, res: ServerResponse): Promise<void> {
+  res.statusCode = webRes.status;
 
-    activeStream = query({
-      prompt: generateMessages(),
-      options,
-    });
+  webRes.headers.forEach((value, key) => {
+    res.setHeader(key, value);
+  });
 
-    for await (const message of activeStream) {
-      if (activeConnection) {
-        const output: WSOutputMessage = { type: 'sdk_message', data: message };
-        activeConnection.send(JSON.stringify(output));
-      }
-    }
-  } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error('Error processing messages:', error);
-    if (activeConnection) {
-      const output: WSOutputMessage = {
-        type: 'error',
-        error: error instanceof Error ? error.message : 'Unknown error',
-      };
-      activeConnection.send(JSON.stringify(output));
-    }
+  const body = await webRes.text();
+  res.end(body);
+}
+
+// Request handler
+async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  // Read body
+  let body = '';
+  for await (const chunk of req) {
+    body += chunk;
+  }
+
+  // Convert to Web Request and route
+  const webReq = toWebRequest(req, body);
+
+  // Dummy server object (WebSocket upgrade handled separately)
+  const dummyServer = {
+    upgrade: () => false,
+  };
+
+  const webRes = await routeRequest(webReq, dummyServer);
+
+  if (webRes) {
+    await sendWebResponse(webRes, res);
+  } else {
+    res.statusCode = 404;
+    res.end('Not Found');
   }
 }
 
-// Create WebSocket server using Bun
-const server = Bun.serve({
-  port: SERVER_PORT,
-
-  fetch(req, server) {
-    const url = new URL(req.url);
-
-    // Health check endpoint
-    if (url.pathname === '/health' && req.method === 'GET') {
-      return Response.json({
-        status: 'healthy',
-        hasActiveConnection: activeConnection !== null,
-        queueLength: messageQueue.length,
-      });
-    }
-
-    // Set configuration endpoint
-    if (url.pathname === '/config' && req.method === 'POST') {
-      return req
-        .json()
-        .then((config) => {
-          queryConfig = config as QueryConfig;
-          return Response.json({ success: true, config: queryConfig });
-        })
-        .catch(() => {
-          return Response.json({ error: 'Invalid JSON' }, { status: 400 });
-        });
-    }
-
-    // Get current configuration
-    if (url.pathname === '/config' && req.method === 'GET') {
-      return Response.json({ config: queryConfig });
-    }
-
-    // WebSocket upgrade
-    if (url.pathname === '/ws') {
-      if (server.upgrade(req)) return;
-      return new Response('WebSocket upgrade failed', { status: 500 });
-    }
-
-    return new Response('Not Found', { status: 404 });
-  },
-
-  websocket: {
-    open(ws) {
-      // Only allow one connection per container
-      if (activeConnection) {
-        const output: WSOutputMessage = {
-          type: 'error',
-          error: 'Server already has an active connection',
-        };
-        ws.send(JSON.stringify(output));
-        ws.close();
-        return;
-      }
-
-      activeConnection = ws;
-
-      // Start processing messages when first connection is made
-      if (!activeStream) {
-        void processMessages();
-      }
-
-      const output: WSOutputMessage = { type: 'connected' };
-      ws.send(JSON.stringify(output));
-    },
-
-    message(ws, message) {
-      handleMessage(ws, message, {
-        messageQueue,
-        getActiveStream: () => activeStream,
-      });
-    },
-
-    close(ws) {
-      if (activeConnection === ws) {
-        activeConnection = null;
-      }
-    },
-  },
+// Create HTTP server
+const server = createServer((req, res) => {
+  handleRequest(req, res).catch((err) => {
+    logger.error({ err, url: req.url, method: req.method }, 'Request error');
+    res.statusCode = 500;
+    res.end('Internal Server Error');
+  });
 });
 
-/* eslint-disable no-console */
-console.log(`Agent Runtime Server started`);
-console.log(`  Port: ${server.port}`);
-console.log(`  Workspace: ${workspaceDirectory}`);
-console.log(`  Health: http://localhost:${server.port}/health`);
-console.log(`  Config: http://localhost:${server.port}/config`);
-console.log(`  WebSocket: ws://localhost:${server.port}/ws`);
-/* eslint-enable no-console */
+// Create WebSocket server
+const wss = new WebSocketServer({ server, path: '/ws' });
+
+// Extend WebSocket with data
+interface ExtendedWebSocket extends WebSocket {
+  data?: WSData;
+}
+
+wss.on('connection', (ws: ExtendedWebSocket, req: IncomingMessage) => {
+  const url = parseUrl(req.url || '', true);
+  const sessionId = url.query.session as string;
+
+  if (!sessionId) {
+    ws.send(JSON.stringify({ type: 'error', error: 'session parameter required' }));
+    ws.close();
+    return;
+  }
+
+  const session = sessionManager.get(sessionId);
+  if (!session) {
+    ws.send(JSON.stringify({ type: 'error', error: `Session ${sessionId} not found` }));
+    ws.close();
+    return;
+  }
+
+  // Attach session data
+  ws.data = { sessionId };
+
+  // Create adapter for handleWsOpen/Close
+  const wsAdapter = {
+    send: (data: string) => ws.send(data),
+    close: () => ws.close(),
+    data: ws.data,
+  };
+
+  handleWsOpen(wsAdapter);
+
+  ws.on('message', (message: Buffer | string) => {
+    const { sessionId: sid } = ws.data || {};
+    const sess = sessionManager.get(sid || '');
+
+    if (!sess) {
+      ws.send(JSON.stringify({ type: 'error', error: `Session ${sid} not found` }));
+      return;
+    }
+
+    handleMessage(wsAdapter as never, message, {
+      messageQueue: sess.messageQueue,
+      getActiveStream: () => sess.activeStream,
+    });
+  });
+
+  ws.on('close', () => {
+    handleWsClose(wsAdapter);
+  });
+});
+
+// Cleanup old sessions periodically
+setInterval(
+  () => {
+    const cleaned = sessionManager.cleanup();
+    if (cleaned > 0) {
+      logger.info({ cleaned }, 'Cleaned up old sessions');
+    }
+  },
+  5 * 60 * 1000
+);
+
+// Start server
+server.listen(SERVER_PORT, () => {
+  logger.info(
+    {
+      port: SERVER_PORT,
+      agent: getSelectedAgentName(),
+      workspace: `~/${WORKSPACE_DIR_NAME}`,
+    },
+    'Agent Runtime Server started'
+  );
+  logger.info('  Endpoints:');
+  logger.info('    POST /execute      - Execute agent (sync)');
+  logger.info('    GET  /health       - Health check');
+  logger.info('    GET  /agents       - List available agents');
+  logger.info('    GET  /sessions     - List sessions');
+  logger.info('    POST /mock/config  - Configure mock (if AGENT_TYPE=mock)');
+  logger.info('    WS   /ws?session=  - Observe session');
+});

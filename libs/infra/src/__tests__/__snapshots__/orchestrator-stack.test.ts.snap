@@ -1,0 +1,1361 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`OrchestratorStack with custom configuration should match snapshot 1`] = `
+{
+  "Outputs": {
+    "ClusterArn": {
+      "Description": "ECS Cluster ARN",
+      "Value": {
+        "Fn::GetAtt": [
+          "OrchestratorCluster30A047DD",
+          "Arn",
+        ],
+      },
+    },
+    "ServiceArn": {
+      "Description": "Worker Service ARN",
+      "Value": {
+        "Ref": "WorkerService99815FA9",
+      },
+    },
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "AnthropicApiKeyC9C806DA": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "Description": "Anthropic API key for Claude",
+        "GenerateSecretString": {},
+        "Name": "orchestrator/anthropic-api-key",
+      },
+      "Type": "AWS::SecretsManager::Secret",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "GitHubTokenD263428B": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "Description": "GitHub token for repository access",
+        "GenerateSecretString": {},
+        "Name": "orchestrator/github-token",
+      },
+      "Type": "AWS::SecretsManager::Secret",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "OrchestratorCluster30A047DD": {
+      "Properties": {
+        "ClusterSettings": [
+          {
+            "Name": "containerInsights",
+            "Value": "enabled",
+          },
+        ],
+      },
+      "Type": "AWS::ECS::Cluster",
+    },
+    "OrchestratorVpc356316FC": {
+      "Properties": {
+        "CidrBlock": "10.0.0.0/16",
+        "EnableDnsHostnames": true,
+        "EnableDnsSupport": true,
+        "InstanceTenancy": "default",
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "CustomStack/OrchestratorVpc",
+          },
+        ],
+      },
+      "Type": "AWS::EC2::VPC",
+    },
+    "OrchestratorVpcIGW67FF121D": {
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "CustomStack/OrchestratorVpc",
+          },
+        ],
+      },
+      "Type": "AWS::EC2::InternetGateway",
+    },
+    "OrchestratorVpcPrivateSubnet1DefaultRoute3D957BCA": {
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "NatGatewayId": {
+          "Ref": "OrchestratorVpcPublicSubnet1NATGateway2B28B1FD",
+        },
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPrivateSubnet1RouteTable181A1A67",
+        },
+      },
+      "Type": "AWS::EC2::Route",
+    },
+    "OrchestratorVpcPrivateSubnet1RouteTable181A1A67": {
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "CustomStack/OrchestratorVpc/PrivateSubnet1",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::RouteTable",
+    },
+    "OrchestratorVpcPrivateSubnet1RouteTableAssociationEF8427BA": {
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPrivateSubnet1RouteTable181A1A67",
+        },
+        "SubnetId": {
+          "Ref": "OrchestratorVpcPrivateSubnet1Subnet609E2392",
+        },
+      },
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+    },
+    "OrchestratorVpcPrivateSubnet1Subnet609E2392": {
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::Select": [
+            0,
+            {
+              "Fn::GetAZs": "",
+            },
+          ],
+        },
+        "CidrBlock": "10.0.2.0/24",
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+          {
+            "Key": "aws-cdk:subnet-name",
+            "Value": "Private",
+          },
+          {
+            "Key": "aws-cdk:subnet-type",
+            "Value": "Private",
+          },
+          {
+            "Key": "Name",
+            "Value": "CustomStack/OrchestratorVpc/PrivateSubnet1",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::Subnet",
+    },
+    "OrchestratorVpcPrivateSubnet2DefaultRoute190D2172": {
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "NatGatewayId": {
+          "Ref": "OrchestratorVpcPublicSubnet1NATGateway2B28B1FD",
+        },
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPrivateSubnet2RouteTable19CBE33D",
+        },
+      },
+      "Type": "AWS::EC2::Route",
+    },
+    "OrchestratorVpcPrivateSubnet2RouteTable19CBE33D": {
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "CustomStack/OrchestratorVpc/PrivateSubnet2",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::RouteTable",
+    },
+    "OrchestratorVpcPrivateSubnet2RouteTableAssociationADF3AC85": {
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPrivateSubnet2RouteTable19CBE33D",
+        },
+        "SubnetId": {
+          "Ref": "OrchestratorVpcPrivateSubnet2SubnetF89C40EA",
+        },
+      },
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+    },
+    "OrchestratorVpcPrivateSubnet2SubnetF89C40EA": {
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::Select": [
+            1,
+            {
+              "Fn::GetAZs": "",
+            },
+          ],
+        },
+        "CidrBlock": "10.0.3.0/24",
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+          {
+            "Key": "aws-cdk:subnet-name",
+            "Value": "Private",
+          },
+          {
+            "Key": "aws-cdk:subnet-type",
+            "Value": "Private",
+          },
+          {
+            "Key": "Name",
+            "Value": "CustomStack/OrchestratorVpc/PrivateSubnet2",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::Subnet",
+    },
+    "OrchestratorVpcPublicSubnet1DefaultRoute97221725": {
+      "DependsOn": [
+        "OrchestratorVpcVPCGW2CF17770",
+      ],
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": {
+          "Ref": "OrchestratorVpcIGW67FF121D",
+        },
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPublicSubnet1RouteTable7BA2210B",
+        },
+      },
+      "Type": "AWS::EC2::Route",
+    },
+    "OrchestratorVpcPublicSubnet1EIPF5CA5584": {
+      "Properties": {
+        "Domain": "vpc",
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "CustomStack/OrchestratorVpc/PublicSubnet1",
+          },
+        ],
+      },
+      "Type": "AWS::EC2::EIP",
+    },
+    "OrchestratorVpcPublicSubnet1NATGateway2B28B1FD": {
+      "DependsOn": [
+        "OrchestratorVpcPublicSubnet1DefaultRoute97221725",
+        "OrchestratorVpcPublicSubnet1RouteTableAssociation32EDC4EE",
+      ],
+      "Properties": {
+        "AllocationId": {
+          "Fn::GetAtt": [
+            "OrchestratorVpcPublicSubnet1EIPF5CA5584",
+            "AllocationId",
+          ],
+        },
+        "SubnetId": {
+          "Ref": "OrchestratorVpcPublicSubnet1SubnetC988393B",
+        },
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "CustomStack/OrchestratorVpc/PublicSubnet1",
+          },
+        ],
+      },
+      "Type": "AWS::EC2::NatGateway",
+    },
+    "OrchestratorVpcPublicSubnet1RouteTable7BA2210B": {
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "CustomStack/OrchestratorVpc/PublicSubnet1",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::RouteTable",
+    },
+    "OrchestratorVpcPublicSubnet1RouteTableAssociation32EDC4EE": {
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPublicSubnet1RouteTable7BA2210B",
+        },
+        "SubnetId": {
+          "Ref": "OrchestratorVpcPublicSubnet1SubnetC988393B",
+        },
+      },
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+    },
+    "OrchestratorVpcPublicSubnet1SubnetC988393B": {
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::Select": [
+            0,
+            {
+              "Fn::GetAZs": "",
+            },
+          ],
+        },
+        "CidrBlock": "10.0.0.0/24",
+        "MapPublicIpOnLaunch": true,
+        "Tags": [
+          {
+            "Key": "aws-cdk:subnet-name",
+            "Value": "Public",
+          },
+          {
+            "Key": "aws-cdk:subnet-type",
+            "Value": "Public",
+          },
+          {
+            "Key": "Name",
+            "Value": "CustomStack/OrchestratorVpc/PublicSubnet1",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::Subnet",
+    },
+    "OrchestratorVpcPublicSubnet2DefaultRoute6E037014": {
+      "DependsOn": [
+        "OrchestratorVpcVPCGW2CF17770",
+      ],
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": {
+          "Ref": "OrchestratorVpcIGW67FF121D",
+        },
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPublicSubnet2RouteTable91A92B87",
+        },
+      },
+      "Type": "AWS::EC2::Route",
+    },
+    "OrchestratorVpcPublicSubnet2RouteTable91A92B87": {
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "CustomStack/OrchestratorVpc/PublicSubnet2",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::RouteTable",
+    },
+    "OrchestratorVpcPublicSubnet2RouteTableAssociation06AF4D2F": {
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPublicSubnet2RouteTable91A92B87",
+        },
+        "SubnetId": {
+          "Ref": "OrchestratorVpcPublicSubnet2SubnetC1EE743C",
+        },
+      },
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+    },
+    "OrchestratorVpcPublicSubnet2SubnetC1EE743C": {
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::Select": [
+            1,
+            {
+              "Fn::GetAZs": "",
+            },
+          ],
+        },
+        "CidrBlock": "10.0.1.0/24",
+        "MapPublicIpOnLaunch": true,
+        "Tags": [
+          {
+            "Key": "aws-cdk:subnet-name",
+            "Value": "Public",
+          },
+          {
+            "Key": "aws-cdk:subnet-type",
+            "Value": "Public",
+          },
+          {
+            "Key": "Name",
+            "Value": "CustomStack/OrchestratorVpc/PublicSubnet2",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::Subnet",
+    },
+    "OrchestratorVpcVPCGW2CF17770": {
+      "Properties": {
+        "InternetGatewayId": {
+          "Ref": "OrchestratorVpcIGW67FF121D",
+        },
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::VPCGatewayAttachment",
+    },
+    "WorkerLogsC1193B08": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "LogGroupName": "/orchestrator/worker",
+        "RetentionInDays": 14,
+      },
+      "Type": "AWS::Logs::LogGroup",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "WorkerService99815FA9": {
+      "DependsOn": [
+        "WorkerTaskDefTaskRole7915D243",
+      ],
+      "Properties": {
+        "Cluster": {
+          "Ref": "OrchestratorCluster30A047DD",
+        },
+        "DeploymentConfiguration": {
+          "Alarms": {
+            "AlarmNames": [],
+            "Enable": false,
+            "Rollback": false,
+          },
+          "DeploymentCircuitBreaker": {
+            "Enable": true,
+            "Rollback": true,
+          },
+          "MaximumPercent": 200,
+          "MinimumHealthyPercent": 50,
+        },
+        "DeploymentController": {
+          "Type": "ECS",
+        },
+        "DesiredCount": 5,
+        "EnableECSManagedTags": false,
+        "LaunchType": "FARGATE",
+        "NetworkConfiguration": {
+          "AwsvpcConfiguration": {
+            "AssignPublicIp": "DISABLED",
+            "SecurityGroups": [
+              {
+                "Fn::GetAtt": [
+                  "WorkerServiceSecurityGroup254DBA6E",
+                  "GroupId",
+                ],
+              },
+            ],
+            "Subnets": [
+              {
+                "Ref": "OrchestratorVpcPrivateSubnet1Subnet609E2392",
+              },
+              {
+                "Ref": "OrchestratorVpcPrivateSubnet2SubnetF89C40EA",
+              },
+            ],
+          },
+        },
+        "TaskDefinition": {
+          "Ref": "WorkerTaskDef3CFCC8D9",
+        },
+      },
+      "Type": "AWS::ECS::Service",
+    },
+    "WorkerServiceSecurityGroup254DBA6E": {
+      "DependsOn": [
+        "WorkerTaskDefTaskRole7915D243",
+      ],
+      "Properties": {
+        "GroupDescription": "CustomStack/WorkerService/SecurityGroup",
+        "SecurityGroupEgress": [
+          {
+            "CidrIp": "0.0.0.0/0",
+            "Description": "Allow all outbound traffic by default",
+            "IpProtocol": "-1",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::SecurityGroup",
+    },
+    "WorkerTaskDef3CFCC8D9": {
+      "Properties": {
+        "ContainerDefinitions": [
+          {
+            "Environment": [
+              {
+                "Name": "TEMPORAL_ADDRESS",
+                "Value": "custom-temporal.local:7233",
+              },
+              {
+                "Name": "TEMPORAL_NAMESPACE",
+                "Value": "production",
+              },
+              {
+                "Name": "TEMPORAL_TASK_QUEUE",
+                "Value": "workflow-orchestrator-queue",
+              },
+            ],
+            "Essential": true,
+            "Image": "mock-registry/worker:latest",
+            "LogConfiguration": {
+              "LogDriver": "awslogs",
+              "Options": {
+                "awslogs-group": {
+                  "Ref": "WorkerLogsC1193B08",
+                },
+                "awslogs-region": {
+                  "Ref": "AWS::Region",
+                },
+                "awslogs-stream-prefix": "worker",
+              },
+            },
+            "Name": "Worker",
+            "Secrets": [
+              {
+                "Name": "ANTHROPIC_API_KEY",
+                "ValueFrom": {
+                  "Ref": "AnthropicApiKeyC9C806DA",
+                },
+              },
+              {
+                "Name": "GITHUB_TOKEN",
+                "ValueFrom": {
+                  "Ref": "GitHubTokenD263428B",
+                },
+              },
+            ],
+          },
+        ],
+        "Cpu": "1024",
+        "ExecutionRoleArn": {
+          "Fn::GetAtt": [
+            "WorkerTaskDefExecutionRoleA889F066",
+            "Arn",
+          ],
+        },
+        "Family": "CustomStackWorkerTaskDef9C5F2344",
+        "Memory": "2048",
+        "NetworkMode": "awsvpc",
+        "RequiresCompatibilities": [
+          "FARGATE",
+        ],
+        "TaskRoleArn": {
+          "Fn::GetAtt": [
+            "WorkerTaskDefTaskRole7915D243",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "AWS::ECS::TaskDefinition",
+    },
+    "WorkerTaskDefExecutionRoleA889F066": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "WorkerTaskDefExecutionRoleDefaultPolicy7E2F924A": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "logs:CreateLogStream",
+                "logs:PutLogEvents",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "WorkerLogsC1193B08",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": [
+                "secretsmanager:GetSecretValue",
+                "secretsmanager:DescribeSecret",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Ref": "AnthropicApiKeyC9C806DA",
+              },
+            },
+            {
+              "Action": [
+                "secretsmanager:GetSecretValue",
+                "secretsmanager:DescribeSecret",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Ref": "GitHubTokenD263428B",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "WorkerTaskDefExecutionRoleDefaultPolicy7E2F924A",
+        "Roles": [
+          {
+            "Ref": "WorkerTaskDefExecutionRoleA889F066",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "WorkerTaskDefTaskRole7915D243": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+      },
+      "Type": "AWS::IAM::Role",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`OrchestratorStack with default configuration should match snapshot 1`] = `
+{
+  "Outputs": {
+    "ClusterArn": {
+      "Description": "ECS Cluster ARN",
+      "Value": {
+        "Fn::GetAtt": [
+          "OrchestratorCluster30A047DD",
+          "Arn",
+        ],
+      },
+    },
+    "ServiceArn": {
+      "Description": "Worker Service ARN",
+      "Value": {
+        "Ref": "WorkerService99815FA9",
+      },
+    },
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "AnthropicApiKeyC9C806DA": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "Description": "Anthropic API key for Claude",
+        "GenerateSecretString": {},
+        "Name": "orchestrator/anthropic-api-key",
+      },
+      "Type": "AWS::SecretsManager::Secret",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "GitHubTokenD263428B": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "Description": "GitHub token for repository access",
+        "GenerateSecretString": {},
+        "Name": "orchestrator/github-token",
+      },
+      "Type": "AWS::SecretsManager::Secret",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "OrchestratorCluster30A047DD": {
+      "Properties": {
+        "ClusterSettings": [
+          {
+            "Name": "containerInsights",
+            "Value": "enabled",
+          },
+        ],
+      },
+      "Type": "AWS::ECS::Cluster",
+    },
+    "OrchestratorVpc356316FC": {
+      "Properties": {
+        "CidrBlock": "10.0.0.0/16",
+        "EnableDnsHostnames": true,
+        "EnableDnsSupport": true,
+        "InstanceTenancy": "default",
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "TestStack/OrchestratorVpc",
+          },
+        ],
+      },
+      "Type": "AWS::EC2::VPC",
+    },
+    "OrchestratorVpcIGW67FF121D": {
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "TestStack/OrchestratorVpc",
+          },
+        ],
+      },
+      "Type": "AWS::EC2::InternetGateway",
+    },
+    "OrchestratorVpcPrivateSubnet1DefaultRoute3D957BCA": {
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "NatGatewayId": {
+          "Ref": "OrchestratorVpcPublicSubnet1NATGateway2B28B1FD",
+        },
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPrivateSubnet1RouteTable181A1A67",
+        },
+      },
+      "Type": "AWS::EC2::Route",
+    },
+    "OrchestratorVpcPrivateSubnet1RouteTable181A1A67": {
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "TestStack/OrchestratorVpc/PrivateSubnet1",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::RouteTable",
+    },
+    "OrchestratorVpcPrivateSubnet1RouteTableAssociationEF8427BA": {
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPrivateSubnet1RouteTable181A1A67",
+        },
+        "SubnetId": {
+          "Ref": "OrchestratorVpcPrivateSubnet1Subnet609E2392",
+        },
+      },
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+    },
+    "OrchestratorVpcPrivateSubnet1Subnet609E2392": {
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::Select": [
+            0,
+            {
+              "Fn::GetAZs": "",
+            },
+          ],
+        },
+        "CidrBlock": "10.0.2.0/24",
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+          {
+            "Key": "aws-cdk:subnet-name",
+            "Value": "Private",
+          },
+          {
+            "Key": "aws-cdk:subnet-type",
+            "Value": "Private",
+          },
+          {
+            "Key": "Name",
+            "Value": "TestStack/OrchestratorVpc/PrivateSubnet1",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::Subnet",
+    },
+    "OrchestratorVpcPrivateSubnet2DefaultRoute190D2172": {
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "NatGatewayId": {
+          "Ref": "OrchestratorVpcPublicSubnet1NATGateway2B28B1FD",
+        },
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPrivateSubnet2RouteTable19CBE33D",
+        },
+      },
+      "Type": "AWS::EC2::Route",
+    },
+    "OrchestratorVpcPrivateSubnet2RouteTable19CBE33D": {
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "TestStack/OrchestratorVpc/PrivateSubnet2",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::RouteTable",
+    },
+    "OrchestratorVpcPrivateSubnet2RouteTableAssociationADF3AC85": {
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPrivateSubnet2RouteTable19CBE33D",
+        },
+        "SubnetId": {
+          "Ref": "OrchestratorVpcPrivateSubnet2SubnetF89C40EA",
+        },
+      },
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+    },
+    "OrchestratorVpcPrivateSubnet2SubnetF89C40EA": {
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::Select": [
+            1,
+            {
+              "Fn::GetAZs": "",
+            },
+          ],
+        },
+        "CidrBlock": "10.0.3.0/24",
+        "MapPublicIpOnLaunch": false,
+        "Tags": [
+          {
+            "Key": "aws-cdk:subnet-name",
+            "Value": "Private",
+          },
+          {
+            "Key": "aws-cdk:subnet-type",
+            "Value": "Private",
+          },
+          {
+            "Key": "Name",
+            "Value": "TestStack/OrchestratorVpc/PrivateSubnet2",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::Subnet",
+    },
+    "OrchestratorVpcPublicSubnet1DefaultRoute97221725": {
+      "DependsOn": [
+        "OrchestratorVpcVPCGW2CF17770",
+      ],
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": {
+          "Ref": "OrchestratorVpcIGW67FF121D",
+        },
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPublicSubnet1RouteTable7BA2210B",
+        },
+      },
+      "Type": "AWS::EC2::Route",
+    },
+    "OrchestratorVpcPublicSubnet1EIPF5CA5584": {
+      "Properties": {
+        "Domain": "vpc",
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "TestStack/OrchestratorVpc/PublicSubnet1",
+          },
+        ],
+      },
+      "Type": "AWS::EC2::EIP",
+    },
+    "OrchestratorVpcPublicSubnet1NATGateway2B28B1FD": {
+      "DependsOn": [
+        "OrchestratorVpcPublicSubnet1DefaultRoute97221725",
+        "OrchestratorVpcPublicSubnet1RouteTableAssociation32EDC4EE",
+      ],
+      "Properties": {
+        "AllocationId": {
+          "Fn::GetAtt": [
+            "OrchestratorVpcPublicSubnet1EIPF5CA5584",
+            "AllocationId",
+          ],
+        },
+        "SubnetId": {
+          "Ref": "OrchestratorVpcPublicSubnet1SubnetC988393B",
+        },
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "TestStack/OrchestratorVpc/PublicSubnet1",
+          },
+        ],
+      },
+      "Type": "AWS::EC2::NatGateway",
+    },
+    "OrchestratorVpcPublicSubnet1RouteTable7BA2210B": {
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "TestStack/OrchestratorVpc/PublicSubnet1",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::RouteTable",
+    },
+    "OrchestratorVpcPublicSubnet1RouteTableAssociation32EDC4EE": {
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPublicSubnet1RouteTable7BA2210B",
+        },
+        "SubnetId": {
+          "Ref": "OrchestratorVpcPublicSubnet1SubnetC988393B",
+        },
+      },
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+    },
+    "OrchestratorVpcPublicSubnet1SubnetC988393B": {
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::Select": [
+            0,
+            {
+              "Fn::GetAZs": "",
+            },
+          ],
+        },
+        "CidrBlock": "10.0.0.0/24",
+        "MapPublicIpOnLaunch": true,
+        "Tags": [
+          {
+            "Key": "aws-cdk:subnet-name",
+            "Value": "Public",
+          },
+          {
+            "Key": "aws-cdk:subnet-type",
+            "Value": "Public",
+          },
+          {
+            "Key": "Name",
+            "Value": "TestStack/OrchestratorVpc/PublicSubnet1",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::Subnet",
+    },
+    "OrchestratorVpcPublicSubnet2DefaultRoute6E037014": {
+      "DependsOn": [
+        "OrchestratorVpcVPCGW2CF17770",
+      ],
+      "Properties": {
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": {
+          "Ref": "OrchestratorVpcIGW67FF121D",
+        },
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPublicSubnet2RouteTable91A92B87",
+        },
+      },
+      "Type": "AWS::EC2::Route",
+    },
+    "OrchestratorVpcPublicSubnet2RouteTable91A92B87": {
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "TestStack/OrchestratorVpc/PublicSubnet2",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::RouteTable",
+    },
+    "OrchestratorVpcPublicSubnet2RouteTableAssociation06AF4D2F": {
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "OrchestratorVpcPublicSubnet2RouteTable91A92B87",
+        },
+        "SubnetId": {
+          "Ref": "OrchestratorVpcPublicSubnet2SubnetC1EE743C",
+        },
+      },
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+    },
+    "OrchestratorVpcPublicSubnet2SubnetC1EE743C": {
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::Select": [
+            1,
+            {
+              "Fn::GetAZs": "",
+            },
+          ],
+        },
+        "CidrBlock": "10.0.1.0/24",
+        "MapPublicIpOnLaunch": true,
+        "Tags": [
+          {
+            "Key": "aws-cdk:subnet-name",
+            "Value": "Public",
+          },
+          {
+            "Key": "aws-cdk:subnet-type",
+            "Value": "Public",
+          },
+          {
+            "Key": "Name",
+            "Value": "TestStack/OrchestratorVpc/PublicSubnet2",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::Subnet",
+    },
+    "OrchestratorVpcVPCGW2CF17770": {
+      "Properties": {
+        "InternetGatewayId": {
+          "Ref": "OrchestratorVpcIGW67FF121D",
+        },
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::VPCGatewayAttachment",
+    },
+    "WorkerLogsC1193B08": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "LogGroupName": "/orchestrator/worker",
+        "RetentionInDays": 14,
+      },
+      "Type": "AWS::Logs::LogGroup",
+      "UpdateReplacePolicy": "Delete",
+    },
+    "WorkerService99815FA9": {
+      "DependsOn": [
+        "WorkerTaskDefTaskRole7915D243",
+      ],
+      "Properties": {
+        "Cluster": {
+          "Ref": "OrchestratorCluster30A047DD",
+        },
+        "DeploymentConfiguration": {
+          "Alarms": {
+            "AlarmNames": [],
+            "Enable": false,
+            "Rollback": false,
+          },
+          "DeploymentCircuitBreaker": {
+            "Enable": true,
+            "Rollback": true,
+          },
+          "MaximumPercent": 200,
+          "MinimumHealthyPercent": 50,
+        },
+        "DeploymentController": {
+          "Type": "ECS",
+        },
+        "DesiredCount": 2,
+        "EnableECSManagedTags": false,
+        "LaunchType": "FARGATE",
+        "NetworkConfiguration": {
+          "AwsvpcConfiguration": {
+            "AssignPublicIp": "DISABLED",
+            "SecurityGroups": [
+              {
+                "Fn::GetAtt": [
+                  "WorkerServiceSecurityGroup254DBA6E",
+                  "GroupId",
+                ],
+              },
+            ],
+            "Subnets": [
+              {
+                "Ref": "OrchestratorVpcPrivateSubnet1Subnet609E2392",
+              },
+              {
+                "Ref": "OrchestratorVpcPrivateSubnet2SubnetF89C40EA",
+              },
+            ],
+          },
+        },
+        "TaskDefinition": {
+          "Ref": "WorkerTaskDef3CFCC8D9",
+        },
+      },
+      "Type": "AWS::ECS::Service",
+    },
+    "WorkerServiceSecurityGroup254DBA6E": {
+      "DependsOn": [
+        "WorkerTaskDefTaskRole7915D243",
+      ],
+      "Properties": {
+        "GroupDescription": "TestStack/WorkerService/SecurityGroup",
+        "SecurityGroupEgress": [
+          {
+            "CidrIp": "0.0.0.0/0",
+            "Description": "Allow all outbound traffic by default",
+            "IpProtocol": "-1",
+          },
+        ],
+        "VpcId": {
+          "Ref": "OrchestratorVpc356316FC",
+        },
+      },
+      "Type": "AWS::EC2::SecurityGroup",
+    },
+    "WorkerTaskDef3CFCC8D9": {
+      "Properties": {
+        "ContainerDefinitions": [
+          {
+            "Environment": [
+              {
+                "Name": "TEMPORAL_ADDRESS",
+                "Value": "temporal.example.com:7233",
+              },
+              {
+                "Name": "TEMPORAL_NAMESPACE",
+                "Value": "default",
+              },
+              {
+                "Name": "TEMPORAL_TASK_QUEUE",
+                "Value": "workflow-orchestrator-queue",
+              },
+            ],
+            "Essential": true,
+            "Image": "mock-registry/worker:latest",
+            "LogConfiguration": {
+              "LogDriver": "awslogs",
+              "Options": {
+                "awslogs-group": {
+                  "Ref": "WorkerLogsC1193B08",
+                },
+                "awslogs-region": {
+                  "Ref": "AWS::Region",
+                },
+                "awslogs-stream-prefix": "worker",
+              },
+            },
+            "Name": "Worker",
+            "Secrets": [
+              {
+                "Name": "ANTHROPIC_API_KEY",
+                "ValueFrom": {
+                  "Ref": "AnthropicApiKeyC9C806DA",
+                },
+              },
+              {
+                "Name": "GITHUB_TOKEN",
+                "ValueFrom": {
+                  "Ref": "GitHubTokenD263428B",
+                },
+              },
+            ],
+          },
+        ],
+        "Cpu": "512",
+        "ExecutionRoleArn": {
+          "Fn::GetAtt": [
+            "WorkerTaskDefExecutionRoleA889F066",
+            "Arn",
+          ],
+        },
+        "Family": "TestStackWorkerTaskDef0C316EA6",
+        "Memory": "1024",
+        "NetworkMode": "awsvpc",
+        "RequiresCompatibilities": [
+          "FARGATE",
+        ],
+        "TaskRoleArn": {
+          "Fn::GetAtt": [
+            "WorkerTaskDefTaskRole7915D243",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "AWS::ECS::TaskDefinition",
+    },
+    "WorkerTaskDefExecutionRoleA889F066": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "WorkerTaskDefExecutionRoleDefaultPolicy7E2F924A": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "logs:CreateLogStream",
+                "logs:PutLogEvents",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "WorkerLogsC1193B08",
+                  "Arn",
+                ],
+              },
+            },
+            {
+              "Action": [
+                "secretsmanager:GetSecretValue",
+                "secretsmanager:DescribeSecret",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Ref": "AnthropicApiKeyC9C806DA",
+              },
+            },
+            {
+              "Action": [
+                "secretsmanager:GetSecretValue",
+                "secretsmanager:DescribeSecret",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Ref": "GitHubTokenD263428B",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "WorkerTaskDefExecutionRoleDefaultPolicy7E2F924A",
+        "Roles": [
+          {
+            "Ref": "WorkerTaskDefExecutionRoleA889F066",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "WorkerTaskDefTaskRole7915D243": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ecs-tasks.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+      },
+      "Type": "AWS::IAM::Role",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;

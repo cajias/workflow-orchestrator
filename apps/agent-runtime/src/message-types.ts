@@ -10,7 +10,7 @@ import type {
   McpSSEServerConfig,
   SDKMessage,
   SDKUserMessage,
-} from '@anthropic-ai/claude-agent-sdk';
+} from './agent-sdk-types';
 
 // WebSocket input messages (client -> server)
 export type WSInputMessage = { type: 'user_message'; data: SDKUserMessage } | { type: 'interrupt' };
@@ -22,7 +22,6 @@ export type WSOutputMessage =
   | { type: 'error'; error: string }
   | { type: 'info'; data: string };
 
-// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
 export type McpRemoteServerConfig = McpHttpServerConfig | McpSSEServerConfig;
 
 // Configuration for agent query options

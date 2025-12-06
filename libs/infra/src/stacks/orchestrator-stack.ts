@@ -53,7 +53,10 @@ export class OrchestratorStack extends cdk.Stack {
   }
 
   private createCluster(vpc: ec2.Vpc): ecs.Cluster {
-    return new ecs.Cluster(this, 'OrchestratorCluster', { vpc, containerInsights: true });
+    return new ecs.Cluster(this, 'OrchestratorCluster', {
+      vpc,
+      containerInsightsV2: ecs.ContainerInsights.ENABLED,
+    });
   }
 
   private createSecrets(): SecretsConfig {

@@ -28,8 +28,10 @@ export interface AgentExecutionInput {
   timeoutMs?: number;
 }
 
+export type AgentExecutionStatus = 'completed' | 'failed' | 'interrupted';
+
 export interface AgentExecutionResult {
-  status: 'completed' | 'failed' | 'interrupted';
+  status: AgentExecutionStatus;
   messages: SDKMessage[];
   error?: string;
 }
@@ -68,6 +70,20 @@ function createEventHandler(ctx: ExecutionContext) {
 }
 
 /**
+ * Convert an HTTP URL to a WebSocket URL with the specified path.
+ *
+ * @param httpUrl - HTTP or HTTPS URL
+ * @param path - Path to append (default: '/ws')
+ * @returns WebSocket URL (ws:// or wss://)
+ */
+function getWebSocketUrl(httpUrl: string, path = '/ws'): string {
+  const url = new URL(httpUrl);
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+  url.pathname = path;
+  return url.toString();
+}
+
+/**
  * Execute an agent with the given prompt and wait for completion.
  */
 // eslint-disable-next-line max-lines-per-function
@@ -82,7 +98,7 @@ export async function executeAgent(input: AgentExecutionInput): Promise<AgentExe
   // Register the session for interactive attach
   agentRegistry.register({
     sessionId: effectiveSessionId,
-    wsUrl: runtimeUrl.replace(/^http/, 'ws') + '/ws',
+    wsUrl: getWebSocketUrl(runtimeUrl),
     httpUrl: runtimeUrl,
     taskId,
     createdAt: new Date(),
@@ -193,4 +209,91 @@ export function getSessionByTaskId(
   const session = agentRegistry.getByTaskId(taskId);
   if (!session) return undefined;
   return { sessionId: session.sessionId, wsUrl: session.wsUrl };
+}
+
+// ============================================================================
+// HTTP-based Agent Execution (for use with Zigflow/workflows)
+// ============================================================================
+
+export interface AgentSessionInput {
+  /** URL of the agent runtime (e.g., http://agent-runtime:3000) */
+  runtimeUrl: string;
+  /** Prompt to send to the agent */
+  prompt: string;
+  /** Optional session ID (will be generated if not provided) */
+  sessionId?: string;
+  /** Workflow ID for signal routing (filled automatically if undefined) */
+  workflowId?: string;
+  /** Optional agent configuration */
+  config?: {
+    allowedTools?: string[];
+    systemPrompt?: string | { type: 'preset'; preset: 'claude_code'; append?: string };
+    model?: string;
+  };
+  /** Timeout in milliseconds */
+  timeoutMs?: number;
+}
+
+export interface AgentSessionResult {
+  status: 'completed' | 'failed' | 'interrupted';
+  sessionId: string;
+  error?: string;
+}
+
+/**
+ * Execute an agent using the HTTP /execute endpoint.
+ *
+ * This is designed for use with Zigflow and other workflow DSLs that
+ * need synchronous HTTP calls. The agent runtime will send signals
+ * back to the workflow for real-time updates.
+ */
+export async function executeAgentWithSession(
+  input: AgentSessionInput
+): Promise<AgentSessionResult> {
+  const { runtimeUrl, prompt, sessionId, workflowId, config, timeoutMs = 600000 } = input;
+
+  const requestBody = {
+    prompt,
+    sessionId,
+    workflowId,
+    config,
+    timeoutMs,
+  };
+
+  try {
+    const response = await globalThis.fetch(`${runtimeUrl}/execute`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(requestBody),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      return {
+        status: 'failed',
+        sessionId: sessionId ?? 'unknown',
+        error: `HTTP ${response.status}: ${errorText}`,
+      };
+    }
+
+    const result = (await response.json()) as {
+      sessionId: string;
+      status: 'completed' | 'failed' | 'interrupted';
+      error?: string;
+    };
+
+    return {
+      status: result.status,
+      sessionId: result.sessionId,
+      error: result.error,
+    };
+  } catch (error) {
+    return {
+      status: 'failed',
+      sessionId: sessionId ?? 'unknown',
+      error: error instanceof Error ? error.message : 'Unknown error',
+    };
+  }
 }

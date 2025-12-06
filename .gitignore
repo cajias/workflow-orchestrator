@@ -24,6 +24,12 @@ node_modules
 !.vscode/launch.json
 !.vscode/extensions.json
 
+# Environment files (contain secrets)
+.env
+.env.local
+.env.*.local
+.envrc
+
 # misc
 /.sass-cache
 /connect.lock

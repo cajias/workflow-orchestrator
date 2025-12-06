@@ -25,7 +25,7 @@ export interface AgentSession {
 
 /**
  * In-memory registry for agent sessions.
- * TODO: Replace with distributed storage (Redis, etc.) for production.
+ * Note: For multi-worker deployments, replace with Redis or similar distributed storage.
  */
 class AgentSessionRegistry {
   private sessions: Map<string, AgentSession> = new Map();

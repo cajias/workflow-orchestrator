@@ -4,15 +4,14 @@
  * Based on claude-agent-server by dzhng
  * https://github.com/dzhng/claude-agent-server
  */
-import type { query, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
 import type { ServerWebSocket } from 'bun';
 
+import type { AgentStream, SDKUserMessage } from './agent-sdk-types';
 import type { WSInputMessage, WSOutputMessage } from './message-types';
 
 export interface MessageHandlerContext {
   messageQueue: SDKUserMessage[];
-  // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
-  getActiveStream: () => ReturnType<typeof query> | null;
+  getActiveStream: () => AgentStream | null;
 }
 
 export function handleMessage(

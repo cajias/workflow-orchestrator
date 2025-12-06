@@ -58,28 +58,28 @@
 
 ## Visual Coverage Matrix
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    ARCHITECTURE VIEWS                        │
 ├────────────────┬────────────────────────────────────────────┤
-│ View Type      │ Diagrams Created                            │
+│ View Type      │ Diagrams Created                           │
 ├────────────────┼────────────────────────────────────────────┤
-│ Structural     │ ✅ System Context                           │
-│                │ ✅ Container Architecture                   │
-│                │ ✅ Component Diagram                        │
-│                │ ✅ Class Diagram                            │
+│ Structural     │ ✅ System Context                          │
+│                │ ✅ Container Architecture                  │
+│                │ ✅ Component Diagram                       │
+│                │ ✅ Class Diagram                           │
 ├────────────────┼────────────────────────────────────────────┤
-│ Behavioral     │ ✅ Task Execution Sequence                  │
-│                │ ✅ Multi-Agent Sequence                     │
-│                │ ✅ Workflow State Machine                   │
-│                │ ✅ Activity Diagram                         │
+│ Behavioral     │ ✅ Task Execution Sequence                 │
+│                │ ✅ Multi-Agent Sequence                    │
+│                │ ✅ Workflow State Machine                  │
+│                │ ✅ Activity Diagram                        │
 ├────────────────┼────────────────────────────────────────────┤
-│ Deployment     │ ✅ Development Environment                  │
-│                │ ✅ Production Environment                   │
+│ Deployment     │ ✅ Development Environment                 │
+│                │ ✅ Production Environment                  │
 ├────────────────┼────────────────────────────────────────────┤
-│ Documentation  │ ✅ Diagrams README                          │
-│                │ ✅ Diagrams Guide (visual index)           │
-│                │ ✅ This Summary                             │
+│ Documentation  │ ✅ Diagrams README                         │
+│                │ ✅ Diagrams Guide (visual index)          │
+│                │ ✅ This Summary                            │
 └────────────────┴────────────────────────────────────────────┘
 ```
 
@@ -91,7 +91,7 @@
 
 **Diagram**: 02-container-architecture.puml
 
-```
+```text
 Task Management Layer
     ↓ (GitHub Events)
 Runtime/Agent Layer (Temporal)
@@ -103,7 +103,7 @@ MCP Tools Layer
 
 **Diagrams**: 04-sequence-task-execution.puml
 
-```
+```text
 GitHub Issue → Webhook → Temporal Workflow → Agent Activities →
 Claude API ↔ MCP Tools → Approval → Apply Changes → Update GitHub
 ```
@@ -112,7 +112,7 @@ Claude API ↔ MCP Tools → Approval → Apply Changes → Update GitHub
 
 **Diagrams**: 06-state-workflow.puml, 04-sequence-task-execution.puml
 
-```
+```text
 Agent Execution → Propose Changes → Await Approval (48h) →
     ├─ Approved → Apply Changes
     ├─ Rejected → Update Issue
@@ -123,7 +123,7 @@ Agent Execution → Propose Changes → Await Approval (48h) →
 
 **Diagram**: 05-sequence-multi-agent.puml
 
-```
+```text
 Project Workflow
     ├─ Wave 1: Task 1 & Task 2 (parallel)
     └─ Wave 2: Task 3 (sequential, depends on 1 & 2)
@@ -133,7 +133,7 @@ Project Workflow
 
 **Diagrams**: 07-deployment-development.puml, 08-deployment-production.puml
 
-```
+```text
 Development:          Production:
 Docker Compose  →     Kubernetes
 SQLite         →      PostgreSQL RDS
@@ -147,16 +147,16 @@ Single Node    →      Multi-Region, Autoscaling
 
 ### Completeness
 
-| Aspect              | Coverage | Status      |
-| ------------------- | -------- | ----------- |
-| System Context      | 100%     | ✅ Complete |
-| Container Breakdown | 100%     | ✅ Complete |
-| Component Details   | 100%     | ✅ Complete |
-| Interaction Flows   | 100%     | ✅ Complete |
-| State Management    | 100%     | ✅ Complete |
-| Class Structure     | 100%     | ✅ Complete |
-| Deployment Strategy | 100%     | ✅ Complete |
-| Error Handling      | 100%     | ✅ Complete |
+| Aspect              | Coverage | Status   |
+| ------------------- | -------- | -------- |
+| System Context      | 100%     | Complete |
+| Container Breakdown | 100%     | Complete |
+| Component Details   | 100%     | Complete |
+| Interaction Flows   | 100%     | Complete |
+| State Management    | 100%     | Complete |
+| Class Structure     | 100%     | Complete |
+| Deployment Strategy | 100%     | Complete |
+| Error Handling      | 100%     | Complete |
 
 ### Standards Compliance
 
@@ -167,12 +167,12 @@ Single Node    →      Multi-Region, Autoscaling
 
 ### Clarity
 
-| Criteria     | Rating     | Notes                      |
-| ------------ | ---------- | -------------------------- |
-| Readability  | ⭐⭐⭐⭐⭐ | Clean layout, clear labels |
-| Consistency  | ⭐⭐⭐⭐⭐ | Unified naming, style      |
-| Detail Level | ⭐⭐⭐⭐⭐ | Right level per audience   |
-| Navigation   | ⭐⭐⭐⭐⭐ | Clear links, indexes       |
+| Criteria     | Rating | Notes                      |
+| ------------ | ------ | -------------------------- |
+| Readability  | 5/5    | Clean layout, clear labels |
+| Consistency  | 5/5    | Unified naming, style      |
+| Detail Level | 5/5    | Right level per audience   |
+| Navigation   | 5/5    | Clear links, indexes       |
 
 ---
 
@@ -205,7 +205,7 @@ Single Node    →      Multi-Region, Autoscaling
 
 ### PlantUML Statistics
 
-```
+```text
 Total Files:        10 .puml files
 Total Lines:        961 lines of PlantUML code
 Avg per Diagram:    96 lines
@@ -215,7 +215,7 @@ Smallest:           01-system-context.puml (37 lines)
 
 ### Diagram Types Distribution
 
-```
+```text
 C4 Model:           3 diagrams (30%)
 Sequence:           2 diagrams (20%)
 State:              1 diagram  (10%)
@@ -301,7 +301,7 @@ Diagrams used for:
 
 ### Files Created
 
-```
+```text
 docs/architecture/diagrams/
 ├── 01-system-context.puml               ← C4 Level 1
 ├── 02-container-architecture.puml       ← C4 Level 2

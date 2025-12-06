@@ -78,6 +78,14 @@
           "buildTarget": "orchestrator:build:production"
         }
       }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/coverage/apps/orchestrator"],
+      "options": {
+        "command": "vitest run",
+        "cwd": "apps/orchestrator"
+      }
     }
   },
   "tags": []

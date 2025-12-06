@@ -6,7 +6,7 @@ This guide helps you navigate the architecture diagrams and understand what each
 
 ### 🎯 Start Here (High-Level)
 
-```
+```text
 ┌─────────────────────────────────────────────────┐
 │  01. SYSTEM CONTEXT                             │
 │  What: External view of the system              │
@@ -33,7 +33,7 @@ This guide helps you navigate the architecture diagrams and understand what each
 
 ### 🔄 Understanding Behavior
 
-```
+```text
 ┌─────────────────────────────────────────────────┐
 │  04. TASK EXECUTION SEQUENCE                    │
 │  What: Step-by-step single task flow           │
@@ -65,7 +65,7 @@ This guide helps you navigate the architecture diagrams and understand what each
 
 ### 💻 Implementation Details
 
-```
+```text
 ┌─────────────────────────────────────────────────┐
 │  09. CLASS DIAGRAM                              │
 │  What: Classes, interfaces, relationships       │
@@ -76,7 +76,7 @@ This guide helps you navigate the architecture diagrams and understand what each
 
 ### 🚀 Deployment
 
-```
+```text
 ┌─────────────────────────────────────────────────┐
 │  07. DEVELOPMENT DEPLOYMENT                     │
 │  What: Local dev setup with Docker Compose     │
@@ -112,7 +112,8 @@ This guide helps you navigate the architecture diagrams and understand what each
 - Writing proposals or presentations
 - Onboarding new team members
 
-**Key Insight**: The Workflow Orchestrator sits between GitHub (task source) and Claude API (agent execution), coordinating everything.
+**Key Insight**: The Workflow Orchestrator sits between GitHub (task source) and Claude API (agent execution),
+coordinating everything.
 
 ---
 
@@ -133,7 +134,8 @@ This guide helps you navigate the architecture diagrams and understand what each
 - Planning deployment strategy
 - Understanding data flows
 
-**Key Insight**: Clean separation between task management (GitHub integration), orchestration (Temporal), and tool execution (MCP).
+**Key Insight**: Clean separation between task management (GitHub integration), orchestration (Temporal), and tool
+execution (MCP).
 
 ---
 
@@ -154,7 +156,8 @@ This guide helps you navigate the architecture diagrams and understand what each
 - Understanding component responsibilities
 - Debugging issues
 
-**Key Insight**: Each activity is a separate component with clear responsibility. Agent Loop coordinates with both Claude API and MCP Tools.
+**Key Insight**: Each activity is a separate component with clear responsibility. Agent Loop coordinates with both
+Claude API and MCP Tools.
 
 ---
 
@@ -174,7 +177,8 @@ This guide helps you navigate the architecture diagrams and understand what each
 - Debugging task execution issues
 - Writing integration tests
 
-**Key Insight**: Agent reasoning loop (agent ↔ Claude ↔ MCP) happens before any approval. Human only sees proposed changes, not intermediate steps.
+**Key Insight**: Agent reasoning loop (agent ↔ Claude ↔ MCP) happens before any approval. Human only sees proposed
+changes, not intermediate steps.
 
 ---
 
@@ -313,7 +317,7 @@ This guide helps you navigate the architecture diagrams and understand what each
 
 ### How Diagrams Build on Each Other
 
-```
+```text
 System Context (01)
     │
     └─▶ Shows WHAT the system does
@@ -347,7 +351,7 @@ Component Diagram (03)
 
 ### Deployment Views
 
-```
+```text
 Development (07) ──────────────▶ Production (08)
     │                               │
     │ Docker Compose                │ Kubernetes
