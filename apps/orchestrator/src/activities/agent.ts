@@ -78,7 +78,7 @@ function createEventHandler(ctx: ExecutionContext) {
  */
 function getWebSocketUrl(httpUrl: string, path = '/ws'): string {
   const url = new URL(httpUrl);
-  url.protocol = url.protocol.replace('http', 'ws');
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
   url.pathname = path;
   return url.toString();
 }
