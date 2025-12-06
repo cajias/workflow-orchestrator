@@ -4,7 +4,7 @@
  * TypeScript client for connecting to the agent runtime via WebSocket.
  * Provides methods for sending messages, receiving responses, and interrupting.
  */
-import ReconnectingWebSocket, { ErrorEvent } from 'reconnecting-websocket';
+import ReconnectingWebSocket from 'reconnecting-websocket';
 import { WebSocket } from 'ws';
 
 import type {
@@ -26,6 +26,14 @@ type ClientEvents = {
 };
 
 type EventListener<T> = (data: T) => void;
+
+interface TypedWebSocket {
+  readonly readyState: number;
+  send(data: string): void;
+  close(): void;
+  addEventListener(type: string, listener: (event: unknown) => void): void;
+  removeEventListener(type: string, listener: (event: unknown) => void): void;
+}
 
 class TypedEventEmitter<Events extends Record<string, unknown>> {
   private listeners: Map<keyof Events, Set<EventListener<unknown>>> = new Map();
@@ -63,7 +71,7 @@ class TypedEventEmitter<Events extends Record<string, unknown>> {
 }
 
 export class AgentClient {
-  private ws: ReconnectingWebSocket | null;
+  private ws: TypedWebSocket | null;
   private options: Required<AgentClientOptions>;
   private emitter: TypedEventEmitter<ClientEvents>;
 
@@ -99,13 +107,13 @@ export class AgentClient {
     });
   }
 
-  private createWebSocket(wsUrl: string): ReconnectingWebSocket {
+  private createWebSocket(wsUrl: string): TypedWebSocket {
     type WebSocketConstructor = new (
       url: string,
       protocols?: string | string[]
     ) => globalThis.WebSocket;
 
-    return new ReconnectingWebSocket(wsUrl, [], {
+    const ws = new ReconnectingWebSocket(wsUrl, [], {
       WebSocket: WebSocket as unknown as WebSocketConstructor,
       maxRetries: this.options.autoReconnect ? this.options.maxReconnectAttempts : 0,
       minReconnectionDelay: this.options.reconnectDelay,
@@ -113,6 +121,8 @@ export class AgentClient {
       reconnectionDelayGrowFactor: 1.5,
       connectionTimeout: 5000,
     });
+
+    return ws as unknown as TypedWebSocket;
   }
 
   private setupConnectionTimeout(
@@ -141,15 +151,16 @@ export class AgentClient {
   }
 
   private attachEventListeners(
-    ws: ReconnectingWebSocket,
+    ws: TypedWebSocket,
     state: { isResolved: boolean },
     cleanup: () => void,
     resolve: () => void,
     reject: (reason: Error) => void
   ): void {
-    const onMessage = (event: MessageEvent): void => {
+    const onMessage = (event: unknown): void => {
       try {
-        const message = JSON.parse(event.data as string) as WSOutputMessage;
+        const messageEvent = event as { data: string };
+        const message = JSON.parse(messageEvent.data) as WSOutputMessage;
         this.handleMessage(message, () => {
           if (!state.isResolved) {
             state.isResolved = true;
@@ -165,17 +176,19 @@ export class AgentClient {
     const onClose = (): void => {
       this.emitter.emit('disconnected');
     };
-    const onError = (event: ErrorEvent): void => {
-      this.emitter.emit('error', event.message || 'Connection error');
+    const onError = (event: unknown): void => {
+      const errorEvent = event as { message?: string };
+      this.emitter.emit('error', errorEvent.message || 'Connection error');
     };
 
-    const onConnectionError = (event: ErrorEvent) => {
+    const onConnectionError = (event: unknown): void => {
       if (!state.isResolved) {
         state.isResolved = true;
         cleanup();
         ws.removeEventListener('error', onConnectionError);
-        this.emitter.emit('error', event.message || 'Connection error');
-        reject(new Error(event.message || 'Connection error'));
+        const errorEvent = event as { message?: string };
+        this.emitter.emit('error', errorEvent.message || 'Connection error');
+        reject(new Error(errorEvent.message || 'Connection error'));
       }
     };
 
