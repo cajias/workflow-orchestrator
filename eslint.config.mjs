@@ -179,6 +179,17 @@ export default [
       '@typescript-eslint/no-unsafe-call': 'off',
     },
   },
+  // Relax type checking for agent-client (third-party WebSocket libraries contain any)
+  {
+    files: ['libs/agent-client/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-redundant-type-constituents': 'off',
+    },
+  },
   // Test files - relax rules for test patterns
   {
     files: ['**/*.test.ts', '**/*.test.tsx', '**/__tests__/**/*.ts', '**/__tests__/**/*.tsx'],

@@ -377,7 +377,6 @@ describe('AgentClient', () => {
       client.send('Hello, agent!');
 
       expect(sendSpy).toHaveBeenCalled();
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const sentData = JSON.parse(sendSpy.mock.calls[0][0]);
 
       expect(sentData).toEqual({
@@ -399,7 +398,6 @@ describe('AgentClient', () => {
       client.send('Hello, agent!', 'session-123');
 
       expect(sendSpy).toHaveBeenCalled();
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const sentData = JSON.parse(sendSpy.mock.calls[0][0]);
 
       expect(sentData).toEqual({
@@ -443,7 +441,6 @@ describe('AgentClient', () => {
       client.interrupt();
 
       expect(sendSpy).toHaveBeenCalled();
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const sentData = JSON.parse(sendSpy.mock.calls[0][0]);
 
       expect(sentData).toEqual({
