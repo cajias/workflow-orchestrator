@@ -1,10 +1,15 @@
+import React, { useCallback } from 'react';
+import type { Edge, Node } from 'reactflow';
 import { useParams } from 'react-router-dom';
 import styled from 'styled-components';
 
 import { EditorHeader, FlowCanvas, NodeToolbar } from '../components/editor';
+import type { NodeData } from '../components/editor/FlowCanvas';
+import { PropertiesPanel } from '../components/editor/PropertiesPanel';
 import { AgentTaskModal } from '../components/editor/AgentTaskModal';
 import { EdgePermissionModal } from '../components/editor/EdgePermissionModal';
 import { ToolModal } from '../components/editor/ToolModal';
+import { usePropertiesPanel } from '../hooks/usePropertiesPanel';
 import { useWorkflowEditor } from '../hooks/useWorkflowEditor';
 
 const PageWrapper = styled.div`
@@ -18,6 +23,7 @@ const EditorContent = styled.div`
   flex: 1;
   display: flex;
   overflow: hidden;
+  position: relative;
 `;
 
 function getAgentModalData(editingNode: ReturnType<typeof useWorkflowEditor>['editingNode']) {
@@ -75,6 +81,41 @@ export function WorkflowEditor() {
   const { id } = useParams<{ id: string }>();
   const editor = useWorkflowEditor(id);
 
+  // Properties panel hook
+  const propertiesPanel = usePropertiesPanel({
+    nodes: editor.nodes,
+    edges: editor.edges,
+    setNodes: editor.setNodes,
+    setEdges: editor.setEdges,
+  });
+
+  const handleMcpDragStart = useCallback((event: React.DragEvent) => {
+    event.dataTransfer.effectAllowed = 'copy';
+  }, []);
+
+  // Handle node clicks - open properties panel
+  const handleNodeClick = useCallback(
+    (event: React.MouseEvent, node: Node<NodeData>) => {
+      propertiesPanel.handleNodeSelect(node.id);
+      // Also call original handler if needed
+      editor.onNodeClick?.(event, node);
+    },
+    [propertiesPanel, editor]
+  );
+
+  // Handle edge clicks - open properties panel
+  const handleEdgeClick = useCallback(
+    (_event: React.MouseEvent, edge: Edge) => {
+      propertiesPanel.handleEdgeSelect(edge.id);
+    },
+    [propertiesPanel]
+  );
+
+  // Handle pane click - clear selection
+  const handlePaneClick = useCallback(() => {
+    propertiesPanel.clearSelection();
+  }, [propertiesPanel]);
+
   return (
     <PageWrapper>
       <EditorHeader
@@ -91,16 +132,30 @@ export function WorkflowEditor() {
         isRunning={editor.isRunning}
       />
       <EditorContent>
-        <NodeToolbar onAddNode={editor.addNode} />
+        <NodeToolbar onAddNode={editor.addNode} onMcpDragStart={handleMcpDragStart} />
         <FlowCanvas
           nodes={editor.nodes}
           edges={editor.edges}
           onNodesChange={editor.onNodesChange}
           onEdgesChange={editor.onEdgesChange}
           onConnect={editor.onConnect}
-          onNodeClick={editor.onNodeClick}
+          onNodeClick={handleNodeClick}
+          onNodeDrag={(event, node) => editor.onNodeDrag(event, node, editor.nodes)}
+          onNodeDragStart={(event, node) => editor.onNodeDragStart(event, node, editor.nodes)}
+          onNodeDragStop={(event, node) => editor.onNodeDragStop(event, node, editor.nodes)}
+          onEdgeClick={handleEdgeClick}
+          onPaneClick={handlePaneClick}
+          onMcpDrop={editor.addMcpNode}
           showJson={editor.showJson}
           dsl={editor.getDsl()}
+        />
+        <PropertiesPanel
+          selectedNode={propertiesPanel.selectedNode}
+          selectedEdge={propertiesPanel.selectedEdge}
+          onNodeUpdate={propertiesPanel.updateNodeData}
+          onEdgeUpdate={propertiesPanel.updateEdgeData}
+          onClose={propertiesPanel.closePanel}
+          isOpen={propertiesPanel.isPanelOpen}
         />
       </EditorContent>
       <WorkflowModals editor={editor} />

@@ -4,6 +4,7 @@ import type { Edge } from 'reactflow';
 import { toast } from 'sonner';
 
 import type { NodeData } from '../components/editor';
+import type { McpServer, McpTool } from '../lib/types';
 
 function createNode(type: string): Node<NodeData> {
   return {
@@ -117,9 +118,53 @@ export function useNodeOperations({
     [openAgentModal, openToolModal]
   );
 
+  const addMcpNode = useCallback(
+    (
+      itemType: 'server' | 'tool',
+      data: McpServer | McpTool,
+      position: { x: number; y: number }
+    ) => {
+      if (itemType === 'tool') {
+        const tool = data as McpTool;
+        const newNode: Node<NodeData> = {
+          id: `tool-${Date.now()}`,
+          type: 'tool',
+          position,
+          data: {
+            name: tool.name,
+            toolType: tool.name,
+            description: tool.description,
+            serverName: tool.server,
+          },
+        };
+        setNodes((nds) => [...nds, newNode]);
+        openToolModal(newNode.id);
+      } else {
+        // For server drops, create an agent node with access to that server's tools
+        const server = data as McpServer;
+        const newNode: Node<NodeData> = {
+          id: `agent-${Date.now()}`,
+          type: 'agent',
+          position,
+          data: {
+            name: `${server.name}-agent`,
+            prompt: `Agent with access to ${server.name} tools`,
+            agentType: 'claude-code',
+            model: 'claude-sonnet-4',
+            allowedTools: server.name,
+          },
+        };
+        setNodes((nds) => [...nds, newNode]);
+        openAgentModal(newNode.id);
+      }
+    },
+    [setNodes, openAgentModal, openToolModal]
+  );
+
   return {
     onConnect,
     addNode,
+    addMcpNode,
     onNodeClick,
   };
 }

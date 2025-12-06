@@ -4,14 +4,21 @@ import styled from 'styled-components';
 
 interface SequenceContainerNodeData {
   name: string;
+  isHovering?: boolean;
+  dropZonePosition?: 'start' | 'middle' | 'end' | null;
+  insertIndex?: number | null;
 }
 
-const ContainerWrapper = styled.div`
+interface ContainerWrapperProps {
+  $isHovering?: boolean;
+}
+
+const ContainerWrapper = styled.div<ContainerWrapperProps>`
   padding: ${({ theme }) => theme.spacing.md};
   box-shadow: ${({ theme }) => theme.shadows.md};
   border-radius: ${({ theme }) => theme.radii.lg};
   background-color: #d1fae5;
-  border: 2px solid #10b981;
+  border: ${({ $isHovering }) => ($isHovering ? '3px solid #059669' : '2px solid #10b981')};
   min-width: 300px;
   min-height: 150px;
   display: flex;
@@ -52,18 +59,23 @@ const NodeTitle = styled.div`
   margin-left: auto;
 `;
 
-const DropZone = styled.div`
+interface DropZoneProps {
+  $isActive?: boolean;
+}
+
+const DropZone = styled.div<DropZoneProps>`
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px dashed #10b981;
+  border: ${({ $isActive }) => ($isActive ? '3px dashed #059669' : '2px dashed #10b981')};
   border-radius: ${({ theme }) => theme.radii.md};
-  background-color: #ecfdf5;
+  background-color: ${({ $isActive }) => ($isActive ? '#a7f3d0' : '#ecfdf5')};
   color: #059669;
   font-size: ${({ theme }) => theme.fontSizes.sm};
   font-weight: ${({ theme }) => theme.fontWeights.medium};
   min-height: 80px;
+  transition: all ${({ theme }) => theme.transitions.fast};
 `;
 
 const ChildrenContainer = styled.div`
@@ -76,6 +88,33 @@ const ChildrenContainer = styled.div`
   position: relative;
 `;
 
+interface DropIndicatorProps {
+  $position: 'start' | 'end';
+}
+
+const DropIndicator = styled.div<DropIndicatorProps>`
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  ${({ $position }) => ($position === 'start' ? 'left: 0;' : 'right: 0;')}
+  width: 3px;
+  background-color: #059669;
+  border-radius: 2px;
+  animation: pulse 1s ease-in-out infinite;
+
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+    50% {
+      opacity: 0.6;
+      transform: scaleY(0.95);
+    }
+  }
+`;
+
 const StyledHandle = styled(Handle)`
   width: 12px;
   height: 12px;
@@ -84,8 +123,11 @@ const StyledHandle = styled(Handle)`
 `;
 
 export function SequenceContainerNode({ data }: NodeProps<SequenceContainerNodeData>) {
+  const hasChildren = false; // This will be determined by parent logic
+  const showDropIndicator = data.isHovering && data.dropZonePosition !== 'middle';
+
   return (
-    <ContainerWrapper>
+    <ContainerWrapper $isHovering={data.isHovering}>
       <StyledHandle type="target" position={Position.Top} />
 
       <TitleBar>
@@ -95,7 +137,11 @@ export function SequenceContainerNode({ data }: NodeProps<SequenceContainerNodeD
       </TitleBar>
 
       <ChildrenContainer>
-        <DropZone>Drop tasks here →</DropZone>
+        {showDropIndicator && data.dropZonePosition === 'start' && (
+          <DropIndicator $position="start" />
+        )}
+        {!hasChildren && <DropZone $isActive={data.isHovering}>Drop tasks here →</DropZone>}
+        {showDropIndicator && data.dropZonePosition === 'end' && <DropIndicator $position="end" />}
       </ChildrenContainer>
 
       <StyledHandle type="source" position={Position.Bottom} />

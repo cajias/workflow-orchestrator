@@ -40,6 +40,9 @@ yarn-error.log
 testem.log
 /typings
 
+# Test reports
+**/reports/
+
 # System Files
 .DS_Store
 Thumbs.db

@@ -1,9 +1,13 @@
+import React from 'react';
 import styled, { css } from 'styled-components';
 
 import { Label, Stack } from '../../design-system';
 
+import { McpTreeView } from './McpTreeView';
+
 interface NodeToolbarProps {
   onAddNode: (type: string) => void;
+  onMcpDragStart?: (event: React.DragEvent, itemType: 'server' | 'tool', data: unknown) => void;
 }
 
 type NodeType =
@@ -98,7 +102,7 @@ const NodeButton = styled.button<{ $nodeType: NodeType }>`
   ${({ $nodeType }) => nodeColors[$nodeType]}
 `;
 
-export function NodeToolbar({ onAddNode }: NodeToolbarProps) {
+export function NodeToolbar({ onAddNode, onMcpDragStart }: NodeToolbarProps) {
   return (
     <Sidebar>
       <Label>Add Nodes</Label>
@@ -109,6 +113,7 @@ export function NodeToolbar({ onAddNode }: NodeToolbarProps) {
           </NodeButton>
         ))}
       </Stack>
+      <McpTreeView onDragStart={onMcpDragStart} />
     </Sidebar>
   );
 }
