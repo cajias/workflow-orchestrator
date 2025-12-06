@@ -174,7 +174,7 @@ export class AgentClient {
     };
 
     const onClose = (): void => {
-      this.emitter.emit('disconnected');
+      this.emitter.emit('disconnected', undefined);
     };
     const onError = (event: unknown): void => {
       const errorEvent = event as { message?: string };
@@ -297,7 +297,7 @@ export class AgentClient {
   private handleMessage(message: WSOutputMessage, onConnected?: () => void): void {
     switch (message.type) {
       case 'connected':
-        this.emitter.emit('connected');
+        this.emitter.emit('connected', undefined);
         onConnected?.();
         break;
       case 'sdk_message':

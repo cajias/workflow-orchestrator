@@ -1,6 +1,6 @@
-import { createGlobalStyle, type DefaultTheme } from 'styled-components';
+import { createGlobalStyle } from 'styled-components';
 
-export const GlobalStyles = createGlobalStyle<{ theme: DefaultTheme }>`
+export const GlobalStyles = createGlobalStyle`
   *,
   *::before,
   *::after {
@@ -16,26 +16,26 @@ export const GlobalStyles = createGlobalStyle<{ theme: DefaultTheme }>`
   }
 
   body {
-    font-family: ${({ theme }: { theme: DefaultTheme }) => theme.fonts.body};
-    font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.sm};
-    color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textPrimary};
-    background-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.background};
+    font-family: ${(props) => props.theme.fonts.body};
+    font-size: ${(props) => props.theme.fontSizes.sm};
+    color: ${(props) => props.theme.colors.textPrimary};
+    background-color: ${(props) => props.theme.colors.background};
     line-height: 1.5;
   }
 
   a {
-    color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.primary};
+    color: ${(props) => props.theme.colors.primary};
     text-decoration: none;
-    transition: color ${({ theme }: { theme: DefaultTheme }) => theme.transitions.fast};
+    transition: color ${(props) => props.theme.transitions.fast};
 
     &:hover {
-      color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.primaryLight};
+      color: ${(props) => props.theme.colors.primaryLight};
     }
   }
 
   code,
   pre {
-    font-family: ${({ theme }: { theme: DefaultTheme }) => theme.fonts.mono};
+    font-family: ${(props) => props.theme.fonts.mono};
   }
 
   button {
@@ -55,26 +55,26 @@ export const GlobalStyles = createGlobalStyle<{ theme: DefaultTheme }>`
   h4,
   h5,
   h6 {
-    color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textPrimary};
-    font-weight: ${({ theme }: { theme: DefaultTheme }) => theme.fontWeights.semibold};
+    color: ${(props) => props.theme.colors.textPrimary};
+    font-weight: ${(props) => props.theme.fontWeights.semibold};
     line-height: 1.2;
   }
 
   h1 {
-    font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes['2xl']};
+    font-size: ${(props) => props.theme.fontSizes['2xl']};
   }
 
   h2 {
-    font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.xl};
+    font-size: ${(props) => props.theme.fontSizes.xl};
   }
 
   h3 {
-    font-size: ${({ theme }: { theme: DefaultTheme }) => theme.fontSizes.lg};
+    font-size: ${(props) => props.theme.fontSizes.lg};
   }
 
   ::selection {
-    background-color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.primary};
-    color: ${({ theme }: { theme: DefaultTheme }) => theme.colors.textPrimary};
+    background-color: ${(props) => props.theme.colors.primary};
+    color: ${(props) => props.theme.colors.textPrimary};
   }
 
   ::-webkit-scrollbar {
@@ -83,15 +83,15 @@ export const GlobalStyles = createGlobalStyle<{ theme: DefaultTheme }>`
   }
 
   ::-webkit-scrollbar-track {
-    background: ${({ theme }: { theme: DefaultTheme }) => theme.colors.surface};
+    background: ${(props) => props.theme.colors.surface};
   }
 
   ::-webkit-scrollbar-thumb {
-    background: ${({ theme }: { theme: DefaultTheme }) => theme.colors.border};
-    border-radius: ${({ theme }: { theme: DefaultTheme }) => theme.radii.full};
+    background: ${(props) => props.theme.colors.border};
+    border-radius: ${(props) => props.theme.radii.full};
 
     &:hover {
-      background: ${({ theme }: { theme: DefaultTheme }) => theme.colors.borderLight};
+      background: ${(props) => props.theme.colors.borderLight};
     }
   }
 `;

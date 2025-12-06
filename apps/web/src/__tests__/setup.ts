@@ -8,4 +8,4 @@ afterEach(() => {
 });
 
 // Mock fetch globally
-globalThis.fetch = vi.fn();
+globalThis.fetch = vi.fn() as unknown as typeof fetch;

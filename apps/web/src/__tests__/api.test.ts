@@ -28,7 +28,7 @@ describe('API Client', () => {
         globalThis.fetch = vi.fn().mockResolvedValueOnce({
           ok: true,
           json: () => Promise.resolve(mockWorkflows),
-        });
+        }) as unknown as typeof fetch;
 
         const result = await workflowApi.list();
 
@@ -55,7 +55,7 @@ describe('API Client', () => {
         globalThis.fetch = vi.fn().mockResolvedValueOnce({
           ok: true,
           json: () => Promise.resolve(mockWorkflow),
-        });
+        }) as unknown as typeof fetch;
 
         const result = await workflowApi.get('1');
 
@@ -86,7 +86,7 @@ describe('API Client', () => {
         globalThis.fetch = vi.fn().mockResolvedValueOnce({
           ok: true,
           json: () => Promise.resolve(mockResponse),
-        });
+        }) as unknown as typeof fetch;
 
         const result = await workflowApi.create(mockRequest);
 
@@ -119,7 +119,7 @@ describe('API Client', () => {
         globalThis.fetch = vi.fn().mockResolvedValueOnce({
           ok: true,
           json: () => Promise.resolve(mockResponse),
-        });
+        }) as unknown as typeof fetch;
 
         const result = await workflowApi.update('1', mockRequest);
 
@@ -139,7 +139,7 @@ describe('API Client', () => {
         globalThis.fetch = vi.fn().mockResolvedValueOnce({
           ok: true,
           json: () => Promise.resolve(undefined),
-        });
+        }) as unknown as typeof fetch;
 
         await workflowApi.delete('1');
 
@@ -157,7 +157,7 @@ describe('API Client', () => {
         globalThis.fetch = vi.fn().mockResolvedValueOnce({
           ok: false,
           json: () => Promise.resolve({ message: 'Not found' }),
-        });
+        }) as unknown as typeof fetch;
 
         await expect(workflowApi.get('999')).rejects.toThrow('Not found');
       });
@@ -166,7 +166,7 @@ describe('API Client', () => {
         globalThis.fetch = vi.fn().mockResolvedValueOnce({
           ok: false,
           json: () => Promise.resolve({}),
-        });
+        }) as unknown as typeof fetch;
 
         await expect(workflowApi.get('999')).rejects.toThrow('An error occurred');
       });
@@ -175,7 +175,7 @@ describe('API Client', () => {
         globalThis.fetch = vi.fn().mockResolvedValueOnce({
           ok: false,
           json: () => Promise.reject(new Error('Invalid JSON')),
-        });
+        }) as unknown as typeof fetch;
 
         await expect(workflowApi.get('999')).rejects.toThrow('An error occurred');
       });
@@ -199,7 +199,7 @@ describe('API Client', () => {
         globalThis.fetch = vi.fn().mockResolvedValueOnce({
           ok: true,
           json: () => Promise.resolve(mockExecutions),
-        });
+        }) as unknown as typeof fetch;
 
         const result = await executionApi.list();
 
@@ -225,7 +225,7 @@ describe('API Client', () => {
         globalThis.fetch = vi.fn().mockResolvedValueOnce({
           ok: true,
           json: () => Promise.resolve(mockExecution),
-        });
+        }) as unknown as typeof fetch;
 
         const result = await executionApi.get('1');
 
@@ -253,7 +253,7 @@ describe('API Client', () => {
         globalThis.fetch = vi.fn().mockResolvedValueOnce({
           ok: true,
           json: () => Promise.resolve(mockExecution),
-        });
+        }) as unknown as typeof fetch;
 
         const result = await executionApi.run('wf-1', { input: mockInput });
 
@@ -273,7 +273,7 @@ describe('API Client', () => {
         globalThis.fetch = vi.fn().mockResolvedValueOnce({
           ok: true,
           json: () => Promise.resolve(undefined),
-        });
+        }) as unknown as typeof fetch;
 
         await executionApi.cancel('1');
 

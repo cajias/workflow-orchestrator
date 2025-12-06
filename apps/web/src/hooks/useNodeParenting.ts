@@ -51,7 +51,7 @@ function updateNodeParenting(node: Node<NodeData>, allNodes: Node<NodeData>[]): 
 
   // Note: parentNode is React Flow's API for parent-child relationships (not deprecated)
   const parentPropName = 'parent' + 'Node';
-  const parentNodeId = (node as Record<string, string | undefined>)[parentPropName];
+  const parentNodeId = (node as unknown as Record<string, string | undefined>)[parentPropName];
 
   if (parentNodeId) {
     // Node was in a container but is no longer - remove parent relationship
