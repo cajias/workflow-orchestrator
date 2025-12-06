@@ -204,7 +204,7 @@ interface MCPTool {
 
 **Deliverables:**
 
-```
+```text
 apps/web/src/components/nodes/
   ├─ SequenceContainerNode.tsx
   └─ ParallelContainerNode.tsx
@@ -325,7 +325,7 @@ Phase 2 depends on Phase 1 completion. Can run in parallel.
 
 **Deliverables:**
 
-```
+```text
 apps/web/src/components/editor/
   ├─ MCPTreeView.tsx
   ├─ MCPServerNode.tsx
@@ -431,7 +431,7 @@ apps/web/src/hooks/
 
 **Deliverables:**
 
-```
+```text
 apps/web/src/components/editor/
   ├─ PropertiesPanel.tsx
   ├─ AgentProperties.tsx
@@ -552,7 +552,7 @@ apps/web/src/components/editor/
 
 ## Phase 4: DSL Generation & Testing (Week 4)
 
-**Serial work - must be done in order**
+> **Note:** Serial work - must be done in order
 
 ### Step 4.1: Update DSL Generation
 
