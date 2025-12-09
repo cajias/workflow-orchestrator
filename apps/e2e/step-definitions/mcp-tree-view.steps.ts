@@ -194,7 +194,7 @@ Then(
     const expectedButtons = dataTable.hashes();
     for (const expected of expectedButtons) {
       const buttonLabel = expected['Button Label'];
-      const button = ensurePage(this).getByRole('button', { name: new RegExp(buttonLabel, 'i') });
+      const button = ensurePage(this).getByRole('button', { name: buttonLabel, exact: true });
       await expect(button).toBeVisible();
     }
   }
