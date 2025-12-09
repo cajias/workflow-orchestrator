@@ -29,7 +29,8 @@ function ensurePage(world: BrowserWorld): Page {
 Given('the web application is running', async function (this: BrowserWorld) {
   // Just verify we can reach the base URL
   await this.goto('/');
-  await ensurePage(this).waitForLoadState('networkidle');
+  await ensurePage(this).waitForLoadState('load', { timeout: 30000 });
+  await ensurePage(this).waitForTimeout(1000); // Wait for React to render
 });
 
 // Consolidated parameterized navigation step
