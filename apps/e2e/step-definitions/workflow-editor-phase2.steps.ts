@@ -175,14 +175,8 @@ When('I expand an MCP server', async function (this: BrowserWorld) {
   }
 });
 
-When(
-  'I type {string} in the MCP search box',
-  async function (this: BrowserWorld, searchTerm: string) {
-    const searchBox = ensurePage(this).getByPlaceholder(/search tools/i);
-    await searchBox.fill(searchTerm);
-    await ensurePage(this).waitForTimeout(300); // Debounce delay
-  }
-);
+// Note: "I type {string} in the MCP search box" is now handled by consolidated step in mcp-tree-view.steps.ts
+// The regex pattern /^I type "([^"]*)" in the (?:MCP )?search box$/ matches both variants
 
 // Note: "I click on the node" is now handled by the generalized "I click the {string}" step in mcp-tree-view.steps.ts
 // Usage: "When I click the node"
@@ -342,7 +336,7 @@ Then('the properties panel should not be visible', async function (this: Browser
   assert.ok(!isVisible || !(await panel.boundingBox()), 'Properties panel should not be visible');
 });
 
-Then('the properties panel should slide in from the right', async function (this: BrowserWorld) {
+Then('the properties panel should be visible', async function (this: BrowserWorld) {
   // Properties panel is an absolute positioned div with "Properties" text in header
   const panel = ensurePage(this)
     .locator('div')
@@ -364,22 +358,6 @@ Then('I should see editable fields for the node properties', async function (thi
   const inputs = ensurePage(this).locator('input, textarea, select').filter({ visible: true });
   const count = await inputs.count();
   assert.ok(count > 0, 'Should have at least one editable field in properties panel');
-});
-
-Then('the properties panel should slide out', async function (this: BrowserWorld) {
-  // Panel should no longer be visible
-  await ensurePage(this).waitForTimeout(500); // Wait for slide animation
-
-  const panel = ensurePage(this)
-    .locator('[class*="PropertiesPanel"]')
-    .or(
-      ensurePage(this)
-        .locator('aside')
-        .filter({ hasText: /properties/i })
-    );
-
-  const isVisible = await panel.isVisible().catch(() => false);
-  assert.ok(!isVisible || !(await panel.boundingBox()), 'Properties panel should be hidden');
 });
 
 Then('the container should appear on the canvas', async function (this: BrowserWorld) {

@@ -48,7 +48,7 @@ Feature: Workflow Editor - Phase 2 Implementation
     Given I am on the "workflow editor"
     And I have added a node to the canvas
     When I click the "node"
-    Then the properties panel should slide in from the right
+    Then the properties panel should be visible
     And I should see "Properties" in the panel header
 
   @properties-panel
@@ -63,7 +63,7 @@ Feature: Workflow Editor - Phase 2 Implementation
     Given I am on the "workflow editor"
     And the properties panel is open
     When I click the close button on the properties panel
-    Then the properties panel should slide out
+    Then the properties panel should not be visible
 
   @container-drag-drop
   Scenario: Containers are visible on the canvas

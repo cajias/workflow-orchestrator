@@ -49,14 +49,14 @@ Feature: MCP Tree View
 
   Scenario: Search for tools by name
     Given I am on the "workflow editor"
-    And I can see the MCP Tools search box
+    Then I should see the MCP tools search box
     When I type "fetch" in the search box
     Then I should see only servers/tools containing "fetch"
     And servers without matching tools should be hidden
 
   Scenario: Search with no results
     Given I am on the "workflow editor"
-    And I can see the MCP Tools search box
+    Then I should see the MCP tools search box
     When I type "xyz123nonexistent" in the search box
     Then I should see an empty state
     And I should see the message "No tools match your search"

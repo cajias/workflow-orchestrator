@@ -29,10 +29,8 @@ Given('the web application is running at {string}', function (this: BrowserWorld
 // - "I am on the {string}" handles both "homepage" and "workflow editor"
 // - "I am on the {string} during initial load" handles initial load navigation
 
-Given('I can see the MCP Tools search box', async function (this: BrowserWorld) {
-  const editorPage = new WorkflowEditorPage(ensurePage(this));
-  await expect(editorPage.mcpSearchBox).toBeVisible();
-});
+// Visibility check moved to workflow-editor-phase2.steps.ts as:
+// Then('I should see the MCP tools search box', ...)
 
 Given('I have searched for {string}', async function (this: BrowserWorld, query: string) {
   const editorPage = new WorkflowEditorPage(ensurePage(this));
@@ -96,11 +94,17 @@ When('I click the {string}', async function (this: BrowserWorld, elementName: st
   }
 });
 
-When('I type {string} in the search box', async function (this: BrowserWorld, query: string) {
-  const editorPage = new WorkflowEditorPage(ensurePage(this));
-  await editorPage.searchTools(query);
-});
+// Consolidated step: handles typing text in search box
+// Usage: "I type 'fetch' in the search box" or "I type 'create' in the MCP search box"
+When(
+  /^I type "([^"]*)" in the (?:MCP )?search box$/,
+  async function (this: BrowserWorld, query: string) {
+    const editorPage = new WorkflowEditorPage(ensurePage(this));
+    await editorPage.searchTools(query);
+  }
+);
 
+// Step for clearing search box
 When('I clear the search box', async function (this: BrowserWorld) {
   const editorPage = new WorkflowEditorPage(ensurePage(this));
   await editorPage.clearSearch();
