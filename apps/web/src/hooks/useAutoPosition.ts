@@ -39,7 +39,6 @@ export function useAutoPosition({ nodes, setNodes }: AutoPositionOptions) {
   const calculateSequencePosition = useCallback(
     (containerId: string, insertIndex: number): { x: number; y: number } => {
       const children = nodes
-        // eslint-disable-next-line sonarjs/deprecation -- parentNode is React Flow API for parent-child
         .filter((n) => n.parentNode === containerId)
         .sort((a, b) => a.position.x - b.position.x);
 
@@ -76,7 +75,6 @@ export function useAutoPosition({ nodes, setNodes }: AutoPositionOptions) {
   const calculateParallelPosition = useCallback(
     (containerId: string, insertIndex: number): { x: number; y: number } => {
       const children = nodes
-        // eslint-disable-next-line sonarjs/deprecation -- parentNode is React Flow API for parent-child
         .filter((n) => n.parentNode === containerId)
         .sort((a, b) => a.position.y - b.position.y);
 
@@ -108,21 +106,10 @@ export function useAutoPosition({ nodes, setNodes }: AutoPositionOptions) {
   );
 
   /**
-   * Update container dimensions to fit all children
+   * Calculate new container dimensions based on children
    */
-  const updateContainerSize = useCallback(
-    (containerId: string) => {
-      const container = nodes.find((n) => n.id === containerId);
-      if (!container) {
-        return;
-      }
-
-      // eslint-disable-next-line sonarjs/deprecation -- parentNode is React Flow API for parent-child
-      const children = nodes.filter((n) => n.parentNode === containerId);
-      if (children.length === 0) {
-        return;
-      }
-
+  const calculateContainerDimensions = useCallback(
+    (container: Node, children: Node<NodeData>[]): { width: number; height: number } => {
       const isSequence = container.type === 'sequenceContainer';
 
       let maxWidth = 0;
@@ -148,6 +135,31 @@ export function useAutoPosition({ nodes, setNodes }: AutoPositionOptions) {
       const minWidth = isSequence ? 300 : 250;
       const minHeight = isSequence ? 150 : 200;
 
+      return {
+        width: Math.max(newWidth, minWidth),
+        height: Math.max(newHeight, minHeight),
+      };
+    },
+    [getNodeDimensions]
+  );
+
+  /**
+   * Update container dimensions to fit all children
+   */
+  const updateContainerSize = useCallback(
+    (containerId: string) => {
+      const container = nodes.find((n) => n.id === containerId);
+      if (!container) {
+        return;
+      }
+
+      const children = nodes.filter((n) => n.parentNode === containerId);
+      if (children.length === 0) {
+        return;
+      }
+
+      const newDimensions = calculateContainerDimensions(container, children);
+
       setNodes((currentNodes) =>
         currentNodes.map((node) => {
           if (node.id === containerId) {
@@ -155,8 +167,8 @@ export function useAutoPosition({ nodes, setNodes }: AutoPositionOptions) {
               ...node,
               style: {
                 ...node.style,
-                width: Math.max(newWidth, minWidth),
-                height: Math.max(newHeight, minHeight),
+                width: newDimensions.width,
+                height: newDimensions.height,
               },
             };
           }
@@ -164,7 +176,7 @@ export function useAutoPosition({ nodes, setNodes }: AutoPositionOptions) {
         })
       );
     },
-    [nodes, setNodes, getNodeDimensions]
+    [nodes, setNodes, calculateContainerDimensions]
   );
 
   /**
@@ -178,7 +190,6 @@ export function useAutoPosition({ nodes, setNodes }: AutoPositionOptions) {
       }
 
       const isSequence = container.type === 'sequenceContainer';
-      // eslint-disable-next-line sonarjs/deprecation -- parentNode is React Flow API for parent-child
       const children = nodes.filter((n) => n.parentNode === containerId);
 
       // If insertIndex is -1, append to end
@@ -207,6 +218,33 @@ export function useAutoPosition({ nodes, setNodes }: AutoPositionOptions) {
   );
 
   /**
+   * Calculate new positions for all children to eliminate gaps
+   */
+  const calculateChildPositions = useCallback(
+    (children: Node<NodeData>[], isSequence: boolean): Map<string, { x: number; y: number }> => {
+      const updates = new Map<string, { x: number; y: number }>();
+
+      let currentX = CONTAINER_PADDING;
+      let currentY = CONTAINER_PADDING + 40;
+
+      children.forEach((child) => {
+        updates.set(child.id, { x: currentX, y: currentY });
+
+        if (isSequence) {
+          const { width } = getNodeDimensions(child);
+          currentX += width + SEQUENCE_HORIZONTAL_SPACING;
+        } else {
+          const { height } = getNodeDimensions(child);
+          currentY += height + PARALLEL_VERTICAL_SPACING;
+        }
+      });
+
+      return updates;
+    },
+    [getNodeDimensions]
+  );
+
+  /**
    * Reposition all children in a container to eliminate gaps
    */
   const reorderChildren = useCallback(
@@ -219,7 +257,6 @@ export function useAutoPosition({ nodes, setNodes }: AutoPositionOptions) {
       const isSequence = container.type === 'sequenceContainer';
 
       const children = nodes
-        // eslint-disable-next-line sonarjs/deprecation -- parentNode is React Flow API for parent-child
         .filter((n) => n.parentNode === containerId)
         .sort((a, b) => (isSequence ? a.position.x - b.position.x : a.position.y - b.position.y));
 
@@ -227,37 +264,22 @@ export function useAutoPosition({ nodes, setNodes }: AutoPositionOptions) {
         return;
       }
 
-      setNodes((currentNodes) => {
-        const updates = new Map<string, { x: number; y: number }>();
+      const updates = calculateChildPositions(children, isSequence);
 
-        let currentX = CONTAINER_PADDING;
-        let currentY = CONTAINER_PADDING + 40;
-
-        children.forEach((child) => {
-          updates.set(child.id, { x: currentX, y: currentY });
-
-          if (isSequence) {
-            const { width } = getNodeDimensions(child);
-            currentX += width + SEQUENCE_HORIZONTAL_SPACING;
-          } else {
-            const { height } = getNodeDimensions(child);
-            currentY += height + PARALLEL_VERTICAL_SPACING;
-          }
-        });
-
-        return currentNodes.map((node) => {
+      setNodes((currentNodes) =>
+        currentNodes.map((node) => {
           const newPos = updates.get(node.id);
           if (newPos) {
             return { ...node, position: newPos };
           }
           return node;
-        });
-      });
+        })
+      );
 
       // Update container size
       updateContainerSize(containerId);
     },
-    [nodes, setNodes, getNodeDimensions, updateContainerSize]
+    [nodes, setNodes, calculateChildPositions, updateContainerSize]
   );
 
   return {

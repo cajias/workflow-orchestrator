@@ -70,6 +70,38 @@ function isAgentToolConnection(sourceNode: Node<NodeData>, targetNode: Node<Node
   );
 }
 
+function createMcpToolNode(tool: McpTool, position: { x: number; y: number }): Node<NodeData> {
+  return {
+    id: `tool-${Date.now()}`,
+    type: 'tool',
+    position,
+    data: {
+      name: tool.name,
+      toolType: tool.name,
+      description: tool.description,
+      serverName: tool.server,
+    },
+  };
+}
+
+function createMcpServerAgentNode(
+  server: McpServer,
+  position: { x: number; y: number }
+): Node<NodeData> {
+  return {
+    id: `agent-${Date.now()}`,
+    type: 'agent',
+    position,
+    data: {
+      name: `${server.name}-agent`,
+      prompt: `Agent with access to ${server.name} tools`,
+      agentType: 'claude-code',
+      model: 'claude-sonnet-4',
+      allowedTools: server.name,
+    },
+  };
+}
+
 export function useNodeOperations({
   nodes,
   setNodes,
@@ -82,15 +114,7 @@ export function useNodeOperations({
     (params: Connection) => {
       const sourceNode = nodes.find((n) => n.id === params.source);
       const targetNode = nodes.find((n) => n.id === params.target);
-
-      if (!sourceNode || !targetNode) {
-        return;
-      }
-
-      if (!validateConnection(sourceNode, targetNode)) {
-        return;
-      }
-
+      if (!sourceNode || !targetNode || !validateConnection(sourceNode, targetNode)) return;
       if (isAgentToolConnection(sourceNode, targetNode)) {
         openEdgePermissionModal({ ...params, type: 'toolAgent' });
       } else {
@@ -99,72 +123,39 @@ export function useNodeOperations({
     },
     [nodes, setEdges, openEdgePermissionModal]
   );
-
   const addNode = useCallback(
     (type: string) => {
       const newNode = createNode(type);
       setNodes((nds) => [...nds, newNode]);
       if (type === 'agent') openAgentModal(newNode.id);
-      if (type === 'tool') openToolModal(newNode.id);
+      else if (type === 'tool') openToolModal(newNode.id);
     },
     [setNodes, openAgentModal, openToolModal]
   );
-
   const onNodeClick = useCallback(
-    (_event: React.MouseEvent, node: Node<NodeData>) => {
-      if (node.type === 'agent') openAgentModal(node.id);
-      if (node.type === 'tool') openToolModal(node.id);
-    },
+    (_event: React.MouseEvent, node: Node<NodeData>) =>
+      node.type === 'agent'
+        ? openAgentModal(node.id)
+        : node.type === 'tool'
+          ? openToolModal(node.id)
+          : undefined,
     [openAgentModal, openToolModal]
   );
-
   const addMcpNode = useCallback(
     (
       itemType: 'server' | 'tool',
       data: McpServer | McpTool,
       position: { x: number; y: number }
     ) => {
-      if (itemType === 'tool') {
-        const tool = data as McpTool;
-        const newNode: Node<NodeData> = {
-          id: `tool-${Date.now()}`,
-          type: 'tool',
-          position,
-          data: {
-            name: tool.name,
-            toolType: tool.name,
-            description: tool.description,
-            serverName: tool.server,
-          },
-        };
-        setNodes((nds) => [...nds, newNode]);
-        openToolModal(newNode.id);
-      } else {
-        // For server drops, create an agent node with access to that server's tools
-        const server = data as McpServer;
-        const newNode: Node<NodeData> = {
-          id: `agent-${Date.now()}`,
-          type: 'agent',
-          position,
-          data: {
-            name: `${server.name}-agent`,
-            prompt: `Agent with access to ${server.name} tools`,
-            agentType: 'claude-code',
-            model: 'claude-sonnet-4',
-            allowedTools: server.name,
-          },
-        };
-        setNodes((nds) => [...nds, newNode]);
-        openAgentModal(newNode.id);
-      }
+      const newNode =
+        itemType === 'tool'
+          ? createMcpToolNode(data as McpTool, position)
+          : createMcpServerAgentNode(data as McpServer, position);
+      setNodes((nds) => [...nds, newNode]);
+      if (itemType === 'tool') openToolModal(newNode.id);
+      else openAgentModal(newNode.id);
     },
     [setNodes, openAgentModal, openToolModal]
   );
-
-  return {
-    onConnect,
-    addNode,
-    addMcpNode,
-    onNodeClick,
-  };
+  return { onConnect, addNode, addMcpNode, onNodeClick };
 }

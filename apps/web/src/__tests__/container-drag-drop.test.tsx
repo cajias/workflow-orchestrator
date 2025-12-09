@@ -438,7 +438,6 @@ describe('useContainerReorder', () => {
     const updatedNodes = updaterFn(nodes);
 
     // Check that z-index is set
-    // eslint-disable-next-line sonarjs/deprecation -- parentNode is React Flow API for parent-child
     const reorderedNodes = updatedNodes.filter((n: Node) => n.parentNode === 'container-1');
     expect(reorderedNodes.every((n: Node) => typeof n.zIndex === 'number')).toBe(true);
   });

@@ -19,7 +19,6 @@ function findEditingNode(nodes: Node<NodeData>[], nodeId: string | null) {
   return nodeId ? (nodes.find((n) => n.id === nodeId) ?? null) : null;
 }
 
-// eslint-disable-next-line max-lines-per-function -- Coordinating hook with large return object
 export function useWorkflowEditor(id: string | undefined) {
   const isNew = id === 'new';
   useWorkflow(id || '');
@@ -40,7 +39,7 @@ export function useWorkflowEditor(id: string | undefined) {
 
   const dragDrop = useContainerDragDrop({
     nodes,
-    onDrop: (nodeId: string, containerId: string, _position: { x: number; y: number }) => {
+    onDrop: (nodeId: string, containerId: string) => {
       const dragState = dragDrop.getContainerDragState(containerId);
       const insertIndex = dragState.insertIndex ?? -1;
       autoPosition.autoPositionNode(nodeId, containerId, insertIndex);

@@ -65,69 +65,84 @@ function buildAgentToolsMap(
 }
 
 /**
+ * Create a task definition based on node type
+ */
+function createTaskFromNode(
+  node: Node<NodeData>,
+  nodeName: string,
+  childTasks: TaskDefinition[],
+  agentTools: Map<string, string[]>
+): TaskDefinition | null {
+  switch (node.type) {
+    case 'agent':
+      return {
+        name: nodeName,
+        type: 'agent' as const,
+        agentType: node.data.agentType,
+        prompt: node.data.prompt || '',
+        config: {
+          model: node.data.model,
+          allowedTools: agentTools.get(node.id) || [],
+        },
+        timeout: node.data.timeout,
+      };
+    case 'sequenceContainer':
+      return { name: nodeName, type: 'sequence' as const, tasks: childTasks };
+    case 'parallelContainer':
+      return { name: nodeName, type: 'parallel' as const, tasks: childTasks };
+    case 'sequence':
+      return { name: nodeName, type: 'sequence' as const, tasks: [] };
+    case 'parallel':
+      return { name: nodeName, type: 'parallel' as const, tasks: [] };
+    case 'conditional':
+      return {
+        name: nodeName,
+        type: 'conditional' as const,
+        condition: node.data.condition || 'true',
+        then: [],
+      };
+    default:
+      return null;
+  }
+}
+
+/**
+ * Build a single task definition from a node and its children (recursive)
+ */
+function buildTask(
+  node: Node<NodeData>,
+  nodes: Node<NodeData>[],
+  agentTools: Map<string, string[]>
+): TaskDefinition | null {
+  const nodeName = node.data.name || node.id;
+
+  // Get children of this node
+  const children = nodes
+    .filter((n) => n.parentNode === node.id)
+    .sort((a, b) => {
+      // Sort by position (horizontal for sequence, vertical for parallel)
+      if (node.type === 'sequenceContainer') {
+        return a.position.x - b.position.x;
+      }
+      return a.position.y - b.position.y;
+    });
+
+  const childTasks = children
+    .map((child) => buildTask(child, nodes, agentTools))
+    .filter((task): task is TaskDefinition => task !== null);
+
+  return createTaskFromNode(node, nodeName, childTasks, agentTools);
+}
+
+/**
  * Build a tree structure from flat nodes based on parent-child relationships
  */
 function buildNodeTree(nodes: Node<NodeData>[], agentTools: Map<string, string[]>) {
   // Get root nodes (no parent)
-  // eslint-disable-next-line sonarjs/deprecation -- parentNode is React Flow API for parent-child
   const rootNodes = nodes.filter((n) => !n.parentNode && n.type !== 'tool');
 
-  // Recursive function to build task with children
-
-  function buildTask(node: Node<NodeData>): TaskDefinition | null {
-    const nodeName = node.data.name || node.id;
-
-    // Get children of this node
-    const children = nodes
-      // eslint-disable-next-line sonarjs/deprecation -- parentNode is React Flow API for parent-child
-      .filter((n) => n.parentNode === node.id)
-      .sort((a, b) => {
-        // Sort by position (horizontal for sequence, vertical for parallel)
-        if (node.type === 'sequenceContainer') {
-          return a.position.x - b.position.x;
-        }
-        return a.position.y - b.position.y;
-      });
-
-    const childTasks = children
-      .map((child) => buildTask(child))
-      .filter((task): task is TaskDefinition => task !== null);
-
-    switch (node.type) {
-      case 'agent':
-        return {
-          name: nodeName,
-          type: 'agent' as const,
-          agentType: node.data.agentType,
-          prompt: node.data.prompt || '',
-          config: {
-            model: node.data.model,
-            allowedTools: agentTools.get(node.id) || [],
-          },
-          timeout: node.data.timeout,
-        };
-      case 'sequenceContainer':
-        return { name: nodeName, type: 'sequence' as const, tasks: childTasks };
-      case 'parallelContainer':
-        return { name: nodeName, type: 'parallel' as const, tasks: childTasks };
-      case 'sequence':
-        return { name: nodeName, type: 'sequence' as const, tasks: [] };
-      case 'parallel':
-        return { name: nodeName, type: 'parallel' as const, tasks: [] };
-      case 'conditional':
-        return {
-          name: nodeName,
-          type: 'conditional' as const,
-          condition: node.data.condition || 'true',
-          then: [],
-        };
-      default:
-        return null;
-    }
-  }
-
   return rootNodes
-    .map((node) => buildTask(node))
+    .map((node) => buildTask(node, nodes, agentTools))
     .filter((task): task is TaskDefinition => task !== null);
 }
 

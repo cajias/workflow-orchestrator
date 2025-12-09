@@ -221,12 +221,24 @@ function ServerItem({ server, onDragStart }: ServerItemProps) {
           <ServerName>{server.name}</ServerName>
         </ServerInfo>
         <ServerBadges>
-          {server.oauth && <StatusBadge $type="oauth" size="sm" children="OAuth" />}
-          {server.secrets && <StatusBadge $type="secret" size="sm" children="Secret" />}
+          {server.oauth && (
+            <StatusBadge $type="oauth" size="sm">
+              OAuth
+            </StatusBadge>
+          )}
+          {server.secrets && (
+            <StatusBadge $type="secret" size="sm">
+              Secret
+            </StatusBadge>
+          )}
           {server.enabled ? (
-            <StatusBadge $type="enabled" size="sm" children="Enabled" />
+            <StatusBadge $type="enabled" size="sm">
+              Enabled
+            </StatusBadge>
           ) : (
-            <StatusBadge $type="disabled" size="sm" children="Disabled" />
+            <StatusBadge $type="disabled" size="sm">
+              Disabled
+            </StatusBadge>
           )}
         </ServerBadges>
       </ServerHeader>
@@ -244,11 +256,11 @@ function ServerItem({ server, onDragStart }: ServerItemProps) {
   );
 }
 
-export function McpTreeView({ onDragStart }: McpTreeViewProps) {
-  const { servers, loading, error } = useMcpData();
-  const [searchQuery, setSearchQuery] = useState('');
-
-  const filteredServers = servers
+/**
+ * Filter servers and their tools based on search query
+ */
+function filterServers(servers: McpServerWithTools[], searchQuery: string): McpServerWithTools[] {
+  return servers
     .map((server) => ({
       ...server,
       tools: server.tools.filter((tool) =>
@@ -256,16 +268,30 @@ export function McpTreeView({ onDragStart }: McpTreeViewProps) {
       ),
     }))
     .filter((server) => server.tools.length > 0 || searchQuery === '');
+}
+
+/**
+ * Loading state component for MCP tree view
+ */
+function LoadingState() {
+  return (
+    <TreeContainer>
+      <Label>MCP Tools</Label>
+      <SpinnerOverlay>
+        <Spinner size="md" />
+      </SpinnerOverlay>
+    </TreeContainer>
+  );
+}
+
+export function McpTreeView({ onDragStart }: McpTreeViewProps) {
+  const { servers, loading, error } = useMcpData();
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredServers = filterServers(servers, searchQuery);
 
   if (loading) {
-    return (
-      <TreeContainer>
-        <Label>MCP Tools</Label>
-        <SpinnerOverlay>
-          <Spinner size="md" />
-        </SpinnerOverlay>
-      </TreeContainer>
-    );
+    return <LoadingState />;
   }
 
   return (
