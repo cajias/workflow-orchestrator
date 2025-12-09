@@ -43,6 +43,12 @@ Given('I am on the workflow editor page during initial load', async function (th
 
 Given('I can see an MCP server in the list', async function (this: BrowserWorld) {
   const editorPage = new WorkflowEditorPage(ensurePage(this));
+
+  // Wait for MCP data to load
+  await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {
+    // Spinner might already be gone
+  });
+
   await expect(editorPage.mcpServerList).toBeVisible();
   const count = await editorPage.getVisibleServerCount();
   assert.ok(count > 0, 'Should have at least one MCP server visible');
@@ -204,7 +210,13 @@ Then(
   'I should see a search box with placeholder {string}',
   async function (this: BrowserWorld, placeholder: string) {
     const editorPage = new WorkflowEditorPage(ensurePage(this));
-    await expect(editorPage.mcpSearchBox).toBeVisible();
+
+    // Wait for MCP data to load (spinner should disappear)
+    await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {
+      // Spinner might already be gone
+    });
+
+    await expect(editorPage.mcpSearchBox).toBeVisible({ timeout: 10000 });
     await expect(editorPage.mcpSearchBox).toHaveAttribute('placeholder', placeholder);
   }
 );
@@ -213,6 +225,12 @@ Then(
   'I should see at least {int} MCP server in the list',
   async function (this: BrowserWorld, minCount: number) {
     const editorPage = new WorkflowEditorPage(ensurePage(this));
+
+    // Wait for MCP data to load
+    await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {
+      // Spinner might already be gone
+    });
+
     const count = await editorPage.getVisibleServerCount();
     assert.ok(count >= minCount, `Expected at least ${minCount} server(s), got ${count}`);
   }
