@@ -11,6 +11,22 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
+      '/mcp': {
+        target: 'http://localhost:3002',
+        changeOrigin: true,
+      },
+      '/workflows': {
+        target: 'http://localhost:3002',
+        changeOrigin: true,
+      },
+      '/executions': {
+        target: 'http://localhost:3002',
+        changeOrigin: true,
+      },
+      '/webhooks': {
+        target: 'http://localhost:3002',
+        changeOrigin: true,
+      },
     },
   },
 });
