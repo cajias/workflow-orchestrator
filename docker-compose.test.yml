@@ -1,0 +1,32 @@
+# Docker Compose Override for E2E Testing
+#
+# This file extends docker-compose.yml with test-specific configurations.
+# Use: docker compose -f docker-compose.yml -f docker-compose.test.yml up
+#
+# Key test configurations:
+# - Mounts Docker socket to enable `docker mcp` commands in API container
+# - Uses mock agent for faster, deterministic tests
+# - Exposes additional ports for debugging
+
+services:
+  # API Server - Add Docker socket access for MCP integration
+  api:
+    volumes:
+      # Mount Docker socket to enable `docker mcp` commands
+      # This allows the API to query MCP servers configured on the host
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      # Enable test mode if needed
+      - NODE_ENV=test
+      - LOG_LEVEL=debug
+
+  # Agent Runtime - Use mock agent for E2E tests
+  agent-runtime:
+    environment:
+      - AGENT_TYPE=mock # Use mock agent for deterministic tests
+      - LOG_LEVEL=debug
+
+  # Web Frontend - No changes needed for testing
+  web:
+    environment:
+      - NODE_ENV=test

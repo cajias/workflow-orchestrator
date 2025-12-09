@@ -71,35 +71,35 @@ Given(
 Given('MCP servers have loaded', async function (this: BrowserWorld) {
   // Wait for MCP data to load - look for either servers or empty state
   await ensurePage(this)
-    .waitForSelector('text="MCP Tools"', { timeout: 5000 })
+    .waitForSelector('text="MCP Tools"', { timeout: 10000 })
     .catch(() => {
       // MCP section might not load - that's okay for some tests
     });
 
   // Wait for loading spinner to disappear (if present)
   const spinner = ensurePage(this).locator('[class*="Spinner"]');
-  await spinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {
+  await spinner.waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {
     // Spinner might not be present or already gone
   });
 
   // Wait for MCP data to load - API takes ~3s for tools
   // Try to wait for servers or empty state message
   const serversOrEmpty = ensurePage(this)
-    .locator('[class*="ServerNode"]')
+    .locator('[data-testid="mcp-server-item"]')
     .or(ensurePage(this).locator('text="No MCP servers available"'));
 
   await serversOrEmpty
     .first()
-    .waitFor({ state: 'visible', timeout: 8000 })
+    .waitFor({ state: 'visible', timeout: 15000 })
     .catch(() => {
       // Will verify below
     });
 
-  // Additional small wait for React rendering
-  await ensurePage(this).waitForTimeout(500);
+  // Additional wait for React rendering and API response
+  await ensurePage(this).waitForTimeout(1000);
 
   // Check if there are any MCP servers available
-  const servers = ensurePage(this).locator('[class*="ServerNode"]');
+  const servers = ensurePage(this).locator('[data-testid="mcp-server-item"]');
   const serverCount = await servers.count();
 
   if (serverCount === 0) {
@@ -182,9 +182,7 @@ When(
 
 When('I expand an MCP server', async function (this: BrowserWorld) {
   // Find first server header and click it
-  const serverHeader = ensurePage(this)
-    .locator('[class*="ServerHeader"]')
-    .or(ensurePage(this).locator('text=/github|notion|figma/i').first());
+  const serverHeader = ensurePage(this).locator('[data-testid="mcp-server-header"]');
 
   if ((await serverHeader.count()) > 0) {
     await serverHeader.first().click();
@@ -301,9 +299,7 @@ Then('I should see a loading indicator in the MCP section', async function (this
 
 Then("I should see the server's tools listed below it", async function (this: BrowserWorld) {
   // Look for tool items
-  const tools = ensurePage(this)
-    .locator('[class*="ToolNode"]')
-    .or(ensurePage(this).locator('[class*="tool"]'));
+  const tools = ensurePage(this).locator('[data-testid="mcp-tool-item"]');
 
   const count = await tools.count();
   assert.ok(count > 0, 'Should have at least one tool visible after expanding server');
@@ -313,7 +309,7 @@ Then(
   'the chevron icon should rotate to indicate expanded state',
   async function (this: BrowserWorld) {
     // Chevron rotation is CSS-based, check that tools are visible (which indicates expansion worked)
-    const tools = ensurePage(this).locator('[class*="ToolNode"]');
+    const tools = ensurePage(this).locator('[data-testid="mcp-tool-item"]');
     await expect(tools.first()).toBeVisible();
   }
 );

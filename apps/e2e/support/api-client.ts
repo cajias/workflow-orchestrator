@@ -3,7 +3,6 @@
  *
  * HTTP client for interacting with the workflow orchestrator API.
  */
-import pWaitFor from 'p-wait-for';
 
 export interface MockAgentConfig {
   shouldSucceed?: boolean;
@@ -102,6 +101,7 @@ export class ApiClient {
    * Wait for execution to reach a terminal state.
    */
   async waitForCompletion(id: string, timeoutMs = 60000): Promise<ExecutionResponse> {
+    const pWaitFor = (await import('p-wait-for')).default;
     let execution: ExecutionResponse | undefined;
 
     await pWaitFor(

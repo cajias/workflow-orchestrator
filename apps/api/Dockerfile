@@ -2,6 +2,10 @@ FROM node:20-alpine
 
 WORKDIR /app
 
+# Install Docker CLI for MCP integration
+# This allows the API to run `docker mcp` commands
+RUN apk add --no-cache docker-cli
+
 # Copy package files
 COPY package.json package-lock.json* ./
 

@@ -210,11 +210,12 @@ function ServerItem({ server, onDragStart }: ServerItemProps) {
   };
 
   return (
-    <ServerNode $expanded={expanded}>
+    <ServerNode $expanded={expanded} data-testid="mcp-server-item">
       <ServerHeader
         onClick={() => setExpanded(!expanded)}
         draggable
         onDragStart={handleServerDragStart}
+        data-testid="mcp-server-header"
       >
         <ChevronIcon $expanded={expanded} />
         <ServerInfo>
@@ -245,7 +246,12 @@ function ServerItem({ server, onDragStart }: ServerItemProps) {
       {expanded && server.tools.length > 0 && (
         <ToolsList>
           {server.tools.map((tool) => (
-            <ToolNode key={tool.name} draggable onDragStart={(e) => handleToolDragStart(e, tool)}>
+            <ToolNode
+              key={tool.name}
+              draggable
+              onDragStart={(e) => handleToolDragStart(e, tool)}
+              data-testid="mcp-tool-item"
+            >
               <ToolName>{tool.name}</ToolName>
               <ToolDescription>{tool.description}</ToolDescription>
             </ToolNode>
@@ -316,7 +322,7 @@ export function McpTreeView({ onDragStart }: McpTreeViewProps) {
           </EmptyMessage>
         </EmptyState>
       ) : (
-        <TreeList>
+        <TreeList data-testid="mcp-server-list">
           <Stack gap="xs">
             {filteredServers.map((server) => (
               <ServerItem key={server.name} server={server} onDragStart={onDragStart} />

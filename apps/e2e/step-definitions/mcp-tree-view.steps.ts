@@ -47,10 +47,16 @@ Given('I have expanded an MCP server with tools', async function (this: BrowserW
   const editorPage = new WorkflowEditorPage(ensurePage(this));
 
   // Wait for MCP data to load (docker mcp tools ls takes ~3 seconds)
-  await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {
+  await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {
     // Spinner might already be gone
   });
-  await ensurePage(this).waitForTimeout(4000);
+
+  // Wait for servers to appear with increased timeout
+  const servers = ensurePage(this).locator('[data-testid="mcp-server-item"]');
+  await servers.first().waitFor({ state: 'visible', timeout: 15000 });
+
+  // Additional wait for full rendering
+  await ensurePage(this).waitForTimeout(1000);
 
   // Find first server and expand it
   const count = await editorPage.getVisibleServerCount();
@@ -58,7 +64,7 @@ Given('I have expanded an MCP server with tools', async function (this: BrowserW
 
   // For now, we'll need to get the first server's name dynamically
   // This is a simplified version - in reality you'd inspect the DOM
-  await ensurePage(this).locator('[class*="ServerNode"]').first().click();
+  await ensurePage(this).locator('[data-testid="mcp-server-header"]').first().click();
   await ensurePage(this).waitForTimeout(300);
 });
 
@@ -86,7 +92,7 @@ When('I click the {string}', async function (this: BrowserWorld, elementName: st
     await node.click();
   } else if (elementName === 'server header') {
     // MCP server header
-    await page.locator('[class*="ServerNode"]').first().click();
+    await page.locator('[data-testid="mcp-server-header"]').first().click();
     await page.waitForTimeout(300); // Wait for animation
   } else {
     // Generic fallback - try to find by text
@@ -114,7 +120,7 @@ When('I drag a tool from the server to the canvas', async function (this: Browse
   const editorPage = new WorkflowEditorPage(ensurePage(this));
 
   // Find first visible tool
-  const firstTool = ensurePage(this).locator('[class*="ToolNode"]').first();
+  const firstTool = ensurePage(this).locator('[data-testid="mcp-tool-item"]').first();
   await expect(firstTool).toBeVisible();
 
   const toolName = await firstTool.textContent();
@@ -127,17 +133,17 @@ When('I drag a tool from the server to the canvas', async function (this: Browse
 });
 
 When('I expand the first server', async function (this: BrowserWorld) {
-  await ensurePage(this).locator('[class*="ServerNode"]').first().click();
+  await ensurePage(this).locator('[data-testid="mcp-server-header"]').first().click();
   await ensurePage(this).waitForTimeout(300);
 });
 
 When('I expand the second server', async function (this: BrowserWorld) {
-  await ensurePage(this).locator('[class*="ServerNode"]').nth(1).click();
+  await ensurePage(this).locator('[data-testid="mcp-server-header"]').nth(1).click();
   await ensurePage(this).waitForTimeout(300);
 });
 
 When('I hover over a tool', async function (this: BrowserWorld) {
-  const firstTool = ensurePage(this).locator('[class*="ToolNode"]').first();
+  const firstTool = ensurePage(this).locator('[data-testid="mcp-tool-item"]').first();
   await firstTool.hover();
 });
 
@@ -195,11 +201,11 @@ Then(
     const editorPage = new WorkflowEditorPage(ensurePage(this));
 
     // Wait for MCP data to load (spinner should disappear)
-    await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {
+    await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {
       // Spinner might already be gone
     });
 
-    await expect(editorPage.mcpSearchBox).toBeVisible({ timeout: 10000 });
+    await expect(editorPage.mcpSearchBox).toBeVisible({ timeout: 15000 });
     await expect(editorPage.mcpSearchBox).toHaveAttribute('placeholder', placeholder);
   }
 );
@@ -212,12 +218,16 @@ Then(
     const editorPage = new WorkflowEditorPage(ensurePage(this));
 
     // Wait for MCP data to load (docker mcp tools ls takes ~3 seconds)
-    await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {
+    await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {
       // Spinner might already be gone
     });
 
-    // Additional wait for servers to render after API responds (slow Docker MCP)
-    await ensurePage(this).waitForTimeout(4000);
+    // Wait for servers to appear with increased timeout
+    const servers = ensurePage(this).locator('[data-testid="mcp-server-item"]');
+    await servers.first().waitFor({ state: 'visible', timeout: 15000 });
+
+    // Additional wait for full rendering
+    await ensurePage(this).waitForTimeout(1000);
 
     const count = await editorPage.getVisibleServerCount();
     assert.ok(count >= minCount, `Expected at least ${minCount} server(s), got ${count}`);
@@ -231,12 +241,16 @@ Then(
     const editorPage = new WorkflowEditorPage(ensurePage(this));
 
     // Wait for MCP data to load (docker mcp tools ls takes ~3 seconds)
-    await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {
+    await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {
       // Spinner might already be gone
     });
 
-    // Additional wait for servers to render after API responds (slow Docker MCP)
-    await ensurePage(this).waitForTimeout(4000);
+    // Wait for servers to appear with increased timeout
+    const servers = ensurePage(this).locator('[data-testid="mcp-server-item"]');
+    await servers.first().waitFor({ state: 'visible', timeout: 15000 });
+
+    // Additional wait for full rendering
+    await ensurePage(this).waitForTimeout(1000);
 
     const count = await editorPage.getVisibleServerCount();
     assert.ok(count >= minCount, `Expected at least ${minCount} servers, got ${count}`);
@@ -247,7 +261,7 @@ Then('each server should display:', async function (this: BrowserWorld, dataTabl
   const elements = dataTable.hashes();
 
   // Check first server has all required elements
-  const firstServer = ensurePage(this).locator('[class*="ServerNode"]').first();
+  const firstServer = ensurePage(this).locator('[data-testid="mcp-server-item"]').first();
 
   for (const row of elements) {
     const element = row['Element'];
@@ -278,15 +292,13 @@ Then('the chevron should rotate to point down', async function (this: BrowserWor
 });
 
 Then('I should see a list of tools under the server', async function (this: BrowserWorld) {
-  const toolsList = ensurePage(this)
-    .locator('[class*="ToolNode"]')
-    .or(ensurePage(this).locator('[class*="tool"]').filter({ hasText: /./ }));
+  const toolsList = ensurePage(this).locator('[data-testid="mcp-tool-item"]');
   await expect(toolsList.first()).toBeVisible();
 });
 
 Then('the tools should be indented', async function (this: BrowserWorld) {
   // Tools should be indented - check padding/margin
-  const firstTool = ensurePage(this).locator('[class*="ToolNode"]').first();
+  const firstTool = ensurePage(this).locator('[data-testid="mcp-tool-item"]').first();
   await expect(firstTool).toBeVisible();
   // Visual indentation is handled by CSS
 });
@@ -299,7 +311,7 @@ Then('the chevron should rotate to point right', async function (this: BrowserWo
 
 Then('the tools list should be hidden', async function (this: BrowserWorld) {
   // Tools should not be visible
-  const toolsList = ensurePage(this).locator('[class*="ToolNode"]');
+  const toolsList = ensurePage(this).locator('[data-testid="mcp-tool-item"]');
   await expect(toolsList.first()).not.toBeVisible();
 });
 
@@ -308,7 +320,7 @@ Then(
   async function (this: BrowserWorld, searchTerm: string) {
     // Verify that visible items contain the search term
     const visibleText = await ensurePage(this)
-      .locator('[class*="ServerNode"]')
+      .locator('[data-testid="mcp-server-item"]')
       .first()
       .textContent();
     assert.ok(
@@ -353,14 +365,14 @@ Then('the node should be positioned where I dropped it', async function (this: B
 });
 
 Then('both servers should show their tools lists', async function (this: BrowserWorld) {
-  const toolLists = ensurePage(this).locator('[class*="ToolNode"]');
+  const toolLists = ensurePage(this).locator('[data-testid="mcp-tool-item"]');
   const count = await toolLists.count();
   assert.ok(count > 0, 'Should see tools from expanded servers');
 });
 
 Then('both should remain expanded', async function (this: BrowserWorld) {
   // Both servers' tools should be visible
-  const toolLists = ensurePage(this).locator('[class*="ToolNode"]');
+  const toolLists = ensurePage(this).locator('[data-testid="mcp-tool-item"]');
   await expect(toolLists.first()).toBeVisible();
 });
 
@@ -389,7 +401,7 @@ Then(
 );
 
 Then('the server should display appropriate status badges', async function (this: BrowserWorld) {
-  const firstServer = ensurePage(this).locator('[class*="ServerNode"]').first();
+  const firstServer = ensurePage(this).locator('[data-testid="mcp-server-item"]').first();
   const badges = firstServer
     .locator('[class*="badge"]')
     .or(firstServer.locator('span').filter({ hasText: /enabled|disabled|oauth|secret/i }));
@@ -423,7 +435,7 @@ Then(
 );
 
 Then("the cursor should change to indicate it's draggable", async function (this: BrowserWorld) {
-  const firstTool = ensurePage(this).locator('[class*="ToolNode"]').first();
+  const firstTool = ensurePage(this).locator('[data-testid="mcp-tool-item"]').first();
 
   // Check cursor style
   const cursor = await firstTool.evaluate((el) => {
@@ -438,7 +450,7 @@ Then("the cursor should change to indicate it's draggable", async function (this
 
 Then('the tool background should change on hover', async function (this: BrowserWorld) {
   // Background change on hover is visual - we can verify the hover state exists
-  const firstTool = ensurePage(this).locator('[class*="ToolNode"]').first();
+  const firstTool = ensurePage(this).locator('[data-testid="mcp-tool-item"]').first();
   await expect(firstTool).toBeVisible();
   // CSS hover effects are applied, we trust the styling
 });

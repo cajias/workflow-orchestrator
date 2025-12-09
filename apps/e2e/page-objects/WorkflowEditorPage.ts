@@ -59,10 +59,7 @@ export class WorkflowEditorPage {
     // MCP Tools Section
     this.mcpToolsHeading = page.getByText('MCP Tools', { exact: true });
     this.mcpSearchBox = page.getByPlaceholder('Search tools...');
-    this.mcpServerList = page.locator('[data-testid="mcp-server-list"]').or(
-      // Fallback: find the container with server items
-      page.locator('text=MCP Tools').locator('..').locator('[role="list"]')
-    );
+    this.mcpServerList = page.locator('[data-testid="mcp-server-list"]');
     this.mcpLoadingSpinner = page
       .locator('text=Loading...')
       .or(page.locator('[data-testid="loading-spinner"]'));
@@ -213,16 +210,7 @@ export class WorkflowEditorPage {
    * Get count of servers visible
    */
   async getVisibleServerCount(): Promise<number> {
-    const servers = this.page
-      .locator('text="MCP Tools"')
-      .locator('..')
-      .locator('[role="listitem"]')
-      .or(
-        // Fallback: count elements that look like servers
-        this.page
-          .locator('[class*="ServerNode"]')
-          .or(this.page.locator('[class*="server"]').filter({ has: this.page.locator('span') }))
-      );
+    const servers = this.page.locator('[data-testid="mcp-server-item"]');
     return await servers.count();
   }
 

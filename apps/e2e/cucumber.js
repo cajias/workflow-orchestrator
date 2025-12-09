@@ -1,7 +1,11 @@
 module.exports = {
   default: {
     requireModule: ['ts-node/register'],
-    require: ['step-definitions/**/*.ts', 'support/**/*.ts'],
+    require: [
+      'support/docker-hooks.ts', // Must be first - sets up Docker Compose
+      'support/**/*.ts',
+      'step-definitions/**/*.ts',
+    ],
     paths: ['features/**/*.feature'],
     format: ['progress-bar', 'html:reports/cucumber-report.html'],
     formatOptions: {

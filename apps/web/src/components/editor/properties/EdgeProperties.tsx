@@ -81,6 +81,53 @@ const TextArea = styled.textarea`
   }
 `;
 
+/**
+ * Permission radio group component for tool-agent edges
+ */
+function PermissionRadioGroup({
+  requiresPermission,
+  edgeId,
+  onChange,
+}: {
+  requiresPermission: boolean;
+  edgeId: string;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <RadioGroup>
+      <RadioOption>
+        <RadioInput
+          type="radio"
+          name={`permission-${edgeId}`}
+          checked={!requiresPermission}
+          onChange={() => onChange(false)}
+        />
+        <RadioContent>
+          <RadioTitle>Free to Use</RadioTitle>
+          <Text variant="small" color="muted">
+            The agent can use this tool without asking for permission each time
+          </Text>
+        </RadioContent>
+      </RadioOption>
+
+      <RadioOption>
+        <RadioInput
+          type="radio"
+          name={`permission-${edgeId}`}
+          checked={requiresPermission}
+          onChange={() => onChange(true)}
+        />
+        <RadioContent>
+          <RadioTitle>Requires Permission</RadioTitle>
+          <Text variant="small" color="muted">
+            The agent must request permission before using this tool
+          </Text>
+        </RadioContent>
+      </RadioOption>
+    </RadioGroup>
+  );
+}
+
 function ToolAgentEdgeProperties({ edge, onUpdate }: EdgePropertiesProps) {
   const requiresPermission = edge.data?.requiresPermission ?? false;
   const toolName = edge.data?.toolName || edge.sourceNode?.data?.name || 'Unknown Tool';
@@ -109,37 +156,11 @@ function ToolAgentEdgeProperties({ edge, onUpdate }: EdgePropertiesProps) {
 
       <div>
         <Label>Permission Level</Label>
-        <RadioGroup>
-          <RadioOption>
-            <RadioInput
-              type="radio"
-              name={`permission-${edge.id}`}
-              checked={!requiresPermission}
-              onChange={() => handlePermissionChange(false)}
-            />
-            <RadioContent>
-              <RadioTitle>Free to Use</RadioTitle>
-              <Text variant="small" color="muted">
-                The agent can use this tool without asking for permission each time
-              </Text>
-            </RadioContent>
-          </RadioOption>
-
-          <RadioOption>
-            <RadioInput
-              type="radio"
-              name={`permission-${edge.id}`}
-              checked={requiresPermission}
-              onChange={() => handlePermissionChange(true)}
-            />
-            <RadioContent>
-              <RadioTitle>Requires Permission</RadioTitle>
-              <Text variant="small" color="muted">
-                The agent must request permission before using this tool
-              </Text>
-            </RadioContent>
-          </RadioOption>
-        </RadioGroup>
+        <PermissionRadioGroup
+          requiresPermission={requiresPermission}
+          edgeId={edge.id}
+          onChange={handlePermissionChange}
+        />
       </div>
 
       <div>

@@ -11,7 +11,17 @@
         "cwd": "apps/e2e",
         "command": "npx cucumber-js"
       },
+      "description": "Run E2E tests with full Docker Compose stack (starts/stops services automatically)",
       "dependsOn": ["^build"]
+    },
+    "e2e:ui": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/e2e",
+        "command": "UI_TEST=true npx cucumber-js features/workflow-editor-phase2.feature features/mcp-tree-view.feature"
+      },
+      "description": "Run UI-only tests against dev server (npm run dev must be running)",
+      "dependsOn": []
     },
     "e2e:ci": {
       "executor": "nx:run-commands",

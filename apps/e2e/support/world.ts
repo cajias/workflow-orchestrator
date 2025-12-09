@@ -3,7 +3,7 @@
  *
  * Shared state and utilities for all step definitions.
  */
-import { World, IWorldOptions, setWorldConstructor } from '@cucumber/cucumber';
+import { World, IWorldOptions } from '@cucumber/cucumber';
 
 import { ApiClient, MockAgentClient, type ExecutionResponse } from './api-client';
 import { WebhookReceiver, type ReceivedWebhook } from './webhook-receiver';
@@ -74,4 +74,6 @@ export class E2EWorld extends World {
   }
 }
 
-setWorldConstructor(E2EWorld);
+// NOTE: Don't set world constructor here
+// BrowserWorld is set in browser-world.ts for UI tests
+// API tests would set E2EWorld explicitly when needed

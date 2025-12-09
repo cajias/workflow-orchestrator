@@ -106,6 +106,148 @@ function useAgentList() {
   return { agents, loading };
 }
 
+/**
+ * Text input field with label and help text
+ */
+function TextField({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  helpText,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string | undefined) => void;
+  placeholder?: string;
+  helpText?: string;
+}) {
+  return (
+    <div>
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
+        type="text"
+        value={value}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value || undefined)}
+        placeholder={placeholder}
+      />
+      {helpText && (
+        <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+          {helpText}
+        </Text>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Textarea field with label and help text
+ */
+function TextAreaField({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  helpText,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string | undefined) => void;
+  placeholder?: string;
+  helpText?: string;
+}) {
+  return (
+    <div>
+      <Label htmlFor={id}>{label}</Label>
+      <TextArea
+        id={id}
+        value={value}
+        onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+          onChange(e.target.value || undefined)
+        }
+        placeholder={placeholder}
+      />
+      {helpText && (
+        <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+          {helpText}
+        </Text>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Agent type selection field
+ */
+function AgentTypeField({
+  value,
+  agents,
+  loading,
+  onChange,
+}: {
+  value: string;
+  agents: AgentInfo[];
+  loading: boolean;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div>
+      <Label htmlFor="agentType">Agent Type *</Label>
+      <Select
+        id="agentType"
+        value={value || 'claude'}
+        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
+        disabled={loading || agents.length === 0}
+      >
+        {loading ? (
+          <option>Loading agents...</option>
+        ) : agents.length === 0 ? (
+          <option>No agents available</option>
+        ) : (
+          agents.map((agent) => (
+            <option key={agent.name} value={agent.name}>
+              {agent.name} - {agent.description}
+            </option>
+          ))
+        )}
+      </Select>
+      <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+        Select which AI agent to use for this task
+      </Text>
+    </div>
+  );
+}
+
+/**
+ * Model selection field for Claude agents
+ */
+function ModelField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <div>
+      <Label htmlFor="model">Model *</Label>
+      <Select
+        id="model"
+        value={value || 'claude-sonnet-4'}
+        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
+      >
+        {CLAUDE_MODELS.map((m) => (
+          <option key={m.value} value={m.value}>
+            {m.label}
+          </option>
+        ))}
+      </Select>
+      <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+        Claude model to use for this task
+      </Text>
+    </div>
+  );
+}
+
 function AgentTaskProperties({
   node,
   onUpdate,
@@ -115,108 +257,69 @@ function AgentTaskProperties({
 }) {
   const { agents, loading } = useAgentList();
   const data = node.data;
-
-  const handleChange = (field: keyof NodeData, value: string | undefined) => {
-    onUpdate(node.id, { [field]: value });
-  };
-
-  const needsModelSelection = data.agentType === 'claude';
-
   return (
     <Stack gap="md">
-      <div>
-        <Label htmlFor="name">Task Name *</Label>
-        <Input
-          id="name"
-          type="text"
-          value={data.name || ''}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            handleChange('name', e.target.value)
-          }
-          placeholder="e.g., Fix authentication bug"
+      <TextField
+        id="name"
+        label="Task Name *"
+        value={data.name || ''}
+        onChange={(value) => onUpdate(node.id, { name: value })}
+        placeholder="e.g., Fix authentication bug"
+      />
+      <AgentTypeField
+        value={data.agentType || 'claude'}
+        agents={agents}
+        loading={loading}
+        onChange={(value) => onUpdate(node.id, { agentType: value })}
+      />
+      {data.agentType === 'claude' && (
+        <ModelField
+          value={data.model || 'claude-sonnet-4'}
+          onChange={(value) => onUpdate(node.id, { model: value })}
         />
-      </div>
-
-      <div>
-        <Label htmlFor="agentType">Agent Type *</Label>
-        <Select
-          id="agentType"
-          value={data.agentType || 'claude'}
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-            handleChange('agentType', e.target.value)
-          }
-          disabled={loading || agents.length === 0}
-        >
-          {loading ? (
-            <option>Loading agents...</option>
-          ) : agents.length === 0 ? (
-            <option>No agents available</option>
-          ) : (
-            agents.map((agent) => (
-              <option key={agent.name} value={agent.name}>
-                {agent.name} - {agent.description}
-              </option>
-            ))
-          )}
-        </Select>
-        <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
-          Select which AI agent to use for this task
-        </Text>
-      </div>
-
-      {needsModelSelection && (
-        <div>
-          <Label htmlFor="model">Model *</Label>
-          <Select
-            id="model"
-            value={data.model || 'claude-sonnet-4'}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-              handleChange('model', e.target.value)
-            }
-          >
-            {CLAUDE_MODELS.map((m) => (
-              <option key={m.value} value={m.value}>
-                {m.label}
-              </option>
-            ))}
-          </Select>
-          <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
-            Claude model to use for this task
-          </Text>
-        </div>
       )}
-
-      <div>
-        <Label htmlFor="prompt">Task Prompt *</Label>
-        <TextArea
-          id="prompt"
-          value={data.prompt || ''}
-          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-            handleChange('prompt', e.target.value)
-          }
-          placeholder="Describe what you want the agent to do..."
-        />
-        <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
-          Be specific about what you want the agent to accomplish
-        </Text>
-      </div>
-
-      <div>
-        <Label htmlFor="timeout">Timeout (optional)</Label>
-        <Input
-          id="timeout"
-          type="text"
-          value={data.timeout || ''}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            handleChange('timeout', e.target.value || undefined)
-          }
-          placeholder="e.g., 30m, 1h"
-        />
-        <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
-          Maximum time allowed for the agent to complete this task
-        </Text>
-      </div>
+      <TextAreaField
+        id="prompt"
+        label="Task Prompt *"
+        value={data.prompt || ''}
+        onChange={(value) => onUpdate(node.id, { prompt: value })}
+        placeholder="Describe what you want the agent to do..."
+        helpText="Be specific about what you want the agent to accomplish"
+      />
+      <TextField
+        id="timeout"
+        label="Timeout (optional)"
+        value={data.timeout || ''}
+        onChange={(value) => onUpdate(node.id, { timeout: value })}
+        placeholder="e.g., 30m, 1h"
+        helpText="Maximum time allowed for the agent to complete this task"
+      />
     </Stack>
+  );
+}
+
+/**
+ * Tool type selection field
+ */
+function ToolTypeField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <div>
+      <Label htmlFor="toolType">Tool Type *</Label>
+      <Select
+        id="toolType"
+        value={value || 'Read'}
+        onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onChange(e.target.value)}
+      >
+        {TOOL_TYPES.map((tool) => (
+          <option key={tool.value} value={tool.value}>
+            {tool.label}
+          </option>
+        ))}
+      </Select>
+      <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
+        {TOOL_TYPES.find((t) => t.value === value)?.description}
+      </Text>
+    </div>
   );
 }
 
@@ -235,69 +338,36 @@ function ToolProperties({
 
   return (
     <Stack gap="md">
-      <div>
-        <Label htmlFor="toolType">Tool Type *</Label>
-        <Select
-          id="toolType"
-          value={data.toolType || 'Read'}
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-            handleChange('toolType', e.target.value)
-          }
-        >
-          {TOOL_TYPES.map((tool) => (
-            <option key={tool.value} value={tool.value}>
-              {tool.label}
-            </option>
-          ))}
-        </Select>
-        <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
-          {TOOL_TYPES.find((t) => t.value === data.toolType)?.description}
-        </Text>
-      </div>
+      <ToolTypeField
+        value={data.toolType || 'Read'}
+        onChange={(value) => handleChange('toolType', value)}
+      />
 
-      <div>
-        <Label htmlFor="name">Tool Name *</Label>
-        <Input
-          id="name"
-          type="text"
-          value={data.name || ''}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            handleChange('name', e.target.value)
-          }
-          placeholder="e.g., read-config, search-logs"
-        />
-        <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
-          A unique identifier for this tool instance
-        </Text>
-      </div>
+      <TextField
+        id="name"
+        label="Tool Name *"
+        value={data.name || ''}
+        onChange={(value) => handleChange('name', value)}
+        placeholder="e.g., read-config, search-logs"
+        helpText="A unique identifier for this tool instance"
+      />
 
-      <div>
-        <Label htmlFor="serverName">MCP Server Name (optional)</Label>
-        <Input
-          id="serverName"
-          type="text"
-          value={data.serverName || ''}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            handleChange('serverName', e.target.value || undefined)
-          }
-          placeholder="e.g., filesystem, github, notion"
-        />
-        <Text variant="small" color="muted" style={{ marginTop: '4px' }}>
-          The MCP server that provides this tool
-        </Text>
-      </div>
+      <TextField
+        id="serverName"
+        label="MCP Server Name (optional)"
+        value={data.serverName || ''}
+        onChange={(value) => handleChange('serverName', value)}
+        placeholder="e.g., filesystem, github, notion"
+        helpText="The MCP server that provides this tool"
+      />
 
-      <div>
-        <Label htmlFor="description">Description (optional)</Label>
-        <TextArea
-          id="description"
-          value={data.description || ''}
-          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-            handleChange('description', e.target.value || undefined)
-          }
-          placeholder="Additional context about how this tool will be used..."
-        />
-      </div>
+      <TextAreaField
+        id="description"
+        label="Description (optional)"
+        value={data.description || ''}
+        onChange={(value) => handleChange('description', value)}
+        placeholder="Additional context about how this tool will be used..."
+      />
     </Stack>
   );
 }
