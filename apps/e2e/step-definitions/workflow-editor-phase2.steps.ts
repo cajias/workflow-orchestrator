@@ -44,6 +44,11 @@ Given('I am on the {string}', async function (this: BrowserWorld, pageName: stri
   // Use longer timeout and less strict load state to avoid timeouts
   await ensurePage(this).waitForLoadState('load', { timeout: 30000 });
   await ensurePage(this).waitForTimeout(1000); // Wait for React to render
+
+  // If navigating to workflow editor, wait for slow MCP API to complete
+  if (pageName === 'workflow editor') {
+    await ensurePage(this).waitForTimeout(4000); // docker mcp tools ls takes ~3 seconds
+  }
 });
 
 // Consolidated parameterized navigation step for initial load (without waiting for networkidle)

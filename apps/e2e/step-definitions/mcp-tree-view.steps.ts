@@ -48,6 +48,12 @@ Given('some servers are filtered out', async function (this: BrowserWorld) {
 Given('I have expanded an MCP server with tools', async function (this: BrowserWorld) {
   const editorPage = new WorkflowEditorPage(ensurePage(this));
 
+  // Wait for MCP data to load (docker mcp tools ls takes ~3 seconds)
+  await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {
+    // Spinner might already be gone
+  });
+  await ensurePage(this).waitForTimeout(4000);
+
   // Find first server and expand it
   const count = await editorPage.getVisibleServerCount();
   assert.ok(count > 0, 'Should have at least one server');
@@ -201,10 +207,13 @@ Then(
   async function (this: BrowserWorld, minCount: number) {
     const editorPage = new WorkflowEditorPage(ensurePage(this));
 
-    // Wait for MCP data to load
+    // Wait for MCP data to load (docker mcp tools ls takes ~3 seconds)
     await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {
       // Spinner might already be gone
     });
+
+    // Additional wait for servers to render after API responds (slow Docker MCP)
+    await ensurePage(this).waitForTimeout(4000);
 
     const count = await editorPage.getVisibleServerCount();
     assert.ok(count >= minCount, `Expected at least ${minCount} server(s), got ${count}`);
@@ -217,10 +226,13 @@ Then(
   async function (this: BrowserWorld, minCount: number) {
     const editorPage = new WorkflowEditorPage(ensurePage(this));
 
-    // Wait for MCP data to load
+    // Wait for MCP data to load (docker mcp tools ls takes ~3 seconds)
     await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {
       // Spinner might already be gone
     });
+
+    // Additional wait for servers to render after API responds (slow Docker MCP)
+    await ensurePage(this).waitForTimeout(4000);
 
     const count = await editorPage.getVisibleServerCount();
     assert.ok(count >= minCount, `Expected at least ${minCount} servers, got ${count}`);

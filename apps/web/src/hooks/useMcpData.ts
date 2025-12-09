@@ -27,11 +27,9 @@ export function useMcpData(): UseMcpDataResult {
     setError(null);
 
     try {
-      // Fetch servers and tools in parallel
-      const [serversResponse, toolsResponse] = await Promise.all([
-        mcpApi.listServers(),
-        mcpApi.listTools(),
-      ]);
+      // Fetch servers first, then tools sequentially (tools API is slow: ~3.5s)
+      const serversResponse = await mcpApi.listServers();
+      const toolsResponse = await mcpApi.listTools();
 
       // Group tools by server and attach them to servers
       const serversWithTools: McpServerWithTools[] = serversResponse.servers.map((server) => ({
