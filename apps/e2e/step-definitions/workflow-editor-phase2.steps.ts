@@ -76,13 +76,30 @@ Given('MCP servers have loaded', async function (this: BrowserWorld) {
       // MCP section might not load - that's okay for some tests
     });
 
-  // Wait for loading to complete
-  await ensurePage(this).waitForTimeout(2000); // Give MCP API time to respond
+  // Wait for loading spinner to disappear (if present)
+  const spinner = ensurePage(this).locator('[class*="Spinner"]');
+  await spinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {
+    // Spinner might not be present or already gone
+  });
+
+  // Wait for MCP data to load - API takes ~3s for tools
+  // Try to wait for servers or empty state message
+  const serversOrEmpty = ensurePage(this)
+    .locator('[class*="ServerNode"]')
+    .or(ensurePage(this).locator('text="No MCP servers available"'));
+
+  await serversOrEmpty
+    .first()
+    .waitFor({ state: 'visible', timeout: 8000 })
+    .catch(() => {
+      // Will verify below
+    });
+
+  // Additional small wait for React rendering
+  await ensurePage(this).waitForTimeout(500);
 
   // Check if there are any MCP servers available
-  const servers = ensurePage(this)
-    .locator('[class*="ServerNode"]')
-    .or(ensurePage(this).locator('[class*="ServerHeader"]'));
+  const servers = ensurePage(this).locator('[class*="ServerNode"]');
   const serverCount = await servers.count();
 
   if (serverCount === 0) {
