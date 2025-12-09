@@ -32,20 +32,34 @@ Given('the web application is running', async function (this: BrowserWorld) {
   await ensurePage(this).waitForLoadState('networkidle');
 });
 
-// Note: "I am on the workflow editor page" is defined in mcp-tree-view.steps.ts
-// This file only defines the alias without "page"
-Given('I am on the workflow editor', async function (this: BrowserWorld) {
-  await this.goto('/workflows/new');
+// Consolidated parameterized navigation step
+Given('I am on the {string}', async function (this: BrowserWorld, pageName: string) {
+  const routes: Record<string, string> = {
+    homepage: '/',
+    'workflow editor': '/workflows/new',
+  };
+
+  const route = routes[pageName] || '/';
+  await this.goto(route);
   await ensurePage(this).waitForLoadState('networkidle');
-  // Wait for React to render
-  await ensurePage(this).waitForTimeout(1000);
+  await ensurePage(this).waitForTimeout(1000); // Wait for React to render
 });
 
-Given('I am on the workflow editor during initial MCP load', async function (this: BrowserWorld) {
-  await this.goto('/workflows/new');
-  // Don't wait for network idle - we want to catch loading state
-  await ensurePage(this).waitForLoadState('domcontentloaded');
-});
+// Consolidated parameterized navigation step for initial load (without waiting for networkidle)
+Given(
+  'I am on the {string} during initial load',
+  async function (this: BrowserWorld, pageName: string) {
+    const routes: Record<string, string> = {
+      homepage: '/',
+      'workflow editor': '/workflows/new',
+    };
+
+    const route = routes[pageName] || '/';
+    await this.goto(route);
+    // Don't wait for network idle - we want to catch loading state
+    await ensurePage(this).waitForLoadState('domcontentloaded');
+  }
+);
 
 Given('MCP servers have loaded', async function (this: BrowserWorld) {
   // Wait for MCP data to load - look for either servers or empty state
@@ -163,13 +177,8 @@ When(
   }
 );
 
-When('I click on the node', async function (this: BrowserWorld) {
-  const node = ensurePage(this).locator('.react-flow__node').first();
-  // Scroll node into view to avoid "outside viewport" error
-  await node.scrollIntoViewIfNeeded();
-  await node.click();
-  await ensurePage(this).waitForTimeout(500); // Wait for panel animation
-});
+// Note: "I click on the node" is now handled by the generalized "I click the {string}" step in mcp-tree-view.steps.ts
+// Usage: "When I click the node"
 
 // Removed duplicate - "the properties panel is open" is defined as Given step at line 72
 

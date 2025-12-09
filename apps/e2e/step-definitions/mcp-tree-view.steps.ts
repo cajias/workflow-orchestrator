@@ -10,7 +10,6 @@ import { expect } from 'playwright/test';
 import type { Page } from 'playwright';
 
 import type { BrowserWorld } from '../support/browser-world';
-import { HomePage } from '../page-objects/HomePage';
 import { WorkflowEditorPage } from '../page-objects/WorkflowEditorPage';
 
 // Helper to ensure page is initialized
@@ -26,42 +25,9 @@ Given('the web application is running at {string}', function (this: BrowserWorld
   this.baseUrl = url;
 });
 
-Given('I am on the homepage', async function (this: BrowserWorld) {
-  const homePage = new HomePage(ensurePage(this), this.baseUrl);
-  await homePage.goto();
-});
-
-Given('I am on the workflow editor page', async function (this: BrowserWorld) {
-  const editorPage = new WorkflowEditorPage(ensurePage(this), this.baseUrl);
-  await editorPage.goto();
-});
-
-Given('I am on the workflow editor page during initial load', async function (this: BrowserWorld) {
-  // Navigate but don't wait for full load
-  await ensurePage(this).goto('/workflows/new', { waitUntil: 'domcontentloaded' });
-});
-
-Given('I can see an MCP server in the list', async function (this: BrowserWorld) {
-  const editorPage = new WorkflowEditorPage(ensurePage(this));
-
-  // Wait for MCP data to load
-  await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {
-    // Spinner might already be gone
-  });
-
-  await expect(editorPage.mcpServerList).toBeVisible();
-  const count = await editorPage.getVisibleServerCount();
-  assert.ok(count > 0, 'Should have at least one MCP server visible');
-});
-
-Given(
-  'I can see at least {int} MCP servers',
-  async function (this: BrowserWorld, minCount: number) {
-    const editorPage = new WorkflowEditorPage(ensurePage(this));
-    const count = await editorPage.getVisibleServerCount();
-    assert.ok(count >= minCount, `Should have at least ${minCount} servers, got ${count}`);
-  }
-);
+// Navigation steps moved to workflow-editor-phase2.steps.ts as parameterized steps:
+// - "I am on the {string}" handles both "homepage" and "workflow editor"
+// - "I am on the {string} during initial load" handles initial load navigation
 
 Given('I can see the MCP Tools search box', async function (this: BrowserWorld) {
   const editorPage = new WorkflowEditorPage(ensurePage(this));
@@ -100,21 +66,28 @@ Given('the MCP API is unavailable', async function (this: BrowserWorld) {
 });
 
 // When steps
-When('I click the {string} button', async function (this: BrowserWorld, buttonName: string) {
-  await ensurePage(this)
-    .getByRole('button', { name: new RegExp(buttonName, 'i') })
-    .click();
-});
+// Generalized click step - handles buttons, nodes, server headers, and generic elements
+When('I click the {string}', async function (this: BrowserWorld, elementName: string) {
+  const page = ensurePage(this);
 
-When('I click on the server header', async function (this: BrowserWorld) {
-  // Click the first visible server
-  await ensurePage(this).locator('[class*="ServerNode"]').first().click();
-  await ensurePage(this).waitForTimeout(300); // Wait for animation
-});
-
-When('I click on the server header again', async function (this: BrowserWorld) {
-  await ensurePage(this).locator('[class*="ServerNode"]').first().click();
-  await ensurePage(this).waitForTimeout(300);
+  // Handle different element types based on element name
+  if (elementName.toLowerCase().includes('button')) {
+    // Button elements - use role-based selector
+    const buttonText = elementName.replace(/button/gi, '').trim();
+    await page.getByRole('button', { name: new RegExp(buttonText, 'i') }).click();
+  } else if (elementName === 'node') {
+    // Node on canvas
+    const node = page.locator('.react-flow__node').first();
+    await node.scrollIntoViewIfNeeded();
+    await node.click();
+  } else if (elementName === 'server header') {
+    // MCP server header
+    await page.locator('[class*="ServerNode"]').first().click();
+    await page.waitForTimeout(300); // Wait for animation
+  } else {
+    // Generic fallback - try to find by text
+    await page.getByText(elementName, { exact: false }).click();
+  }
 });
 
 When('I type {string} in the search box', async function (this: BrowserWorld, query: string) {
@@ -221,6 +194,8 @@ Then(
   }
 );
 
+// Consolidated visibility assertion step (handles both singular and plural)
+// Consolidated step for checking MCP server count (handles both singular and plural)
 Then(
   'I should see at least {int} MCP server in the list',
   async function (this: BrowserWorld, minCount: number) {
@@ -233,6 +208,22 @@ Then(
 
     const count = await editorPage.getVisibleServerCount();
     assert.ok(count >= minCount, `Expected at least ${minCount} server(s), got ${count}`);
+  }
+);
+
+// Also match plural form
+Then(
+  'I should see at least {int} MCP servers in the list',
+  async function (this: BrowserWorld, minCount: number) {
+    const editorPage = new WorkflowEditorPage(ensurePage(this));
+
+    // Wait for MCP data to load
+    await editorPage.mcpLoadingSpinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {
+      // Spinner might already be gone
+    });
+
+    const count = await editorPage.getVisibleServerCount();
+    assert.ok(count >= minCount, `Expected at least ${minCount} servers, got ${count}`);
   }
 );
 
