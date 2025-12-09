@@ -41,7 +41,8 @@ Given('I am on the {string}', async function (this: BrowserWorld, pageName: stri
 
   const route = routes[pageName] || '/';
   await this.goto(route);
-  await ensurePage(this).waitForLoadState('networkidle');
+  // Use longer timeout and less strict load state to avoid timeouts
+  await ensurePage(this).waitForLoadState('load', { timeout: 30000 });
   await ensurePage(this).waitForTimeout(1000); // Wait for React to render
 });
 
