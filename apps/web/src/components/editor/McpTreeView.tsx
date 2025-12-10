@@ -194,6 +194,32 @@ interface ServerItemProps {
   onDragStart?: (event: React.DragEvent, itemType: 'server' | 'tool', data: unknown) => void;
 }
 
+function ServerBadgesComponent({ server }: { server: McpServerWithTools }) {
+  return (
+    <ServerBadges>
+      {server.oauth && (
+        <StatusBadge $type="oauth" size="sm">
+          OAuth
+        </StatusBadge>
+      )}
+      {server.secrets && (
+        <StatusBadge $type="secret" size="sm">
+          Secret
+        </StatusBadge>
+      )}
+      {server.enabled ? (
+        <StatusBadge $type="enabled" size="sm">
+          Enabled
+        </StatusBadge>
+      ) : (
+        <StatusBadge $type="disabled" size="sm">
+          Disabled
+        </StatusBadge>
+      )}
+    </ServerBadges>
+  );
+}
+
 function ServerItem({ server, onDragStart }: ServerItemProps) {
   const [expanded, setExpanded] = useState(true);
 
@@ -221,27 +247,7 @@ function ServerItem({ server, onDragStart }: ServerItemProps) {
         <ServerInfo>
           <ServerName>{server.name}</ServerName>
         </ServerInfo>
-        <ServerBadges>
-          {server.oauth && (
-            <StatusBadge $type="oauth" size="sm">
-              OAuth
-            </StatusBadge>
-          )}
-          {server.secrets && (
-            <StatusBadge $type="secret" size="sm">
-              Secret
-            </StatusBadge>
-          )}
-          {server.enabled ? (
-            <StatusBadge $type="enabled" size="sm">
-              Enabled
-            </StatusBadge>
-          ) : (
-            <StatusBadge $type="disabled" size="sm">
-              Disabled
-            </StatusBadge>
-          )}
-        </ServerBadges>
+        <ServerBadgesComponent server={server} />
       </ServerHeader>
       {expanded && server.tools.length > 0 && (
         <ToolsList>
