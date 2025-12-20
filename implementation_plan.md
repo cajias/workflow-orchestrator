@@ -63,5 +63,5 @@ development, and a comprehensive CI pipeline.
 
 1. **Scaffold**: Run the Nx generation commands.
 2. **Lint Check**: Run `nx lint` and verify it catches issues.
-3. **Local Dev**: Run `docker-compose up` and verify Temporal and the Worker start.
+3. **Local Dev**: Run `docker compose up` and verify Temporal and the Worker start.
 4. **E2E**: Run `nx e2e e2e` (initially failing or empty, but runnable).

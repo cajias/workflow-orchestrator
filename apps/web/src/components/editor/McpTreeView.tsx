@@ -5,7 +5,12 @@ import { Badge, Input, Label, Spinner, SpinnerOverlay, Stack, Text } from '../..
 import { useMcpData, type McpServerWithTools } from '../../hooks/useMcpData';
 import type { McpTool } from '../../lib/types';
 
+import { CollapsedMcpView } from './CollapsedMcpView';
+
 interface McpTreeViewProps {
+  mode?: 'expanded' | 'collapsed';
+  showBrowseButton?: boolean;
+  onBrowseClick?: () => void;
   onDragStart?: (event: React.DragEvent, itemType: 'server' | 'tool', data: unknown) => void;
 }
 
@@ -35,15 +40,24 @@ const ServerNode = styled.div<{ $expanded: boolean }>`
   }
 `;
 
-const ServerHeader = styled.div`
+const ServerHeader = styled.button`
   display: flex;
   align-items: center;
   padding: ${({ theme }) => theme.spacing.sm};
   cursor: pointer;
   user-select: none;
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
 
   &:hover {
     background-color: ${({ theme }) => theme.colors.surfaceHover};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.primary};
+    outline-offset: -2px;
   }
 `;
 
@@ -114,6 +128,15 @@ const ToolNode = styled.div`
   &:active {
     cursor: grabbing;
   }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.primary};
+    outline-offset: -2px;
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.primaryLight}40;
+  }
 `;
 
 const ToolName = styled(Text)`
@@ -160,34 +183,95 @@ const ErrorMessage = styled(Text)`
 `;
 
 const StatusBadge = styled(Badge)<{ $type: 'oauth' | 'secret' | 'enabled' | 'disabled' }>`
-  ${({ $type }) =>
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  ${({ $type, theme }) =>
     $type === 'oauth' &&
     css`
-      background-color: #dbeafe;
-      color: #1e40af;
+      background-color: ${theme.badges.oauth.background};
+      color: ${theme.badges.oauth.text};
     `}
 
-  ${({ $type }) =>
+  ${({ $type, theme }) =>
     $type === 'secret' &&
     css`
-      background-color: #fef3c7;
-      color: #92400e;
+      background-color: ${theme.badges.secret.background};
+      color: ${theme.badges.secret.text};
     `}
 
-  ${({ $type }) =>
+  ${({ $type, theme }) =>
     $type === 'enabled' &&
     css`
-      background-color: #d1fae5;
-      color: #065f46;
+      background-color: ${theme.badges.enabled.background};
+      color: ${theme.badges.enabled.text};
     `}
 
-  ${({ $type }) =>
+  ${({ $type, theme }) =>
     $type === 'disabled' &&
     css`
-      background-color: #f3f4f6;
-      color: #374151;
+      background-color: ${theme.badges.disabled.background};
+      color: ${theme.badges.disabled.text};
     `}
 `;
+
+const BadgeIcon = styled.span`
+  display: inline-block;
+  font-size: 14px;
+  line-height: 1;
+`;
+
+const badgeIcons = {
+  oauth: '🔐',
+  secret: '🗝️',
+  enabled: '✓',
+  disabled: '○',
+};
+
+const SrOnly = styled.span`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+`;
+
+const SearchHelp = styled.div`
+  font-size: 12px;
+  margin-top: 4px;
+  color: ${({ theme }) => theme.colors.textMuted};
+`;
+
+/**
+ * Focus next focusable item in the tree
+ */
+function focusNextItem(currentElement: Element) {
+  const allFocusable = document.querySelectorAll(
+    '[data-testid="mcp-server-header"], [data-tool-index]'
+  );
+  const currentIndex = Array.from(allFocusable).indexOf(currentElement);
+  if (currentIndex >= 0 && currentIndex < allFocusable.length - 1) {
+    (allFocusable[currentIndex + 1] as HTMLElement).focus();
+  }
+}
+
+/**
+ * Focus previous focusable item in the tree
+ */
+function focusPreviousItem(currentElement: Element) {
+  const allFocusable = document.querySelectorAll(
+    '[data-testid="mcp-server-header"], [data-tool-index]'
+  );
+  const currentIndex = Array.from(allFocusable).indexOf(currentElement);
+  if (currentIndex > 0) {
+    (allFocusable[currentIndex - 1] as HTMLElement).focus();
+  }
+}
 
 interface ServerItemProps {
   server: McpServerWithTools;
@@ -209,48 +293,130 @@ function ServerItem({ server, onDragStart }: ServerItemProps) {
     }
   };
 
+  const handleServerClick = () => {
+    setExpanded(!expanded);
+  };
+
+  const handleServerKeyDown = (event: React.KeyboardEvent) => {
+    switch (event.key) {
+      case 'Enter':
+      case ' ':
+        event.preventDefault();
+        setExpanded(!expanded);
+        break;
+      case 'ArrowDown':
+        event.preventDefault();
+        focusNextItem(event.currentTarget);
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        focusPreviousItem(event.currentTarget);
+        break;
+      case 'ArrowRight':
+        if (!expanded) {
+          event.preventDefault();
+          setExpanded(true);
+        }
+        break;
+      case 'ArrowLeft':
+        if (expanded) {
+          event.preventDefault();
+          setExpanded(false);
+        }
+        break;
+    }
+  };
+
+  const handleToolKeyDown = (event: React.KeyboardEvent, index: number) => {
+    switch (event.key) {
+      case 'ArrowUp':
+        event.preventDefault();
+        if (index === 0) {
+          // Focus the server header
+          const serverHeader = event.currentTarget
+            .closest('[data-testid="mcp-server-item"]')
+            ?.querySelector('[data-testid="mcp-server-header"]') as HTMLElement;
+          serverHeader?.focus();
+        } else {
+          // Focus previous tool
+          const toolNodes =
+            event.currentTarget.parentElement?.querySelectorAll('[data-tool-index]');
+          if (toolNodes && toolNodes[index - 1]) {
+            (toolNodes[index - 1] as HTMLElement).focus();
+          }
+        }
+        break;
+      case 'ArrowDown':
+        event.preventDefault();
+        {
+          const toolNodes =
+            event.currentTarget.parentElement?.querySelectorAll('[data-tool-index]');
+          if (toolNodes && index < toolNodes.length - 1) {
+            (toolNodes[index + 1] as HTMLElement).focus();
+          } else {
+            // Focus next server header
+            focusNextItem(event.currentTarget);
+          }
+        }
+        break;
+    }
+  };
+
   return (
     <ServerNode $expanded={expanded} data-testid="mcp-server-item">
       <ServerHeader
-        onClick={() => setExpanded(!expanded)}
+        type="button"
+        onClick={handleServerClick}
+        onKeyDown={handleServerKeyDown}
+        aria-expanded={expanded}
+        aria-controls={`tools-${server.name}`}
+        aria-label={`${expanded ? 'Collapse' : 'Expand'} ${server.name} MCP server. ${server.tools.length} tools available`}
         draggable
         onDragStart={handleServerDragStart}
         data-testid="mcp-server-header"
       >
-        <ChevronIcon $expanded={expanded} />
+        <ChevronIcon $expanded={expanded} aria-hidden="true" />
         <ServerInfo>
           <ServerName>{server.name}</ServerName>
         </ServerInfo>
         <ServerBadges>
           {server.oauth && (
-            <StatusBadge $type="oauth" size="sm">
+            <StatusBadge $type="oauth" size="sm" title="OAuth authentication required">
+              <BadgeIcon aria-hidden="true">{badgeIcons.oauth}</BadgeIcon>
               OAuth
             </StatusBadge>
           )}
           {server.secrets && (
-            <StatusBadge $type="secret" size="sm">
+            <StatusBadge $type="secret" size="sm" title="Secret credentials required">
+              <BadgeIcon aria-hidden="true">{badgeIcons.secret}</BadgeIcon>
               Secret
             </StatusBadge>
           )}
           {server.enabled ? (
-            <StatusBadge $type="enabled" size="sm">
+            <StatusBadge $type="enabled" size="sm" title="Server is enabled and operational">
+              <BadgeIcon aria-hidden="true">{badgeIcons.enabled}</BadgeIcon>
               Enabled
             </StatusBadge>
           ) : (
-            <StatusBadge $type="disabled" size="sm">
+            <StatusBadge $type="disabled" size="sm" title="Server is disabled">
+              <BadgeIcon aria-hidden="true">{badgeIcons.disabled}</BadgeIcon>
               Disabled
             </StatusBadge>
           )}
         </ServerBadges>
       </ServerHeader>
       {expanded && server.tools.length > 0 && (
-        <ToolsList>
-          {server.tools.map((tool) => (
+        <ToolsList id={`tools-${server.name}`} role="region" aria-label={`${server.name} tools`}>
+          {server.tools.map((tool, index) => (
             <ToolNode
               key={tool.name}
+              data-tool-index={index}
+              tabIndex={0}
+              onKeyDown={(event) => handleToolKeyDown(event, index)}
               draggable
               onDragStart={(e) => handleToolDragStart(e, tool)}
               data-testid="mcp-tool-item"
+              title={tool.description}
             >
               <ToolName>{tool.name}</ToolName>
               <ToolDescription>{tool.description}</ToolDescription>
@@ -290,35 +456,69 @@ function LoadingState() {
   );
 }
 
-export function McpTreeView({ onDragStart }: McpTreeViewProps) {
+export function McpTreeView({ mode = 'expanded', onBrowseClick, onDragStart }: McpTreeViewProps) {
   const { servers, loading, error } = useMcpData();
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredServers = filterServers(servers, searchQuery);
+  const totalTools = filteredServers.reduce((sum, s) => sum + s.tools.length, 0);
 
   if (loading) {
     return <LoadingState />;
   }
 
+  // Render collapsed view
+  if (mode === 'collapsed') {
+    if (!onBrowseClick) {
+      console.warn('McpTreeView: onBrowseClick callback is required when mode="collapsed"');
+    }
+    return (
+      <CollapsedMcpView
+        servers={filteredServers}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onBrowseClick={onBrowseClick || (() => {})}
+        onDragStart={onDragStart}
+      />
+    );
+  }
+
+  // Render expanded view (default)
   return (
     <TreeContainer>
-      <Label>MCP Tools</Label>
+      <Label htmlFor="mcp-search">MCP Tools</Label>
       {error && (
-        <ErrorContainer>
+        <ErrorContainer role="alert">
           <ErrorMessage>{error}</ErrorMessage>
         </ErrorContainer>
       )}
       <SearchInput
+        id="mcp-search"
         fullWidth
         placeholder="Search tools..."
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
+        aria-label="Search MCP tools by name or description"
+        aria-describedby="search-help"
       />
+      <SearchHelp id="search-help">Type to filter tools by name</SearchHelp>
+
+      <SrOnly aria-live="polite" aria-atomic="true">
+        {filteredServers.length} MCP server{filteredServers.length !== 1 ? 's' : ''} available
+        {totalTools > 0 && (
+          <>
+            , containing {totalTools} tool{totalTools !== 1 ? 's' : ''}
+          </>
+        )}
+      </SrOnly>
+
       {filteredServers.length === 0 ? (
-        <EmptyState>
-          <EmptyIcon>🔍</EmptyIcon>
+        <EmptyState role="status" aria-live="polite">
+          <EmptyIcon aria-hidden="true">🔍</EmptyIcon>
           <EmptyMessage>
-            {searchQuery ? 'No tools match your search' : 'No MCP servers available'}
+            {searchQuery
+              ? `No tools match your search "${searchQuery}"`
+              : 'No MCP servers available'}
           </EmptyMessage>
         </EmptyState>
       ) : (

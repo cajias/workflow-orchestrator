@@ -68,6 +68,28 @@ export const theme = {
     normal: '200ms ease',
     slow: '300ms ease',
   },
+  badges: {
+    oauth: {
+      background: '#5B21B6',
+      text: '#F3E8FF',
+      border: '#7C3AED',
+    },
+    secret: {
+      background: '#DC2626',
+      text: '#FEF2F2',
+      border: '#991B1B',
+    },
+    enabled: {
+      background: '#059669',
+      text: '#F0FDF4',
+      border: '#10B981',
+    },
+    disabled: {
+      background: '#475569',
+      text: '#F1F5F9',
+      border: '#64748B',
+    },
+  },
 } as const;
 
 export type Theme = typeof theme;

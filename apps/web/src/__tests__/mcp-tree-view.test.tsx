@@ -197,7 +197,7 @@ describe('McpTreeView', () => {
     fireEvent.change(searchInput, { target: { value: 'nonexistent' } });
 
     await waitFor(() => {
-      expect(screen.getByText('No tools match your search')).toBeInTheDocument();
+      expect(screen.getByText('No tools match your search "nonexistent"')).toBeInTheDocument();
     });
   });
 

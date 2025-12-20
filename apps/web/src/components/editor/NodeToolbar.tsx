@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import styled, { css } from 'styled-components';
 
 import { Label, Stack } from '../../design-system';
 
 import { McpTreeView } from './McpTreeView';
+import { McpToolsModal } from './McpToolsModal';
 
 interface NodeToolbarProps {
   onAddNode: (type: string) => void;
@@ -34,6 +35,19 @@ const Sidebar = styled.aside`
   background-color: ${({ theme }) => theme.colors.surface};
   border-right: 1px solid ${({ theme }) => theme.colors.border};
   padding: ${({ theme }) => theme.spacing.lg};
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+`;
+
+const SidebarSection = styled.div`
+  padding: ${({ theme }) => theme.spacing.sm} 0;
+`;
+
+const SectionDivider = styled.hr`
+  border: none;
+  border-top: 1px solid ${({ theme }) => theme.colors.border};
+  margin: ${({ theme }) => theme.spacing.md} 0;
 `;
 
 const nodeColors = {
@@ -103,17 +117,36 @@ const NodeButton = styled.button<{ $nodeType: NodeType }>`
 `;
 
 export function NodeToolbar({ onAddNode, onMcpDragStart }: NodeToolbarProps) {
+  const [isMcpModalOpen, setIsMcpModalOpen] = useState(false);
+
   return (
     <Sidebar>
-      <Label>Add Nodes</Label>
-      <Stack gap="sm">
-        {NODE_TYPES.map(({ type, label }) => (
-          <NodeButton key={type} $nodeType={type} onClick={() => onAddNode(type)}>
-            {label}
-          </NodeButton>
-        ))}
-      </Stack>
-      <McpTreeView onDragStart={onMcpDragStart} />
+      <SidebarSection>
+        <Label>Add Nodes</Label>
+        <Stack gap="sm">
+          {NODE_TYPES.map(({ type, label }) => (
+            <NodeButton key={type} $nodeType={type} onClick={() => onAddNode(type)}>
+              {label}
+            </NodeButton>
+          ))}
+        </Stack>
+      </SidebarSection>
+
+      <SectionDivider />
+
+      <SidebarSection>
+        <McpTreeView
+          mode="collapsed"
+          onBrowseClick={() => setIsMcpModalOpen(true)}
+          onDragStart={onMcpDragStart}
+        />
+      </SidebarSection>
+
+      <McpToolsModal
+        isOpen={isMcpModalOpen}
+        onClose={() => setIsMcpModalOpen(false)}
+        onDragStart={onMcpDragStart}
+      />
     </Sidebar>
   );
 }
