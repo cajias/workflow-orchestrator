@@ -94,7 +94,7 @@ npx nx e2e:ui e2e
 
 ## Test Structure
 
-```
+```text
 apps/e2e/
 ├── features/                    # Gherkin feature files
 │   ├── workflow-editor-phase2.feature  # UI tests
@@ -123,11 +123,11 @@ apps/e2e/
 
 | Feature                 | UI-Only Tests  | Full E2E Tests |
 | ----------------------- | -------------- | -------------- |
-| Start Docker            | ❌ No          | ✅ Yes         |
-| Test UI Components      | ✅ Yes         | ✅ Yes         |
-| Test API Integration    | ❌ No          | ✅ Yes         |
-| Test Temporal Workflows | ❌ No          | ✅ Yes         |
-| Test Agent Runtime      | ❌ No          | ✅ Yes         |
+| Start Docker            | No             | Yes            |
+| Test UI Components      | Yes            | Yes            |
+| Test API Integration    | No             | Yes            |
+| Test Temporal Workflows | No             | Yes            |
+| Test Agent Runtime      | No             | Yes            |
 | Duration                | ~30s           | ~3-5min        |
 | Requires                | Dev server     | Docker         |
 | Use For                 | UI development | Pre-merge, CI  |
@@ -438,7 +438,7 @@ cd apps/e2e
 - Tests only need Temporal gRPC (localhost:7233)
 - Warning can be safely ignored
 
-**The test will continue even if Web UI is not ready**
+> **Note:** The test will continue even if Web UI is not ready.
 
 ---
 
@@ -557,7 +557,8 @@ npx cucumber-js --tags "@smoke"
 
 **Status:** FIXED in Phase 2 (December 7, 2025)
 
-**Fix:** Updated `apps/web/src/pages/WorkflowEditor.tsx` line 134 to conditionally open properties panel only for non-agent/non-tool nodes
+**Fix:** Updated `apps/web/src/pages/WorkflowEditor.tsx` line 134 to conditionally
+open properties panel only for non-agent/non-tool nodes
 
 **Test Coverage:** 4/4 scenarios passing
 

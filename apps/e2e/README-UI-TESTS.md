@@ -1,4 +1,4 @@
-## E2E UI Tests
+# E2E UI Tests
 
 This directory contains end-to-end tests for the Workflow Orchestrator web UI using Cucumber and Playwright.
 
@@ -71,7 +71,7 @@ npx cucumber-js features/task-execution.feature
 
 ## Test Structure
 
-```
+```text
 apps/e2e/
 ├── features/
 │   ├── mcp-tree-view.feature      # UI tests for MCP Tree View

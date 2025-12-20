@@ -2,11 +2,14 @@
 
 ## Overview
 
-This document summarizes the implementation of MCP (Model Context Protocol) server configuration for E2E testing in the Workflow Orchestrator project.
+This document summarizes the implementation of MCP (Model Context Protocol) server
+configuration for E2E testing in the Workflow Orchestrator project.
 
 ## Problem Statement
 
-The Phase 2 E2E tests for the MCP Tree View feature were failing because no MCP servers were configured in the test environment. The tests needed access to real MCP servers to validate:
+The Phase 2 E2E tests for the MCP Tree View feature were failing because no MCP
+servers were configured in the test environment. The tests needed access to real
+MCP servers to validate:
 
 - MCP server listing and expansion
 - Tool discovery and filtering
@@ -189,7 +192,7 @@ chmod +x verify-mcp-config.sh
 
 Expected output:
 
-```
+```text
 ✅ Docker is available
 ✅ Docker daemon is running
 ✅ Docker MCP CLI is available
@@ -199,7 +202,7 @@ Expected output:
 
 ### Run E2E Tests
 
-**Option 1: Full E2E Suite (Docker Compose)**
+#### Option 1: Full E2E Suite (Docker Compose)
 
 ```bash
 npm run e2e
@@ -213,7 +216,7 @@ This will:
 4. Run all E2E tests
 5. Stop Docker Compose
 
-**Option 2: UI-Only Tests (Dev Server)**
+#### Option 2: UI-Only Tests (Dev Server)
 
 ```bash
 # Terminal 1: Start dev server
@@ -257,7 +260,7 @@ The following MCP scenarios are now testable:
 
 With MCP servers configured, you should see:
 
-```
+```text
 ✓ Found 3 MCP server(s) available for testing
 ```
 
@@ -343,7 +346,7 @@ docker compose exec api docker mcp server ls
 
 **Expected:** When MCP servers are not available, tests gracefully skip with warning:
 
-```
+```text
 ⚠️  No MCP servers configured. Skipping MCP expansion test.
 ```
 

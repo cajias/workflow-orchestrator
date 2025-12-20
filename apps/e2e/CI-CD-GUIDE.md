@@ -7,7 +7,9 @@
 
 ## Overview
 
-This guide shows how to integrate the Workflow Orchestrator E2E test suite into GitHub Actions CI/CD pipelines. The test infrastructure is fully automated and requires no manual intervention.
+This guide shows how to integrate the Workflow Orchestrator E2E test suite into
+GitHub Actions CI/CD pipelines. The test infrastructure is fully automated and
+requires no manual intervention.
 
 **Key Features:**
 
@@ -99,7 +101,9 @@ env:
 
 ### Why Pre-Build is Required
 
-The E2E tests run against Docker containers that serve pre-built applications. Building inside Docker is slow, so we build on the host first and copy artifacts into containers.
+The E2E tests run against Docker containers that serve pre-built applications.
+Building inside Docker is slow, so we build on the host first and copy artifacts
+into containers.
 
 ### Build Command
 

@@ -4,11 +4,13 @@ This document explains how MCP (Model Context Protocol) servers are configured f
 
 ## Overview
 
-The Workflow Orchestrator UI includes an MCP Tree View that displays available MCP servers and their tools. To test this functionality, E2E tests need access to real MCP servers.
+The Workflow Orchestrator UI includes an MCP Tree View that displays available MCP
+servers and their tools. To test this functionality, E2E tests need access to real
+MCP servers.
 
 ## Architecture
 
-```
+```text
 ┌─────────────────┐
 │  E2E Test       │
 │  (Playwright)   │
@@ -123,7 +125,7 @@ docker mcp server ls
 
 You should see output like:
 
-```
+```text
 MCP Servers (3 enabled)
 
 NAME                OAUTH    SECRETS    CONFIG    DESCRIPTION
@@ -263,9 +265,10 @@ Then update `apps/api/src/routes/mcp.ts` to use mock data when `NODE_ENV=test`.
 
 **Symptom:** MCP tests show as "pending" or "skipped"
 
-**Expected Behavior:** When MCP servers are not available, tests gracefully skip with a warning:
+**Expected Behavior:** When MCP servers are not available, tests gracefully skip
+with a warning:
 
-```
+```text
 ⚠️  No MCP servers configured. Skipping MCP expansion test.
 ```
 
