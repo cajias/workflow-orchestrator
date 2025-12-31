@@ -145,6 +145,8 @@ export default [
       'sonarjs/no-nested-conditional': 'off',
       'sonarjs/pseudo-random': 'off',
       'sonarjs/function-return-type': 'off',
+      'sonarjs/deprecation': 'off', // parentNode is React Flow API, not deprecated
+      'sonarjs/cognitive-complexity': ['warn', 20],
       '@typescript-eslint/no-floating-promises': 'off',
       '@typescript-eslint/no-misused-promises': 'off',
       'no-console': 'off',

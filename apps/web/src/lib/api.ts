@@ -91,3 +91,26 @@ const AGENT_RUNTIME_BASE_URL = '/agent-runtime';
 export const agentApi = {
   list: () => fetchJson<AgentListResponse>(`${AGENT_RUNTIME_BASE_URL}/agents`),
 };
+
+// MCP APIs
+export interface McpServersResponse {
+  servers: import('./types').McpServer[];
+}
+
+export interface McpToolsResponse {
+  tools: import('./types').McpTool[];
+  byServer: Record<string, import('./types').McpTool[]>;
+}
+
+export interface McpToolDetailsResponse {
+  tool: import('./types').McpToolDetails;
+}
+
+export const mcpApi = {
+  listServers: () => fetchJson<McpServersResponse>(`${API_BASE_URL}/mcp/servers`),
+
+  listTools: () => fetchJson<McpToolsResponse>(`${API_BASE_URL}/mcp/tools`),
+
+  getToolDetails: (toolName: string) =>
+    fetchJson<McpToolDetailsResponse>(`${API_BASE_URL}/mcp/tools/${encodeURIComponent(toolName)}`),
+};

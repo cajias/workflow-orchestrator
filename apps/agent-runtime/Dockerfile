@@ -37,9 +37,9 @@ RUN npm ci
 COPY src ./src
 COPY tsconfig.json ./
 
-# Copy helper scripts
+# Copy helper scripts (if any exist)
 COPY scripts ./scripts
-RUN chmod +x ./scripts/*.sh
+RUN chmod +x ./scripts/*.sh 2>/dev/null || true
 
 # Expose server port and OAuth callback port
 EXPOSE 3000

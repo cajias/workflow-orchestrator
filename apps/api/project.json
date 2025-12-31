@@ -15,7 +15,7 @@
     "build": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "echo 'api builds via Docker - run docker-compose build api'"
+        "command": "echo 'api builds via Docker - run docker compose build api'"
       }
     },
     "docker-build": {

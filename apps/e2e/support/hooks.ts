@@ -14,7 +14,6 @@ import { execSync, spawn, type ChildProcess } from 'child_process';
 import { resolve } from 'path';
 
 import { Before, After, BeforeAll, AfterAll, Status, setDefaultTimeout } from '@cucumber/cucumber';
-import pWaitFor from 'p-wait-for';
 
 import { ApiClient } from './api-client';
 import type { E2EWorld } from './world';
@@ -143,29 +142,28 @@ async function waitForHealthy(
 ): Promise<void> {
   let attempt = 0;
 
-  await pWaitFor(
-    async () => {
-      attempt++;
-      try {
-        const healthy = await healthCheck();
-        if (healthy) {
-          // eslint-disable-next-line no-console
-          console.log(`✓ ${name} is healthy`);
-          return true;
-        }
-      } catch {
-        // Continue waiting
+  while (attempt < maxAttempts) {
+    attempt++;
+    try {
+      const healthy = await healthCheck();
+      if (healthy) {
+        // eslint-disable-next-line no-console
+        console.log(`✓ ${name} is healthy`);
+        return;
       }
-
-      // eslint-disable-next-line no-console
-      console.log(`Waiting for ${name}... (attempt ${attempt}/${maxAttempts})`);
-      return false;
-    },
-    {
-      interval: intervalMs,
-      timeout: maxAttempts * intervalMs,
+    } catch {
+      // Continue waiting
     }
-  );
+
+    // eslint-disable-next-line no-console
+    console.log(`Waiting for ${name}... (attempt ${attempt}/${maxAttempts})`);
+
+    if (attempt < maxAttempts) {
+      await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    }
+  }
+
+  throw new Error(`Timeout waiting for ${name} to become healthy after ${maxAttempts} attempts`);
 }
 
 async function isTemporalRunning(): Promise<boolean> {
@@ -310,66 +308,81 @@ async function startApi(paths: { root: string }): Promise<void> {
   });
 }
 
-BeforeAll({ timeout: 180000 }, async function () {
-  // eslint-disable-next-line no-console
-  console.log('\n🚀 Setting up e2e test environment...\n');
+// Only run infrastructure setup for API tests (not UI tests)
+// Skip if docker-hooks is managing infrastructure (full E2E mode)
+const isDockerManaged = process.env['UI_TEST'] !== 'true';
+const isAPITest =
+  !isDockerManaged &&
+  !process.argv.some(
+    (arg) => arg.includes('mcp-tree-view.feature') || arg.includes('workflow-editor-phase2.feature')
+  );
 
-  const paths = getWorkspacePaths();
-
-  // 1. Ensure Temporal is running (auto-start via docker compose if needed)
-  await ensureTemporalRunning(paths);
-
-  // 2. Start Agent Runtime (real agent, echo mode for predictable tests)
-  await startAgentRuntime(paths);
-
-  // 3. Start Orchestrator Worker (connects to Temporal)
-  await startOrchestrator(paths);
-
-  // 4. Start API Server (exposes HTTP endpoints)
-  await startApi(paths);
-
-  // eslint-disable-next-line no-console
-  console.log('\n✅ All infrastructure started\n');
-});
-
-AfterAll(function () {
-  // eslint-disable-next-line no-console
-  console.log('\n🧹 Cleaning up e2e test environment...\n');
-
-  const paths = getWorkspacePaths();
-
-  // Stop in reverse order
-  stopProcess('api', apiProcess);
-  apiProcess = null;
-
-  stopProcess('orchestrator', orchestratorProcess);
-  orchestratorProcess = null;
-
-  stopProcess('agent-runtime', agentRuntimeProcess);
-  agentRuntimeProcess = null;
-
-  // Stop docker compose if we started it
-  stopDockerCompose(paths.root);
-});
-
-Before(async function (this: E2EWorld) {
-  // Setup webhooks for this scenario
-  await this.setupWebhooks();
-});
-
-After(async function (this: E2EWorld, scenario) {
-  // Cleanup resources
-  await this.cleanup();
-
-  // Log scenario result
-  const status = scenario.result?.status;
-  const name = scenario.pickle.name;
-
-  if (status === Status.FAILED) {
+if (isAPITest) {
+  BeforeAll({ timeout: 180000 }, async function () {
     // eslint-disable-next-line no-console
-    console.log(`\n❌ Scenario failed: ${name}`);
-  } else if (status === Status.PASSED) {
+    console.log('\n🚀 Setting up e2e test environment...\n');
+
+    const paths = getWorkspacePaths();
+
+    // 1. Ensure Temporal is running (auto-start via docker compose if needed)
+    await ensureTemporalRunning(paths);
+
+    // 2. Start Agent Runtime (real agent, echo mode for predictable tests)
+    await startAgentRuntime(paths);
+
+    // 3. Start Orchestrator Worker (connects to Temporal)
+    await startOrchestrator(paths);
+
+    // 4. Start API Server (exposes HTTP endpoints)
+    await startApi(paths);
+
     // eslint-disable-next-line no-console
-    console.log(`\n✓ Scenario passed: ${name}`);
-  }
-});
+    console.log('\n✅ All infrastructure started\n');
+  });
+}
+
+if (isAPITest) {
+  AfterAll(function () {
+    // eslint-disable-next-line no-console
+    console.log('\n🧹 Cleaning up e2e test environment...\n');
+
+    const paths = getWorkspacePaths();
+
+    // Stop in reverse order
+    stopProcess('api', apiProcess);
+    apiProcess = null;
+
+    stopProcess('orchestrator', orchestratorProcess);
+    orchestratorProcess = null;
+
+    stopProcess('agent-runtime', agentRuntimeProcess);
+    agentRuntimeProcess = null;
+
+    // Stop docker compose if we started it
+    stopDockerCompose(paths.root);
+  });
+}
+
+if (isAPITest) {
+  Before(async function (this: E2EWorld) {
+    // Setup webhooks for this scenario
+    await this.setupWebhooks();
+  });
+
+  After(async function (this: E2EWorld, scenario) {
+    // Cleanup resources
+    await this.cleanup();
+
+    // Log scenario result
+    const status = scenario.result?.status;
+    const name = scenario.pickle.name;
+
+    if (status === Status.FAILED) {
+      // eslint-disable-next-line no-console
+      console.log(`\n❌ Scenario failed: ${name}`);
+    } else if (status === Status.PASSED) {
+      // eslint-disable-next-line no-console
+      console.log(`\n✓ Scenario passed: ${name}`);
+    }
+  });
+}

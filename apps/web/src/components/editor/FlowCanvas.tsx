@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useRef } from 'react';
 import ReactFlow, {
   Background,
   BackgroundVariant,
@@ -9,11 +9,13 @@ import ReactFlow, {
   NodeChange,
   EdgeChange,
   type Node,
+  useReactFlow,
+  ReactFlowProvider,
 } from 'reactflow';
 import styled from 'styled-components';
 
 import 'reactflow/dist/style.css';
-import type { WorkflowDSL } from '../../lib/types';
+import type { WorkflowDSL, McpServer, McpTool } from '../../lib/types';
 import {
   AgentTaskNode,
   ConditionalTaskNode,
@@ -60,6 +62,16 @@ interface FlowCanvasProps {
   onEdgesChange: (changes: EdgeChange[]) => void;
   onConnect: (connection: Connection) => void;
   onNodeClick?: (event: React.MouseEvent, node: Node<NodeData>) => void;
+  onNodeDrag?: (event: React.MouseEvent, node: Node<NodeData>) => void;
+  onNodeDragStart?: (event: React.MouseEvent, node: Node<NodeData>) => void;
+  onNodeDragStop?: (event: React.MouseEvent, node: Node<NodeData>) => void;
+  onEdgeClick?: (event: React.MouseEvent, edge: Edge) => void;
+  onPaneClick?: () => void;
+  onMcpDrop?: (
+    itemType: 'server' | 'tool',
+    data: McpServer | McpTool,
+    position: { x: number; y: number }
+  ) => void;
   showJson: boolean;
   dsl: WorkflowDSL;
 }
@@ -84,39 +96,104 @@ const JsonContent = styled.pre`
   margin: 0;
 `;
 
-export function FlowCanvas({
+function handleMcpDropEvent(
+  event: React.DragEvent,
+  screenToFlowPosition: ReturnType<typeof useReactFlow>['screenToFlowPosition'],
+  onMcpDrop?: (
+    itemType: 'server' | 'tool',
+    data: McpServer | McpTool,
+    position: { x: number; y: number }
+  ) => void
+) {
+  event.preventDefault();
+  if (!onMcpDrop) return;
+  try {
+    const data = event.dataTransfer.getData('application/json');
+    if (!data) return;
+    const { itemType, data: itemData } = JSON.parse(data) as {
+      itemType: 'server' | 'tool';
+      data: McpServer | McpTool;
+    };
+    const position = screenToFlowPosition({
+      x: event.clientX,
+      y: event.clientY,
+    });
+    onMcpDrop(itemType, itemData, position);
+  } catch (error) {
+    console.error('Failed to handle drop:', error);
+  }
+}
+
+function FlowContent({
   nodes,
   edges,
   onNodesChange,
   onEdgesChange,
   onConnect,
   onNodeClick,
+  onNodeDrag,
+  onNodeDragStart,
+  onNodeDragStop,
+  onEdgeClick,
+  onPaneClick,
   showJson,
   dsl,
-}: FlowCanvasProps) {
+}: Omit<FlowCanvasProps, 'onMcpDrop'>) {
+  if (showJson) {
+    return (
+      <JsonOverlay>
+        <JsonContent>{JSON.stringify(dsl, null, 2)}</JsonContent>
+      </JsonOverlay>
+    );
+  }
   return (
-    <CanvasWrapper>
-      {showJson ? (
-        <JsonOverlay>
-          <JsonContent>{JSON.stringify(dsl, null, 2)}</JsonContent>
-        </JsonOverlay>
-      ) : (
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          onConnect={onConnect}
-          onNodeClick={onNodeClick}
-          nodeTypes={nodeTypes}
-          edgeTypes={edgeTypes}
-          fitView
-        >
-          <Background variant={BackgroundVariant.Dots} />
-          <Controls />
-          <MiniMap />
-        </ReactFlow>
-      )}
+    <ReactFlow
+      nodes={nodes}
+      edges={edges}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
+      onConnect={onConnect}
+      onNodeClick={onNodeClick}
+      onNodeDrag={onNodeDrag}
+      onNodeDragStart={onNodeDragStart}
+      onNodeDragStop={onNodeDragStop}
+      onEdgeClick={onEdgeClick}
+      onPaneClick={onPaneClick}
+      nodeTypes={nodeTypes}
+      edgeTypes={edgeTypes}
+      fitView
+    >
+      <Background variant={BackgroundVariant.Dots} />
+      <Controls />
+      <MiniMap />
+    </ReactFlow>
+  );
+}
+
+function FlowCanvasInner(props: FlowCanvasProps) {
+  const reactFlowWrapper = useRef<HTMLDivElement>(null);
+  const { screenToFlowPosition } = useReactFlow();
+  const onDragOver = useCallback((event: React.DragEvent) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+  }, []);
+  const onDrop = useCallback(
+    (event: React.DragEvent) => {
+      handleMcpDropEvent(event, screenToFlowPosition, props.onMcpDrop);
+    },
+    [screenToFlowPosition, props.onMcpDrop]
+  );
+  return (
+    <CanvasWrapper ref={reactFlowWrapper} onDragOver={onDragOver} onDrop={onDrop}>
+      <FlowContent {...props} />
     </CanvasWrapper>
+  );
+}
+
+export function FlowCanvas(props: FlowCanvasProps) {
+  return (
+    <ReactFlowProvider>
+      <FlowCanvasInner {...props} />
+    </ReactFlowProvider>
   );
 }

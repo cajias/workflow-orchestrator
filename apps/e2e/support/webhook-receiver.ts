@@ -5,8 +5,6 @@
  */
 import { createServer, type Server, type IncomingMessage, type ServerResponse } from 'http';
 
-import pWaitFor from 'p-wait-for';
-
 export interface ReceivedWebhook {
   id: string;
   event: string;
@@ -106,6 +104,7 @@ export class WebhookReceiver {
     criteria: { event?: string; executionId?: string },
     timeoutMs = 30000
   ): Promise<ReceivedWebhook> {
+    const pWaitFor = (await import('p-wait-for')).default;
     let matchingWebhook: ReceivedWebhook | undefined;
 
     await pWaitFor(

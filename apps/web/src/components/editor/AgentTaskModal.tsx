@@ -1,3 +1,16 @@
+/**
+ * @deprecated This modal is deprecated and will be removed in a future release.
+ * Use the PropertiesPanel component (apps/web/src/components/editor/PropertiesPanel.tsx)
+ * for inline editing of agent task properties instead.
+ *
+ * The PropertiesPanel provides a better user experience with:
+ * - Inline editing without modal popups
+ * - Real-time updates to the canvas
+ * - Consistent property editing interface for all node types
+ *
+ * This file is kept temporarily for backward compatibility during the transition.
+ */
+
 import React, { useState, useEffect } from 'react';
 import styled, { type DefaultTheme } from 'styled-components';
 import { toast } from 'sonner';

@@ -1659,7 +1659,7 @@ services:
 **Start Everything:**
 
 ```bash
-docker-compose up
+docker compose up
 ```
 
 #### Production (Kubernetes)

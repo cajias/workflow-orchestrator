@@ -2,7 +2,7 @@ import type { Node, Edge } from 'reactflow';
 
 import type { NodeData } from '../components/editor';
 
-import type { WorkflowDSL, ToolDefinition } from './types';
+import type { WorkflowDSL, ToolDefinition, TaskDefinition } from './types';
 
 interface EdgeData {
   requiresPermission?: boolean;
@@ -64,37 +64,91 @@ function buildAgentToolsMap(
   return agentTools;
 }
 
-function createTaskDefinitions(nodes: Node<NodeData>[], agentTools: Map<string, string[]>) {
-  return nodes
-    .filter((n) => n.type !== 'tool')
-    .map((node) => {
-      const nodeName = node.data.name || node.id;
-      switch (node.type) {
-        case 'agent':
-          return {
-            name: nodeName,
-            type: 'agent' as const,
-            agentType: node.data.agentType,
-            prompt: node.data.prompt || '',
-            config: {
-              model: node.data.model,
-              allowedTools: agentTools.get(node.id) || [],
-            },
-            timeout: node.data.timeout,
-          };
-        case 'sequence':
-          return { name: nodeName, type: 'sequence' as const, tasks: [] };
-        case 'parallel':
-          return { name: nodeName, type: 'parallel' as const, tasks: [] };
-        default:
-          return {
-            name: nodeName,
-            type: 'conditional' as const,
-            condition: node.data.condition || 'true',
-            then: [],
-          };
+/**
+ * Create a task definition based on node type
+ */
+function createTaskFromNode(
+  node: Node<NodeData>,
+  nodeName: string,
+  childTasks: TaskDefinition[],
+  agentTools: Map<string, string[]>
+): TaskDefinition | null {
+  switch (node.type) {
+    case 'agent':
+      return {
+        name: nodeName,
+        type: 'agent' as const,
+        agentType: node.data.agentType,
+        prompt: node.data.prompt || '',
+        config: {
+          model: node.data.model,
+          allowedTools: agentTools.get(node.id) || [],
+        },
+        timeout: node.data.timeout,
+      };
+    case 'sequenceContainer':
+      return { name: nodeName, type: 'sequence' as const, tasks: childTasks };
+    case 'parallelContainer':
+      return { name: nodeName, type: 'parallel' as const, tasks: childTasks };
+    case 'sequence':
+      return { name: nodeName, type: 'sequence' as const, tasks: [] };
+    case 'parallel':
+      return { name: nodeName, type: 'parallel' as const, tasks: [] };
+    case 'conditional':
+      return {
+        name: nodeName,
+        type: 'conditional' as const,
+        condition: node.data.condition || 'true',
+        then: [],
+      };
+    default:
+      return null;
+  }
+}
+
+/**
+ * Build a single task definition from a node and its children (recursive)
+ */
+function buildTask(
+  node: Node<NodeData>,
+  nodes: Node<NodeData>[],
+  agentTools: Map<string, string[]>
+): TaskDefinition | null {
+  const nodeName = node.data.name || node.id;
+
+  // Get children of this node
+  const children = nodes
+    .filter((n) => n.parentNode === node.id)
+    .sort((a, b) => {
+      // Sort by position (horizontal for sequence, vertical for parallel)
+      if (node.type === 'sequenceContainer') {
+        return a.position.x - b.position.x;
       }
+      return a.position.y - b.position.y;
     });
+
+  const childTasks = children
+    .map((child) => buildTask(child, nodes, agentTools))
+    .filter((task): task is TaskDefinition => task !== null);
+
+  return createTaskFromNode(node, nodeName, childTasks, agentTools);
+}
+
+/**
+ * Build a tree structure from flat nodes based on parent-child relationships
+ */
+function buildNodeTree(nodes: Node<NodeData>[], agentTools: Map<string, string[]>) {
+  // Get root nodes (no parent)
+  const rootNodes = nodes.filter((n) => !n.parentNode && n.type !== 'tool');
+
+  return rootNodes
+    .map((node) => buildTask(node, nodes, agentTools))
+    .filter((task): task is TaskDefinition => task !== null);
+}
+
+function createTaskDefinitions(nodes: Node<NodeData>[], agentTools: Map<string, string[]>) {
+  // Use tree-based approach for nested containers
+  return buildNodeTree(nodes, agentTools);
 }
 
 export function nodesToDsl(

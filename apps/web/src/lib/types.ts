@@ -93,3 +93,32 @@ export interface CreateWorkflowRequest {
 export interface RunWorkflowRequest {
   input?: Record<string, unknown>;
 }
+
+/**
+ * MCP Types
+ */
+export interface McpServer {
+  name: string;
+  description: string;
+  oauth: boolean;
+  secrets: boolean;
+  config: boolean;
+  enabled: boolean;
+}
+
+export interface McpTool {
+  name: string;
+  server: string;
+  description: string;
+}
+
+export interface McpToolDetails extends McpTool {
+  arguments: McpToolArgument[];
+}
+
+export interface McpToolArgument {
+  name: string;
+  type: string;
+  desc: string;
+  required?: boolean;
+}
