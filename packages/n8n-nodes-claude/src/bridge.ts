@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 /**
  * Simple Claude Bridge Server
  *
@@ -11,6 +10,18 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 
 const PORT = process.env.BRIDGE_PORT ?? 3334;
 const CONTENT_TYPE_JSON = 'application/json';
+
+/**
+ * Simple logger using process.stdout/stderr
+ */
+const log = {
+  info: (message: string): void => {
+    process.stdout.write(`${message}\n`);
+  },
+  error: (message: string): void => {
+    process.stderr.write(`${message}\n`);
+  },
+};
 
 interface ClaudeOptions {
   systemMessage?: string;
@@ -59,7 +70,7 @@ async function runClaude(prompt: string, options: ClaudeOptions = {}): Promise<C
 
     args.push(fullPrompt);
 
-    console.log(`[Bridge] Running: /usr/local/bin/claude ${args.slice(0, 3).join(' ')} ...`);
+    log.info(`[Bridge] Running: /usr/local/bin/claude ${args.slice(0, 3).join(' ')} ...`);
 
     const child: ChildProcess = spawn('/usr/local/bin/claude', args, {
       cwd: '/tmp',
@@ -128,7 +139,7 @@ function handleChat(req: IncomingMessage, res: ServerResponse): void {
           return;
         }
 
-        console.log(`[Bridge] Request: "${data.prompt.slice(0, 50)}..."`);
+        log.info(`[Bridge] Request: "${data.prompt.slice(0, 50)}..."`);
 
         const result = await runClaude(data.prompt, {
           systemMessage: data.systemMessage,
@@ -143,10 +154,10 @@ function handleChat(req: IncomingMessage, res: ServerResponse): void {
           stderr: result.stderr,
         });
 
-        console.log(`[Bridge] Success: ${String(result.response.length)} chars`);
+        log.info(`[Bridge] Success: ${String(result.response.length)} chars`);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
-        console.error(`[Bridge] Error: ${message}`);
+        log.error(`[Bridge] Error: ${message}`);
         sendJson(res, 500, { error: message });
       }
     })();
@@ -185,7 +196,7 @@ function handleRequest(req: IncomingMessage, res: ServerResponse): void {
 const server = createServer(handleRequest);
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`[Bridge] Claude bridge running on port ${String(PORT)}`);
-  console.log(`[Bridge] POST /chat - Send message to Claude`);
-  console.log(`[Bridge] GET /health - Health check`);
+  log.info(`[Bridge] Claude bridge running on port ${String(PORT)}`);
+  log.info(`[Bridge] POST /chat - Send message to Claude`);
+  log.info(`[Bridge] GET /health - Health check`);
 });
