@@ -1,30 +1,6 @@
 version: '3.8'
 
 services:
-  temporal:
-    image: temporalio/auto-setup:latest
-    ports:
-      - '7233:7233' # Temporal gRPC
-      - '8233:8233' # Temporal Web UI
-    environment:
-      - DB=postgres12
-      - DB_PORT=5432
-      - POSTGRES_USER=temporal
-      - POSTGRES_PWD=temporal
-      - POSTGRES_SEEDS=postgresql
-    depends_on:
-      - postgresql
-
-  postgresql:
-    image: postgres:15-alpine
-    environment:
-      POSTGRES_USER: temporal
-      POSTGRES_PASSWORD: temporal
-    ports:
-      - '5432:5432'
-    volumes:
-      - temporal-postgres:/var/lib/postgresql/data
-
   # n8n PostgreSQL Database
   n8n-postgres:
     image: postgres:15-alpine
@@ -33,7 +9,7 @@ services:
       POSTGRES_PASSWORD: ${N8N_POSTGRES_PASSWORD:-n8n}
       POSTGRES_DB: ${N8N_POSTGRES_DB:-n8n}
     ports:
-      - '5433:5432' # Different port to avoid conflict with temporal postgres
+      - '5432:5432'
     volumes:
       - n8n-postgres:/var/lib/postgresql/data
     healthcheck:
@@ -67,14 +43,10 @@ services:
       - N8N_SKIP_OWNER_SETUP=true
       - WEBHOOK_URL=${N8N_WEBHOOK_URL:-http://localhost:5678/}
       - GENERIC_TIMEZONE=${N8N_TIMEZONE:-America/New_York}
-      # Enable custom nodes from local directory
-      - N8N_CUSTOM_EXTENSIONS=${N8N_CUSTOM_EXTENSIONS:-/home/node/.n8n/custom}
       # Claude OAuth token for CLI (from host env or .env file)
       - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-}
     volumes:
       - n8n-data:/home/node/.n8n
-      # Mount custom nodes directory for development
-      - ./packages/n8n-nodes-claude:/home/node/.n8n/custom:ro
     depends_on:
       n8n-postgres:
         condition: service_healthy
@@ -85,93 +57,6 @@ services:
       retries: 3
     restart: unless-stopped
 
-  # Agent Runtime - runs Claude Code agents in isolated containers
-  #
-  # Authentication options (in priority order):
-  #   1. CLAUDE_CODE_OAUTH_TOKEN env var (recommended for remote/CI)
-  #      - Generate token: claude setup-token
-  #      - Set in .env file: CLAUDE_CODE_OAUTH_TOKEN=claude-code-token-xxx
-  #   2. Mounted ~/.claude credentials (for local development)
-  #      - Login: docker exec -it workflow-orchestrator-agent-runtime-1 claude login
-  #
-  agent-runtime:
-    build:
-      context: ./apps/agent-runtime
-      dockerfile: Dockerfile
-    ports:
-      - '3001:3000' # WebSocket API
-      - '9876:9876' # OAuth callback port (for login)
-    environment:
-      - PORT=3000
-      - WORKSPACE_DIR=/root/agent-workspace
-      - TEMPORAL_ADDRESS=temporal:7233
-      - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-} # From .env or host env
-    depends_on:
-      - temporal
-    volumes:
-      - agent-workspaces:/root/agent-workspace
-      - agent-credentials:/root/.claude # Fallback for local dev
-    healthcheck:
-      test: ['CMD', 'curl', '-f', 'http://localhost:3000/health']
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
-  # API Server - REST and WebSocket gateway for UI
-  api:
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile
-    ports:
-      - '3002:3002'
-    environment:
-      - PORT=3002
-      - TEMPORAL_ADDRESS=temporal:7233
-    depends_on:
-      - temporal
-      - agent-runtime
-    healthcheck:
-      test: ['CMD', 'curl', '-f', 'http://localhost:3002/health']
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
-  # Zigflow - YAML-based workflow engine (CNCF Serverless Workflow spec)
-  #
-  # Workflows are defined in ./workflows/*.yaml
-  # Zigflow runs as a Temporal worker and executes HTTP calls to agent-runtime
-  #
-  zigflow:
-    image: ghcr.io/mrsimonemms/zigflow:latest
-    command: ['-f', '/workflows/agent-task.yaml', '-f', '/workflows/code-review.yaml']
-    volumes:
-      - ./workflows:/workflows:ro
-    environment:
-      - TEMPORAL_ADDRESS=temporal:7233
-      - TEMPORAL_NAMESPACE=default
-    depends_on:
-      - temporal
-      - agent-runtime
-    restart: unless-stopped
-
-  # Web Frontend - React dashboard
-  web:
-    build:
-      context: .
-      dockerfile: ./apps/web/Dockerfile
-    ports:
-      - '3000:80'
-    depends_on:
-      - api
-    healthcheck:
-      test: ['CMD', 'curl', '-f', 'http://localhost:80']
-      interval: 30s
-      timeout: 10s
-      retries: 3
-
 volumes:
-  temporal-postgres:
   n8n-postgres:
   n8n-data:
-  agent-workspaces:
-  agent-credentials:

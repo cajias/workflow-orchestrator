@@ -15,11 +15,7 @@
     "strict": true,
     "strictNullChecks": true,
     "skipDefaultLibCheck": true,
-    "baseUrl": ".",
-    "paths": {
-      "@temp-workspace/infra": ["libs/infra/src/index.ts"],
-      "@temp-workspace/agent-client": ["libs/agent-client/src/index.ts"]
-    }
+    "baseUrl": "."
   },
-  "exclude": ["node_modules", "tmp"]
+  "exclude": ["node_modules", "tmp", "dist"]
 }
