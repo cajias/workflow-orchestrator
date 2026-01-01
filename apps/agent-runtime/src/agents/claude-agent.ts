@@ -21,7 +21,10 @@ import { sendAgentOutput, sendAgentComplete } from '../temporal-client';
 
 import type { Agent } from './types';
 
-const workspaceDirectory = join(homedir(), WORKSPACE_DIR_NAME);
+// Use absolute path if WORKSPACE_DIR starts with /, otherwise join with homedir
+const workspaceDirectory = WORKSPACE_DIR_NAME.startsWith('/')
+  ? WORKSPACE_DIR_NAME
+  : join(homedir(), WORKSPACE_DIR_NAME);
 
 /**
  * Message types from Claude Code CLI stream-json output
@@ -38,9 +41,8 @@ function buildClaudeArgs(config: QueryConfig): string[] {
   const args = [
     '--output-format',
     'stream-json',
-    '--permission-mode',
-    'bypassPermissions',
-    '--dangerously-skip-permissions',
+    '--verbose', // Required for stream-json with -p
+    '--no-session-persistence', // Don't persist sessions
   ];
 
   // Add allowed tools if specified

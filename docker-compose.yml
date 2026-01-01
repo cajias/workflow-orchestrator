@@ -25,6 +25,66 @@ services:
     volumes:
       - temporal-postgres:/var/lib/postgresql/data
 
+  # n8n PostgreSQL Database
+  n8n-postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ${N8N_POSTGRES_USER:-n8n}
+      POSTGRES_PASSWORD: ${N8N_POSTGRES_PASSWORD:-n8n}
+      POSTGRES_DB: ${N8N_POSTGRES_DB:-n8n}
+    ports:
+      - '5433:5432' # Different port to avoid conflict with temporal postgres
+    volumes:
+      - n8n-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${N8N_POSTGRES_USER:-n8n}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # n8n Workflow Automation Platform (with Claude CLI)
+  n8n:
+    build:
+      context: ./packages/n8n-nodes-claude
+      dockerfile: Dockerfile.n8n
+    ports:
+      - '5678:5678'
+      - '3334:3334' # Claude bridge
+    environment:
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=n8n-postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=${N8N_POSTGRES_DB:-n8n}
+      - DB_POSTGRESDB_USER=${N8N_POSTGRES_USER:-n8n}
+      - DB_POSTGRESDB_PASSWORD=${N8N_POSTGRES_PASSWORD:-n8n}
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD:-admin}
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=${N8N_PROTOCOL:-http}
+      # Skip setup wizard for local development
+      - N8N_SKIP_OWNER_SETUP=true
+      - WEBHOOK_URL=${N8N_WEBHOOK_URL:-http://localhost:5678/}
+      - GENERIC_TIMEZONE=${N8N_TIMEZONE:-America/New_York}
+      # Enable custom nodes from local directory
+      - N8N_CUSTOM_EXTENSIONS=${N8N_CUSTOM_EXTENSIONS:-/home/node/.n8n/custom}
+      # Claude OAuth token for CLI (from host env or .env file)
+      - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-}
+    volumes:
+      - n8n-data:/home/node/.n8n
+      # Mount custom nodes directory for development
+      - ./packages/n8n-nodes-claude:/home/node/.n8n/custom:ro
+    depends_on:
+      n8n-postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '--spider', '-q', 'http://localhost:5678/healthz']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
   # Agent Runtime - runs Claude Code agents in isolated containers
   #
   # Authentication options (in priority order):
@@ -43,7 +103,7 @@ services:
       - '9876:9876' # OAuth callback port (for login)
     environment:
       - PORT=3000
-      - WORKSPACE_DIR=agent-workspace
+      - WORKSPACE_DIR=/root/agent-workspace
       - TEMPORAL_ADDRESS=temporal:7233
       - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-} # From .env or host env
     depends_on:
@@ -111,5 +171,7 @@ services:
 
 volumes:
   temporal-postgres:
+  n8n-postgres:
+  n8n-data:
   agent-workspaces:
   agent-credentials:

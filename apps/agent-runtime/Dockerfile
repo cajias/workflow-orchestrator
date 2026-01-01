@@ -16,11 +16,8 @@ RUN apk add --no-cache \
     ca-certificates \
     bash
 
-# Install Claude Code CLI
-RUN curl -fsSL https://claude.ai/install.sh | bash
-
-# Add Claude to PATH
-ENV PATH="/root/.claude/bin:${PATH}"
+# Install Claude Code CLI via npm (more reliable in Alpine)
+RUN npm install -g @anthropic-ai/claude-code
 
 # Create workspace and credentials directories
 RUN mkdir -p /root/agent-workspace /root/.claude
