@@ -1,0 +1,20 @@
+{
+  "name": "n8n-claude-bridge",
+  "version": "0.1.0",
+  "description": "HTTP bridge for Claude CLI integration with n8n",
+  "license": "MIT",
+  "main": "dist/bridge.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/bridge.js",
+    "dev": "tsc --watch"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.9",
+    "typescript": "~5.9.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

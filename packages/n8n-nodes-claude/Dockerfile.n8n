@@ -1,0 +1,29 @@
+# Custom n8n image with Claude CLI and bridge
+FROM docker.n8n.io/n8nio/n8n:latest
+
+USER root
+
+# Install Claude CLI globally
+RUN npm install -g @anthropic-ai/claude-code
+
+# Copy bridge source and build
+COPY src/bridge.ts /home/node/src/bridge.ts
+COPY tsconfig.json /home/node/tsconfig.json
+COPY package.json /home/node/package.json
+
+WORKDIR /home/node
+
+# Install TypeScript and build
+RUN npm install && npm run build
+
+# Copy startup script
+COPY startup.sh /home/node/startup.sh
+RUN chmod +x /home/node/startup.sh && chown -R node:node /home/node
+
+USER node
+
+# Expose n8n port (5678) and bridge port (3334)
+EXPOSE 5678 3334
+
+# Run startup script with sh
+ENTRYPOINT ["/bin/sh", "/home/node/startup.sh"]

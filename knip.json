@@ -2,28 +2,12 @@
   "$schema": "https://unpkg.com/knip@latest/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["apps/*/src/main.{ts,tsx}", "apps/*/src/server.ts", "apps/*/src/index.{ts,tsx}"],
-      "project": ["apps/*/src/**/*.{ts,tsx}", "libs/*/src/**/*.ts"],
-      "ignore": ["**/*.test.ts", "**/*.test.tsx", "**/__tests__/**", "**/dist/**", "**/*.d.ts"]
+      "entry": ["packages/*/src/index.ts", "packages/*/src/bridge.ts"],
+      "project": ["packages/*/src/**/*.ts"],
+      "ignore": ["**/*.test.ts", "**/__tests__/**", "**/dist/**", "**/*.d.ts"]
     },
-    "apps/web": {
-      "entry": ["src/main.tsx"],
-      "project": ["src/**/*.{ts,tsx}"]
-    },
-    "apps/api": {
-      "entry": ["src/server.ts"],
-      "project": ["src/**/*.ts"]
-    },
-    "apps/agent-runtime": {
-      "entry": ["src/server.ts"],
-      "project": ["src/**/*.ts"]
-    },
-    "apps/orchestrator": {
-      "entry": ["src/index.ts"],
-      "project": ["src/**/*.ts"]
-    },
-    "libs/agent-client": {
-      "entry": ["src/index.ts"],
+    "packages/n8n-nodes-claude": {
+      "entry": ["src/bridge.ts"],
       "project": ["src/**/*.ts"]
     }
   },
@@ -39,8 +23,6 @@
     "nx",
     "vitest",
     "@vitest/*",
-    "@testing-library/*",
-    "jsdom",
     "pino-pretty",
     "markdownlint-cli2",
     "knip",
@@ -51,10 +33,8 @@
     "esbuild",
     "ts-jest",
     "ts-node",
-    "ws-mock",
     "yaml-lint",
-    "jest",
-    "@cucumber/cucumber"
+    "jest"
   ],
   "ignoreExportsUsedInFile": true
 }
