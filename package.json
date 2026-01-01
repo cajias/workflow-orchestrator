@@ -22,6 +22,7 @@
   },
   "private": true,
   "devDependencies": {
+    "@lint-configs/eslint-config": "https://github.com/cajias/lint-configs/releases/download/v1.0.5/lint-configs-eslint-config-1.0.3.tgz",
     "@nx/esbuild": "22.1.3",
     "@nx/eslint": "^22.1.3",
     "@nx/jest": "^22.1.3",
