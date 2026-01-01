@@ -12,6 +12,8 @@
     "module": "esnext",
     "lib": ["es2020", "dom"],
     "skipLibCheck": true,
+    "strict": true,
+    "strictNullChecks": true,
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {

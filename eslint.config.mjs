@@ -13,6 +13,7 @@ export default [
           './apps/*/tsconfig.app.json',
           './apps/*/tsconfig.json',
           './libs/*/tsconfig.lib.json',
+          './packages/*/tsconfig.json',
         ],
       },
     },

@@ -2,7 +2,7 @@
 # Startup script that runs Claude bridge alongside n8n
 
 # Start the Claude bridge in the background
-node /home/node/bridge.js &
+node /home/node/dist/bridge.js &
 BRIDGE_PID=$!
 
 echo "Claude bridge started (PID: $BRIDGE_PID)"
