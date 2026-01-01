@@ -7,9 +7,6 @@ import importPlugin from 'eslint-plugin-import';
 import sonarjsPlugin from 'eslint-plugin-sonarjs';
 import noOnlyTestsPlugin from 'eslint-plugin-no-only-tests';
 import securityPlugin from 'eslint-plugin-security';
-import reactPlugin from 'eslint-plugin-react';
-import reactHooksPlugin from 'eslint-plugin-react-hooks';
-import jsxA11yPlugin from 'eslint-plugin-jsx-a11y';
 
 export default [
   {
@@ -92,67 +89,6 @@ export default [
     },
   },
   prettierConfig,
-  // Browser environment - web app
-  {
-    files: ['apps/web/**/*.{ts,tsx}'],
-    languageOptions: {
-      globals: {
-        window: 'readonly',
-        document: 'readonly',
-        WebSocket: 'readonly',
-        React: 'readonly',
-        fetch: 'readonly',
-        RequestInit: 'readonly',
-        confirm: 'readonly',
-        HTMLDivElement: 'readonly',
-        HTMLInputElement: 'readonly',
-        HTMLSelectElement: 'readonly',
-        HTMLTextAreaElement: 'readonly',
-        MouseEvent: 'readonly',
-        KeyboardEvent: 'readonly',
-        Node: 'readonly',
-      },
-    },
-    plugins: {
-      react: reactPlugin,
-      'react-hooks': reactHooksPlugin,
-      'jsx-a11y': jsxA11yPlugin,
-    },
-    settings: {
-      react: {
-        version: 'detect',
-      },
-    },
-    rules: {
-      // React hooks rules (critical for correctness)
-      'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
-      // Accessibility rules
-      ...jsxA11yPlugin.configs.recommended.rules,
-      // Disable object-injection for typed theme/style objects (false positives)
-      'security/detect-object-injection': 'off',
-      // Disable no-undef for TypeScript files - TypeScript compiler handles this better
-      'no-undef': 'off',
-      // Relax type checking for React components (React types cause false positives)
-      '@typescript-eslint/no-unsafe-argument': 'off',
-      '@typescript-eslint/no-unsafe-member-access': 'off',
-      '@typescript-eslint/no-unsafe-assignment': 'off',
-      '@typescript-eslint/no-unsafe-call': 'off',
-      '@typescript-eslint/no-unsafe-return': 'off',
-      // Temporarily relaxed rules (to be re-enabled one by one)
-      'max-lines-per-function': ['warn', { max: 50, skipBlankLines: true, skipComments: true }],
-      'sonarjs/prefer-read-only-props': 'off',
-      'sonarjs/no-nested-conditional': 'off',
-      'sonarjs/pseudo-random': 'off',
-      'sonarjs/function-return-type': 'off',
-      'sonarjs/deprecation': 'off', // parentNode is React Flow API, not deprecated
-      'sonarjs/cognitive-complexity': ['warn', 20],
-      '@typescript-eslint/no-floating-promises': 'off',
-      '@typescript-eslint/no-misused-promises': 'off',
-      'no-console': 'off',
-      complexity: ['error', 15],
-    },
-  },
   // Backend apps - relax type checking for dynamic types
   {
     files: ['apps/agent-runtime/**/*.ts', 'apps/api/**/*.ts', 'apps/orchestrator/**/*.ts'],
@@ -169,16 +105,6 @@ export default [
       '@typescript-eslint/no-unsafe-assignment': 'off',
       '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/no-unsafe-return': 'off',
-    },
-  },
-  // Relax rules for e2e tests
-  {
-    files: ['apps/e2e/**/*.ts'],
-    rules: {
-      '@typescript-eslint/no-unsafe-argument': 'off',
-      '@typescript-eslint/no-unsafe-member-access': 'off',
-      '@typescript-eslint/no-unsafe-assignment': 'off',
-      '@typescript-eslint/no-unsafe-call': 'off',
     },
   },
   // Relax type checking for agent-client (third-party WebSocket libraries contain any)

@@ -5,16 +5,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project Overview
 
 Workflow Orchestrator is a platform for orchestrating autonomous AI agents (Claude Code/SDK) to execute coding tasks.
-It uses **Temporal.io** for durable workflow execution and integrates deeply with **Claude Code's hook lifecycle**
+It uses **n8n** as the workflow orchestration engine with plans for integration with Claude Code's hook lifecycle
 for security and control.
 
 **Key characteristics:**
 
-- Nx monorepo (currently in design/early implementation phase)
-- Temporal-based orchestration with Python workflows/activities
+- Nx monorepo
+- n8n-based workflow orchestration (pivoted from custom UI)
 - GitHub Issues as task source
 - Human-in-the-loop approval gates
-- Centralized tool registry with security boundaries
+- Focus on composable, low-code workflow design
 
 ## Build & Development Commands
 
@@ -46,39 +46,24 @@ npx nx graph
 
 ## Architecture
 
-See `docs/architecture/system-architecture-v2.md` for the current architecture.
+**Note**: The project has pivoted from a custom UI to n8n-based orchestration. Previous architecture documentation has been removed.
 
-### Core Components
+### Current Structure
 
-**Control Plane:**
+This is an Nx monorepo with:
 
-- Task Manager - receives GitHub issues, tracks dependencies
-- Workflow Engine - Temporal-based orchestration
-- Policy Engine - enforces security boundaries
+- `apps/api/` - API services (reserved for future use)
+- `apps/agent-runtime/` - Agent runtime environment (reserved for future use)
+- `apps/orchestrator/` - Core orchestration logic
+- `libs/infra/` - Infrastructure as code
+- `libs/agent-client/` - Client library for agent communication
 
-**Execution Plane:**
+### Integration Points
 
-- Agent Pool - manages Claude Code instances
-- Tool Registry - centralized, role-based tool access
-- Hook Processor - intercepts agent actions via Claude Code hooks
-
-**Observation Plane:**
-
-- Audit Log, Metrics, Alerts
-
-### Security Model (4 Layers)
-
-1. **Network Isolation** - sandboxed execution (dev containers)
-2. **Tool Policy** - centralized registry with role-based access
-3. **Hook Enforcement** - PreToolUse/PostToolUse validation
-4. **Human Approval** - high-risk operations gated
-
-### Key Design Decisions
-
-- **Orchestration**: Temporal workflows with Python SDK
-- **Token budget**: Uniform distribution across agents
-- **Multi-repo tasks**: GitHub issue dependencies
-- **Notifications**: Event bus abstraction with pluggable channels (CLI ref impl first)
+- n8n workflows for orchestration
+- GitHub Issues as task source
+- Claude Code SDK for agent execution
+- Potential Temporal.io integration for durable workflows
 
 ## Code Standards
 
@@ -90,22 +75,19 @@ See `docs/architecture/system-architecture-v2.md` for the current architecture.
 - `import/order` with newlines between groups
 - Prettier formatting required
 
-## Documentation Structure
+## Documentation
 
 ```text
 docs/
-├── architecture/
-│   ├── system-architecture-v2.md    # Current architecture (start here)
-│   └── temporal-orchestration-architecture.md  # Detailed Temporal patterns
-├── adr/                             # Architecture Decision Records
-├── design/                          # Component design docs
 ├── EXECUTIVE_SUMMARY.md             # High-level overview
-└── QUICKSTART.md                    # Getting started guide
+├── QUICKSTART.md                    # Getting started guide
+└── implementation-plan-workflow-editor-v2.md  # Legacy workflow editor plan
 ```
 
 ## Key Files
 
-- `docs/architecture/system-architecture-v2.md` - main architecture reference
-- `docs/adr/0002-adopt-temporal-for-orchestration.md` - why Temporal
+- `README.md` - project overview and setup instructions
+- `CLAUDE.md` - this file, guidance for AI assistants
 - `eslint.config.mjs` - linting configuration
 - `.github/workflows/ci.yml` - CI pipeline
+- `package.json` - dependencies and scripts
