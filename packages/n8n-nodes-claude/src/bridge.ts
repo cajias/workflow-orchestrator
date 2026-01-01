@@ -8,7 +8,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 
-const PORT = process.env.BRIDGE_PORT ?? 3334;
+const PORT = Number(process.env.BRIDGE_PORT) || 3334;
 const CONTENT_TYPE_JSON = 'application/json';
 
 /**
