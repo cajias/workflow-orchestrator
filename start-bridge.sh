@@ -39,7 +39,16 @@ echo ""
 # Build if needed
 if [ ! -f "$BRIDGE_DIR/dist/bridge.js" ]; then
   echo "Building bridge..."
-  cd "$BRIDGE_DIR" && npm run build
+  if ! (cd "$BRIDGE_DIR" && npm run build); then
+    echo "ERROR: Build failed"
+    exit 1
+  fi
+fi
+
+# Verify build output exists
+if [ ! -f "$BRIDGE_DIR/dist/bridge.js" ]; then
+  echo "ERROR: Build completed but dist/bridge.js not found"
+  exit 1
 fi
 
 # Start bridge
