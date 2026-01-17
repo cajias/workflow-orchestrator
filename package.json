@@ -6,6 +6,10 @@
     "packages/*"
   ],
   "scripts": {
+    "up": "concurrently -n docker,bridge -c blue,green \"docker compose up\" \"./start-bridge.sh\"",
+    "up:detached": "docker compose up -d && ./start-bridge.sh",
+    "down": "pkill -f 'node.*bridge.js' 2>/dev/null || true; docker compose down",
+    "logs": "docker compose logs -f",
     "lint": "eslint . && markdownlint-cli2 '**/*.md' '!**/node_modules/**' && yamllint '**/*.{yml,yaml}' --ignore '**/node_modules/**'",
     "lint:fix": "eslint . --fix && markdownlint-cli2 --fix '**/*.md' '!**/node_modules/**' && prettier --write .",
     "lint:md": "markdownlint-cli2 '**/*.md' '!**/node_modules/**'",
@@ -24,6 +28,7 @@
     "@types/node": "^20.19.9",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
     "@typescript-eslint/parser": "^7.18.0",
+    "concurrently": "^9.2.1",
     "depcheck": "^1.4.7",
     "eslint": "^8.57.1",
     "eslint-config-prettier": "^10.1.8",

@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # n8n PostgreSQL Database
   n8n-postgres:
@@ -18,14 +16,14 @@ services:
       timeout: 5s
       retries: 5
 
-  # n8n Workflow Automation Platform (with Claude CLI)
+  # n8n Workflow Automation Platform
+  # Bridge runs on HOST machine for Chrome access: node packages/n8n-nodes-claude/dist/bridge.js
   n8n:
-    build:
-      context: ./packages/n8n-nodes-claude
-      dockerfile: Dockerfile.n8n
+    image: docker.n8n.io/n8nio/n8n:latest
     ports:
       - '5678:5678'
-      - '3334:3334' # Claude bridge
+    extra_hosts:
+      - 'host.docker.internal:host-gateway' # Access host bridge
     environment:
       - DB_TYPE=postgresdb
       - DB_POSTGRESDB_HOST=n8n-postgres
@@ -43,8 +41,6 @@ services:
       - N8N_SKIP_OWNER_SETUP=true
       - WEBHOOK_URL=${N8N_WEBHOOK_URL:-http://localhost:5678/}
       - GENERIC_TIMEZONE=${N8N_TIMEZONE:-America/New_York}
-      # Claude OAuth token for CLI (from host env or .env file)
-      - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-}
     volumes:
       - n8n-data:/home/node/.n8n
     depends_on:
