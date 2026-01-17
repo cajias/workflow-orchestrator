@@ -6,37 +6,34 @@ automation features that require access to Chrome.
 
 ## System Overview
 
-```text
-┌─────────────────────────────────────────────────────────────────────┐
-│                              Docker                                  │
-│                                                                      │
-│   ┌─────────────────┐         ┌─────────────────────────────────┐   │
-│   │   PostgreSQL    │         │              n8n                │   │
-│   │    :5432        │◄────────│             :5678               │   │
-│   │                 │         │                                 │   │
-│   │  - Workflows    │         │  - Workflow Engine              │   │
-│   │  - Credentials  │         │  - HTTP Request Nodes           │   │
-│   │  - Executions   │         │  - Webhook Triggers             │   │
-│   └─────────────────┘         └─────────────┬───────────────────┘   │
-│                                             │                        │
-└─────────────────────────────────────────────┼────────────────────────┘
-                                              │
-                                              │ HTTP via host.docker.internal
-                                              │
-┌─────────────────────────────────────────────▼────────────────────────┐
-│                           Host Machine                                │
-│                                                                       │
-│   ┌───────────────────────────────────────────────────────────────┐  │
-│   │                    Claude Bridge :3334                         │  │
-│   │                                                                │  │
-│   │   POST /chat ────────► Claude CLI ────────► Claude API        │  │
-│   │                         (OAuth token)                          │  │
-│   │                                                                │  │
-│   │   POST /grok ────────► Claude --chrome ───► Chrome ──► Grok   │  │
-│   │                         (browser automation)                   │  │
-│   └───────────────────────────────────────────────────────────────┘  │
-│                                                                       │
-└───────────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TB
+    subgraph Docker
+        subgraph postgres_box["PostgreSQL :5432"]
+            postgres_data["- Workflows<br/>- Credentials<br/>- Executions"]
+        end
+        subgraph n8n_box["n8n :5678"]
+            n8n_features["- Workflow Engine<br/>- HTTP Request Nodes<br/>- Webhook Triggers"]
+        end
+        n8n_box --> postgres_box
+    end
+
+    subgraph Host["Host Machine"]
+        subgraph bridge_box["Claude Bridge :3334"]
+            chat_endpoint["POST /chat"]
+            grok_endpoint["POST /grok"]
+        end
+        cli["Claude CLI<br/>(OAuth token)"]
+        claude_api["Claude API"]
+        chrome_cli["Claude --chrome<br/>(browser automation)"]
+        chrome["Chrome"]
+        grok["Grok"]
+
+        chat_endpoint --> cli --> claude_api
+        grok_endpoint --> chrome_cli --> chrome --> grok
+    end
+
+    n8n_box -->|HTTP via<br/>host.docker.internal| bridge_box
 ```
 
 ## Components
@@ -81,66 +78,39 @@ The bridge runs on the host machine (not in Docker) because:
 
 ### Chat Request
 
-```text
-n8n Workflow
-     │
-     │ POST /chat
-     │ {"prompt": "...", "systemMessage": "..."}
-     │
-     ▼
-Claude Bridge
-     │
-     │ spawn claude -p "..."
-     │
-     ▼
-Claude CLI
-     │
-     │ HTTPS (OAuth token)
-     │
-     ▼
-Claude API
-     │
-     │ Response
-     │
-     ▼
-Claude Bridge
-     │
-     │ {"response": "...", "model": "sonnet"}
-     │
-     ▼
-n8n Workflow
+```mermaid
+sequenceDiagram
+    participant n8n as n8n Workflow
+    participant bridge as Claude Bridge
+    participant cli as Claude CLI
+    participant api as Claude API
+
+    n8n->>bridge: POST /chat<br/>{"prompt": "...", "systemMessage": "..."}
+    bridge->>cli: spawn claude -p "..."
+    cli->>api: HTTPS (OAuth token)
+    api-->>cli: Response
+    cli-->>bridge: stdout
+    bridge-->>n8n: {"response": "...", "model": "sonnet"}
 ```
 
 ### Grok Request
 
-```text
-n8n Workflow
-     │
-     │ POST /grok
-     │ {"prompt": "...", "sessionId": "..."}
-     │
-     ▼
-Claude Bridge
-     │
-     │ spawn claude --chrome
-     │
-     ▼
-Claude CLI (Chrome mode)
-     │
-     │ Browser automation
-     │
-     ▼
-Chrome → Grok.com
-     │
-     │ Grok's response
-     │
-     ▼
-Claude Bridge
-     │
-     │ {"response": "...", "sessionId": "..."}
-     │
-     ▼
-n8n Workflow
+```mermaid
+sequenceDiagram
+    participant n8n as n8n Workflow
+    participant bridge as Claude Bridge
+    participant cli as Claude CLI (Chrome mode)
+    participant chrome as Chrome
+    participant grok as Grok.com
+
+    n8n->>bridge: POST /grok<br/>{"prompt": "...", "sessionId": "..."}
+    bridge->>cli: spawn claude --chrome
+    cli->>chrome: Browser automation
+    chrome->>grok: Navigate & interact
+    grok-->>chrome: Grok's response
+    chrome-->>cli: Page content
+    cli-->>bridge: stdout
+    bridge-->>n8n: {"response": "...", "sessionId": "..."}
 ```
 
 ## Authentication

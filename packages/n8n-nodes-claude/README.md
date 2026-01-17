@@ -9,8 +9,9 @@ to use Claude's **subscription-based authentication** instead of API keys.
 
 ## How It Works
 
-```text
-n8n Workflow → HTTP Request → Bridge (:3334) → Claude CLI → Response
+```mermaid
+graph LR
+    A[n8n Workflow] --> B[HTTP Request] --> C[Bridge :3334] --> D[Claude CLI] --> E[Response]
 ```
 
 The bridge runs as a sidecar process inside the n8n Docker container and exposes

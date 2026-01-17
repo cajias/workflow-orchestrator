@@ -78,8 +78,9 @@ Content: {{ $json.content }}
 
 Summarize incoming emails using Claude.
 
-```text
-[Email Trigger] → [HTTP Request: Claude] → [Send Summary Email]
+```mermaid
+graph LR
+    A[Email Trigger] --> B[HTTP Request: Claude] --> C[Send Summary Email]
 ```
 
 HTTP Request configuration:
@@ -95,8 +96,9 @@ HTTP Request configuration:
 
 Respond to Slack messages with Claude.
 
-```text
-[Slack Trigger] → [HTTP Request: Claude] → [Slack: Send Message]
+```mermaid
+graph LR
+    A[Slack Trigger] --> B[HTTP Request: Claude] --> C[Slack: Send Message]
 ```
 
 HTTP Request configuration:
@@ -112,8 +114,9 @@ HTTP Request configuration:
 
 Generate blog posts with outlines.
 
-```text
-[Manual Trigger] → [HTTP Request: Outline] → [HTTP Request: Content] → [Google Docs]
+```mermaid
+graph LR
+    A[Manual Trigger] --> B[HTTP Request: Outline] --> C[HTTP Request: Content] --> D[Google Docs]
 ```
 
 First HTTP Request (outline):

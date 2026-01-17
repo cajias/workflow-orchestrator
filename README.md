@@ -9,25 +9,23 @@ Workflow Orchestrator enables n8n workflows to interact with Claude using your
 existing Pro/Max subscription instead of API keys. A lightweight HTTP bridge
 wraps the Claude CLI, making it accessible to n8n's HTTP Request nodes.
 
-```text
-┌─────────────────────────────────────────────────────────────────────┐
-│                              Docker                                  │
-│   ┌─────────────┐         ┌────────────────────────────────────┐    │
-│   │ PostgreSQL  │◄────────│              n8n                   │    │
-│   │   :5432     │         │             :5678                  │    │
-│   └─────────────┘         └────────────────────────────────────┘    │
-└─────────────────────────────────────────────────────────────────────┘
-                                        │
-                                        │ HTTP
-                                        ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                           Host Machine                               │
-│   ┌────────────────────────────────────────────────────────────┐    │
-│   │                    Claude Bridge :3334                      │    │
-│   │   POST /chat ──────► Claude CLI (subscription auth)         │    │
-│   │   POST /grok ──────► Chrome automation (Grok.com)           │    │
-│   └────────────────────────────────────────────────────────────┘    │
-└─────────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TB
+    subgraph Docker
+        postgres[(PostgreSQL<br/>:5432)]
+        n8n[n8n<br/>:5678]
+        n8n --> postgres
+    end
+
+    subgraph Host["Host Machine"]
+        bridge[Claude Bridge :3334]
+        cli[Claude CLI<br/>subscription auth]
+        chrome[Chrome<br/>Grok.com]
+        bridge -->|POST /chat| cli
+        bridge -->|POST /grok| chrome
+    end
+
+    n8n -->|HTTP| bridge
 ```
 
 ## Quick Start
