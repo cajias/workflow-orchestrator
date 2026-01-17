@@ -130,12 +130,13 @@ The token is read from the `.env` file by `start-bridge.sh`.
 
 ### n8n Authentication
 
-n8n uses basic authentication configured via environment variables:
+n8n uses database-backed user authentication. On first run, you create an owner
+account through the setup wizard at `http://localhost:5678/setup`:
 
-```bash
-N8N_BASIC_AUTH_USER=admin@localhost
-N8N_BASIC_AUTH_PASSWORD=admin
-```
+- Email: Must be valid format (e.g., `admin@example.com`)
+- Password: 8+ characters with at least 1 number and 1 capital letter
+
+User credentials are stored in the PostgreSQL database.
 
 ## Data Flow
 

@@ -31,9 +31,7 @@ services:
       - DB_POSTGRESDB_DATABASE=${N8N_POSTGRES_DB:-n8n}
       - DB_POSTGRESDB_USER=${N8N_POSTGRES_USER:-n8n}
       - DB_POSTGRESDB_PASSWORD=${N8N_POSTGRES_PASSWORD:-n8n}
-      - N8N_BASIC_AUTH_ACTIVE=true
-      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER:-admin@localhost}
-      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD:-admin}
+      # Authentication: Create owner account via setup wizard on first run
       - N8N_HOST=${N8N_HOST:-localhost}
       - N8N_PORT=5678
       - N8N_PROTOCOL=${N8N_PROTOCOL:-http}

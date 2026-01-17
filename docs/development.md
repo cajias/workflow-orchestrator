@@ -48,8 +48,6 @@ claude setup-token
 # Create .env file
 cat > .env << EOF
 CLAUDE_CODE_OAUTH_TOKEN=your-token
-N8N_BASIC_AUTH_USER=admin@localhost
-N8N_BASIC_AUTH_PASSWORD=admin
 EOF
 ```
 

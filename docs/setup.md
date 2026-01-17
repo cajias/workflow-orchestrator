@@ -43,9 +43,7 @@ N8N_POSTGRES_USER=n8n
 N8N_POSTGRES_PASSWORD=n8n
 N8N_POSTGRES_DB=n8n
 
-# Optional: n8n authentication (defaults shown)
-N8N_BASIC_AUTH_USER=admin@localhost
-N8N_BASIC_AUTH_PASSWORD=admin
+# Note: n8n authentication is handled via owner account setup (see step 5)
 
 # Optional: n8n settings
 N8N_HOST=localhost
@@ -80,7 +78,14 @@ Open your browser to:
 http://localhost:5678
 ```
 
-Login with the credentials from your `.env` file (default: admin/admin).
+On first run, you'll see the **Owner Account Setup** wizard:
+
+1. Enter your email address (must be valid format, e.g., `admin@example.com`)
+2. Enter first and last name
+3. Create a password (8+ characters, at least 1 number and 1 capital letter)
+4. Click **Next** to complete setup
+
+This creates your admin account stored in the PostgreSQL database.
 
 ## Verifying the Installation
 
