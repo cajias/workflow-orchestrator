@@ -43,3 +43,6 @@ testem.log
 Thumbs.db
 tmp
 yarn-error.log
+
+# Ralph loop local state files
+.claude/*.local.md

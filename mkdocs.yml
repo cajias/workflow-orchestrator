@@ -1,0 +1,68 @@
+site_name: Workflow Orchestrator
+site_description: n8n-based workflow orchestration with Claude CLI integration
+site_url: https://cajias.github.io/workflow-orchestrator/
+repo_url: https://github.com/cajias/workflow-orchestrator
+repo_name: cajias/workflow-orchestrator
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Setup: setup.md
+      - Architecture: architecture.md
+  - User Guide:
+      - n8n Integration: n8n-integration.md
+      - API Reference: api-reference.md
+  - Contributing:
+      - Development: development.md
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - admonition
+  - pymdownx.details
+  - tables
+  - attr_list
+  - md_in_html
+
+plugins:
+  - search
+  - minify:
+      minify_html: true
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/cajias/workflow-orchestrator
