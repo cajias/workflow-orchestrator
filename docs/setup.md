@@ -44,7 +44,7 @@ N8N_POSTGRES_PASSWORD=n8n
 N8N_POSTGRES_DB=n8n
 
 # Optional: n8n authentication (defaults shown)
-N8N_BASIC_AUTH_USER=admin
+N8N_BASIC_AUTH_USER=admin@localhost
 N8N_BASIC_AUTH_PASSWORD=admin
 
 # Optional: n8n settings

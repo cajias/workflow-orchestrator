@@ -133,7 +133,7 @@ The token is read from the `.env` file by `start-bridge.sh`.
 n8n uses basic authentication configured via environment variables:
 
 ```bash
-N8N_BASIC_AUTH_USER=admin
+N8N_BASIC_AUTH_USER=admin@localhost
 N8N_BASIC_AUTH_PASSWORD=admin
 ```
 
